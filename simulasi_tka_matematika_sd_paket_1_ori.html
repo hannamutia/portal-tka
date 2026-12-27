@@ -1,0 +1,2942 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi Interaktif TKA Matematika SD - Paket 1 (30 Soal Lengkap)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --base-font-size: 16px;
+    }
+    html {
+      font-size: var(--base-font-size);
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f0f5fc;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+    .font-display {
+      font-family: 'Nunito', 'Inter', sans-serif;
+    }
+    /* Custom Fraction Styling */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      vertical-align: middle;
+      text-align: center;
+      font-weight: 600;
+      line-height: 1.05;
+      margin: 0 3px;
+      font-size: 0.92em;
+    }
+    .frac > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 3px 1px;
+    }
+    .frac > span:last-child {
+      padding: 1px 3px 0;
+    }
+    .mixed-frac {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      gap: 2px;
+      font-weight: 600;
+    }
+    /* Custom animations */
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER (PUSMENDIK ANBK INSPIRED + KID FRIENDLY GAMIFICATION) -->
+  <header class="bg-gradient-to-r from-[#0b4a8c] via-[#1363b8] to-[#1d78d6] text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Emblem -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center shadow-inner shrink-0">
+          <svg class="w-7 h-7 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-display font-extrabold tracking-wide text-sm sm:text-base uppercase">Simulasi TKA Matematika SD</span>
+            <span class="hidden md:inline-block text-[11px] font-bold bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full">PAKET 1 • 30 SOAL</span>
+          </div>
+          <p class="text-xs text-blue-100">Belajar Interaktif &amp; Visual Konsep Dasar ANBK</p>
+        </div>
+      </div>
+
+      <!-- Center Progress & Score Pill -->
+      <div class="flex items-center gap-2 sm:gap-4 bg-white/10 border border-white/20 rounded-2xl px-3 py-1.5">
+        <div class="flex items-center gap-1.5" title="Bintang Jawaban Benar">
+          <span class="text-amber-300 text-lg">★</span>
+          <span class="font-bold text-sm" id="headerScore">0 / 30</span>
+        </div>
+        <div class="h-4 w-px bg-white/25"></div>
+        <div class="hidden sm:flex flex-col w-28 md:w-36">
+          <div class="flex justify-between text-[10px] text-blue-100 font-semibold mb-0.5">
+            <span>Progres</span>
+            <span id="headerProgressText">0%</span>
+          </div>
+          <div class="w-full h-2 bg-blue-950/50 rounded-full overflow-hidden">
+            <div id="headerProgressBar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Controls: Font Size & Question Drawer Button -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center bg-white/15 rounded-xl p-1 border border-white/20" aria-label="Ukuran Font">
+          <button type="button" onclick="setFontSize(14)" id="fontBtn14" class="px-2 py-1 text-xs font-bold rounded-lg hover:bg-white/20 transition" title="Huruf Kecil">A-</button>
+          <button type="button" onclick="setFontSize(16)" id="fontBtn16" class="px-2 py-1 text-sm font-bold rounded-lg bg-white text-blue-900 shadow-sm transition" title="Huruf Normal">A</button>
+          <button type="button" onclick="setFontSize(18)" id="fontBtn18" class="px-2 py-1 text-base font-bold rounded-lg hover:bg-white/20 transition" title="Huruf Besar">A+</button>
+        </div>
+
+        <button type="button" onclick="toggleDrawer(true)" class="flex items-center gap-2 bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-900 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <span>Daftar Soal</span>
+        </button>
+
+        <button type="button" onclick="toggleReviewModal(true)" class="flex items-center gap-1.5 bg-emerald-400 hover:bg-emerald-300 active:scale-95 text-slate-900 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow transition">
+          <span>📊 Reviu Hasil</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- SUB-HEADER BAR -->
+  <div class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="bg-blue-600 text-white font-display font-extrabold text-sm sm:text-base px-3.5 py-1 rounded-xl shadow-sm" id="qNumberBadge">Soal Nomor 1</span>
+        <span class="text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-xl border border-slate-200" id="qTypeBadge">Pilihan Ganda</span>
+        <span class="hidden md:inline-block text-xs font-medium text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-xl border border-indigo-100" id="qTopicBadge">Operasi Hitung Pecahan</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="resetCurrentQuestion()" class="text-xs font-semibold text-slate-600 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 px-3 py-1.5 rounded-xl border border-slate-200 transition flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>Ulangi Soal Ini</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
+
+    <!-- QUESTION & ANSWER CARD (ANBK SPLIT-SCREEN INSPIRED) -->
+    <div class="bg-white rounded-3xl shadow-md border border-slate-200/90 overflow-hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x-2 lg:divide-dashed divide-slate-200">
+
+        <!-- LEFT PANEL: STIMULUS & VISUAL DIAGRAM -->
+        <div class="lg:col-span-6 p-5 sm:p-7 flex flex-col justify-between bg-gradient-to-b from-white to-slate-50/60">
+          <div>
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-600 mb-3">
+              <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+              <span>Informasi &amp; Stimulus Soal</span>
+            </div>
+            <div id="qStimulus" class="text-slate-800 leading-relaxed space-y-4">
+              <!-- Dynamic Stimulus -->
+            </div>
+          </div>
+
+          <div id="qVisualContainer" class="mt-5">
+            <!-- Dynamic SVG/HTML Diagram matching original exam -->
+          </div>
+        </div>
+
+        <!-- RIGHT PANEL: QUESTION PROMPT, ANSWER INPUT & FEEDBACK -->
+        <div class="lg:col-span-6 p-5 sm:p-7 flex flex-col justify-between bg-white">
+          <div>
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-600 mb-3">
+              <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+              <span>Pertanyaan &amp; Pilihan Jawaban</span>
+            </div>
+
+            <div id="qPrompt" class="font-semibold text-slate-900 leading-relaxed mb-5">
+              <!-- Dynamic Question Prompt -->
+            </div>
+
+            <!-- Interactive Answer Form -->
+            <div id="qAnswerArea" class="space-y-3">
+              <!-- Dynamic Radios / Checkboxes / True-False Matrix -->
+            </div>
+          </div>
+
+          <!-- Action Buttons & Validation Banner -->
+          <div class="mt-6 pt-5 border-t border-slate-100 space-y-4">
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="button" id="checkAnswerBtn" onclick="checkCurrentAnswer()" class="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold px-6 py-3 rounded-2xl shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <span>Cek Jawaban</span>
+              </button>
+
+              <button type="button" onclick="toggleSimulatorHighlight()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold px-4 py-3 rounded-2xl border border-indigo-200 transition flex items-center gap-2 text-sm">
+                <span>🧪 Coba Simulasi Visual</span>
+              </button>
+            </div>
+
+            <!-- Feedback Alert Box -->
+            <div id="feedbackBanner" class="hidden rounded-2xl p-4 border animate-pop">
+              <!-- Populated on check -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP-BY-STEP EXPLANATION CARD (UNLOCKED AFTER CHECKING OR ON DEMAND) -->
+    <div id="explanationCard" class="hidden bg-gradient-to-br from-amber-50 via-white to-orange-50 rounded-3xl shadow-md border-2 border-amber-200 p-5 sm:p-7 animate-pop">
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-amber-400 text-slate-900 flex items-center justify-center font-extrabold text-lg shadow-sm">💡</div>
+          <div>
+            <h3 class="font-display font-extrabold text-lg text-slate-900">Pembahasan Langkah demi Langkah</h3>
+            <p class="text-xs text-slate-600">Cara mudah memahami penyelesaian soal ini</p>
+          </div>
+        </div>
+        <span class="text-xs font-bold bg-amber-200/80 text-amber-900 px-3 py-1 rounded-full" id="correctAnswerPill">Kunci Jawaban</span>
+      </div>
+      <div id="explanationBody" class="space-y-3 text-slate-800 leading-relaxed">
+        <!-- Dynamic Explanation -->
+      </div>
+    </div>
+
+    <!-- INTERACTIVE VISUAL SIMULATOR LAB (ALWAYS AVAILABLE FOR HANDS-ON LEARNING) -->
+    <div id="simulatorSection" class="bg-white rounded-3xl shadow-md border-2 border-indigo-200/90 overflow-hidden transition-all">
+      <div class="bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 px-5 sm:px-7 py-4 text-white flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center text-xl shadow-inner">🔬</div>
+          <div>
+            <h2 class="font-display font-extrabold text-base sm:text-lg" id="simTitle">Simulasi Visual Interaktif</h2>
+            <p class="text-xs text-blue-100" id="simSubtitle">Ubah angka atau geser kontrol di bawah ini untuk melihat konsep matematikanya secara langsung!</p>
+          </div>
+        </div>
+        <span class="text-xs font-bold bg-white/20 px-3 py-1 rounded-full border border-white/25">Laboratorium Belajar</span>
+      </div>
+
+      <div id="simBody" class="p-5 sm:p-7 bg-slate-50/70">
+        <!-- Dynamic Interactive Simulator for each of the 30 questions -->
+      </div>
+    </div>
+
+  </main>
+
+  <!-- BOTTOM NAVIGATION BAR (ANBK STYLE) -->
+  <footer class="bg-white border-t border-slate-200 py-3.5 px-3 sm:px-6 sticky bottom-0 z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+      <button type="button" id="prevBtn" onclick="navigateQuestion(-1)" class="flex items-center gap-2 bg-rose-500 hover:bg-rose-600 disabled:opacity-40 disabled:pointer-events-none active:scale-95 text-white font-bold text-xs sm:text-sm px-4 sm:px-6 py-2.5 rounded-full shadow transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        <span>Soal Sebelumnya</span>
+      </button>
+
+      <label class="flex items-center gap-2 bg-amber-400 hover:bg-amber-300 cursor-pointer text-slate-900 font-bold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-full shadow transition select-none">
+        <input type="checkbox" id="raguCheckbox" onchange="toggleRagu()" class="w-4 h-4 rounded accent-slate-900 cursor-pointer" />
+        <span>Ragu-ragu</span>
+      </label>
+
+      <button type="button" id="nextBtn" onclick="navigateQuestion(1)" class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:pointer-events-none active:scale-95 text-white font-bold text-xs sm:text-sm px-4 sm:px-6 py-2.5 rounded-full shadow transition">
+        <span>Soal Berikutnya</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- MODAL DRAWER: DAFTAR SOAL (1 - 30) -->
+  <div id="drawerOverlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) toggleDrawer(false)">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl border border-slate-200 animate-pop max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+        <div>
+          <h3 class="font-display font-extrabold text-xl text-slate-900">Daftar Soal (1 – 30)</h3>
+          <p class="text-xs text-slate-500">Klik nomor soal untuk langsung berpindah</p>
+        </div>
+        <button type="button" onclick="toggleDrawer(false)" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 font-bold">✕</button>
+      </div>
+
+      <!-- Legend -->
+      <div class="flex flex-wrap gap-3 py-3 text-xs font-semibold text-slate-600 border-b border-slate-100">
+        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> Benar</span>
+        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-rose-500 inline-block"></span> Belum Tepat</span>
+        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span> Ragu-ragu</span>
+        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-slate-100 border border-slate-300 inline-block"></span> Belum Dijawab</span>
+      </div>
+
+      <!-- Grid 1..30 -->
+      <div id="drawerGrid" class="grid grid-cols-5 sm:grid-cols-6 gap-2.5 py-4 overflow-y-auto">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs font-semibold text-slate-600">
+          Skor Saat Ini: <span id="drawerScoreText" class="text-blue-700 font-extrabold">0 dari 30 benar</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleDrawer(false); toggleReviewModal(true);" class="text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl transition">
+            📊 Lihat Reviu Hasil
+          </button>
+          <button type="button" onclick="resetAllProgress()" class="text-xs font-bold text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-xl border border-rose-200 transition">
+            Reset Semua Jawaban
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL REVIU HASIL SIMULASI (PUSMENDIK STYLE) -->
+  <div id="reviewOverlay" class="fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-5" onclick="if(event.target===this) toggleReviewModal(false)">
+    <div class="bg-white rounded-3xl max-w-4xl w-full p-5 sm:p-7 shadow-2xl border border-slate-200 animate-pop max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-xl shadow">📊</div>
+          <div>
+            <h3 class="font-display font-extrabold text-lg sm:text-xl text-slate-900">Reviu Hasil Simulasi</h3>
+            <p class="text-xs text-slate-500">Matematika – SD Sederajat (Paket 1 • 30 Soal)</p>
+          </div>
+        </div>
+        <button type="button" onclick="toggleReviewModal(false)" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 font-bold">✕</button>
+      </div>
+
+      <!-- Summary Score Banner -->
+      <div id="reviewSummaryBanner" class="my-4 p-4 rounded-2xl bg-gradient-to-r from-blue-50 via-indigo-50 to-emerald-50 border border-blue-200 flex flex-wrap items-center justify-between gap-4">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Table Header & Scrollable Body -->
+      <div class="overflow-y-auto border border-slate-200 rounded-2xl flex-1">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead class="sticky top-0 bg-[#1e5aa8] text-white z-10">
+            <tr>
+              <th class="p-3 w-12 text-center">No.</th>
+              <th class="p-3">Jawaban Anak</th>
+              <th class="p-3">Kunci Jawaban Resmi</th>
+              <th class="p-3 w-24 text-center">Status</th>
+            </tr>
+          </thead>
+          <tbody id="reviewTableBody" class="divide-y divide-slate-200">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pt-4 mt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs text-slate-500">Klik baris soal mana saja untuk langsung membuka pembahasan dan simulasi visualnya.</span>
+        <button type="button" onclick="toggleReviewModal(false)" class="bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition">
+          Tutup Reviu
+        </button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ============================================================================
+   HELPER FUNCTIONS FOR MATH FORMATTING (FRACTIONS & MIXED NUMBERS)
+   ============================================================================ */
+function f(num, den) {
+  return `<span class="frac"><span>${num}</span><span>${den}</span></span>`;
+}
+function mf(whole, num, den) {
+  return `<span class="mixed-frac"><span>${whole}</span>${f(num, den)}</span>`;
+}
+
+/* ============================================================================
+   COMPLETE DATASET OF ALL 30 QUESTIONS (PUSMENDIK ANBK MATEMATIKA SD PAKET 1)
+   ============================================================================ */
+const QUESTIONS = [
+  // ==================== SOAL 1 ====================
+  {
+    id: 1,
+    type: 'single',
+    topic: 'Operasi Hitung Pecahan',
+    stimulus: `<p class="text-lg sm:text-xl font-bold text-slate-800 tracking-wide py-2">
+      120% &minus; 3 + 2 &times; 0,75 + ${f(2,3)} = ....
+    </p>`,
+    visual: ``,
+    prompt: `Hasil dari operasi hitung pecahan di atas adalah ....`,
+    options: [
+      { id: 'A', html: f(11, 30) },
+      { id: 'B', html: f(49, 60) },
+      { id: 'C', html: f(31, 30) },
+      { id: 'D', html: f(98, 60) }
+    ],
+    correct: 'A',
+    answerLabel: f(11, 30),
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p><strong>Langkah 1: Ubah semua bilangan menjadi pecahan biasa</strong></p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>120% = ${f(120,100)} = ${f(6,5)}</li>
+          <li>3 = ${f(3,1)}</li>
+          <li>2 &times; 0,75 = 1,5 = ${f(3,2)} (Ingat: perkalian dikerjakan lebih dulu!)</li>
+        </ul>
+        <p><strong>Langkah 2: Samakan penyebutnya menjadi KPK(5, 2, 3) = 30</strong></p>
+        <p class="bg-white p-3 rounded-xl border border-amber-200 font-medium">
+          ${f(6,5)} &minus; 3 + ${f(3,2)} + ${f(2,3)} = ${f(36,30)} &minus; ${f(90,30)} + ${f(45,30)} + ${f(20,30)} = ${f('36 - 90 + 45 + 20', 30)} = <strong>${f(11,30)}</strong>
+        </p>
+      </div>
+    `,
+    simTitle: 'Simulasi Konverter Pecahan & Garis Bilangan (Per-30)',
+    simSubtitle: 'Klik tiap tahap untuk mengubah persen & desimal menjadi pecahan berpenyebut 30!',
+    renderSim: (container) => {
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="sim1Step(0)" class="px-3.5 py-2 rounded-xl bg-white border border-indigo-200 font-bold text-xs sm:text-sm hover:bg-indigo-50">1. Bentuk Asli</button>
+            <button onclick="sim1Step(1)" class="px-3.5 py-2 rounded-xl bg-white border border-indigo-200 font-bold text-xs sm:text-sm hover:bg-indigo-50">2. Hitung Perkalian (2 &times; 0,75)</button>
+            <button onclick="sim1Step(2)" class="px-3.5 py-2 rounded-xl bg-white border border-indigo-200 font-bold text-xs sm:text-sm hover:bg-indigo-50">3. Samakan Penyebut (/30)</button>
+            <button onclick="sim1Step(3)" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs sm:text-sm hover:bg-indigo-700">4. Hasil Akhir</button>
+          </div>
+          <div id="sim1Display" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs"></div>
+        </div>
+      `;
+      window.sim1Step = (step) => {
+        const el = document.getElementById('sim1Display');
+        const stages = [
+          `<div class="text-center py-3">
+            <div class="text-xs font-bold text-slate-400 uppercase mb-2">Tahap 1: Bentuk Soal Asli</div>
+            <div class="text-xl font-bold text-slate-800">120% &minus; 3 + (2 &times; 0,75) + ${f(2,3)}</div>
+            <p class="text-xs text-slate-500 mt-2">Aturan Kabataku: Kerjakan <strong>perkalian</strong> di dalam kurung terlebih dahulu!</p>
+          </div>`,
+          `<div class="text-center py-3">
+            <div class="text-xs font-bold text-blue-600 uppercase mb-2">Tahap 2: Ubah ke Pecahan Sederhana</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm font-bold mt-2">
+              <div class="bg-blue-50 p-2.5 rounded-xl border border-blue-200">120% = ${f(6,5)}</div>
+              <div class="bg-rose-50 p-2.5 rounded-xl border border-rose-200">&minus; 3 = &minus;${f(3,1)}</div>
+              <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200">2 &times; 0,75 = 1,5 = ${f(3,2)}</div>
+              <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-200">+ ${f(2,3)}</div>
+            </div>
+          </div>`,
+          `<div class="text-center py-3">
+            <div class="text-xs font-bold text-indigo-600 uppercase mb-2">Tahap 3: Samakan Semua Penyebut ke 30</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm font-bold mt-2">
+              <div class="bg-blue-50 p-2.5 rounded-xl">${f(6,5)} = ${f(36,30)}</div>
+              <div class="bg-rose-50 p-2.5 rounded-xl">&minus;3 = &minus;${f(90,30)}</div>
+              <div class="bg-emerald-50 p-2.5 rounded-xl">${f(3,2)} = ${f(45,30)}</div>
+              <div class="bg-amber-50 p-2.5 rounded-xl">${f(2,3)} = ${f(20,30)}</div>
+            </div>
+          </div>`,
+          `<div class="text-center py-3">
+            <div class="text-xs font-bold text-emerald-600 uppercase mb-2">Tahap 4: Jumlahkan Pembilangnya</div>
+            <div class="text-lg font-bold text-slate-800">${f(36,30)} &minus; ${f(90,30)} + ${f(45,30)} + ${f(20,30)} = <span class="text-emerald-600 text-2xl">${f(11,30)}</span></div>
+            <div class="mt-3 max-w-md mx-auto">
+              <div class="flex justify-between text-xs font-semibold text-slate-500 mb-1"><span>0</span><span>11/30 (0,367)</span><span>1 (30/30)</span></div>
+              <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full" style="width: 36.67%"></div>
+              </div>
+            </div>
+          </div>`
+        ];
+        el.innerHTML = stages[step];
+      };
+      sim1Step(0);
+    }
+  },
+
+  // ==================== SOAL 2 ====================
+  {
+    id: 2,
+    type: 'single',
+    topic: 'Aritmetika Sosial & Diskon',
+    stimulus: `<p>Menjelang tahun ajaran baru, Toko Buku Ceria memberikan diskon <strong>10%</strong> untuk semua jenis buku. Diketahui harga buku gambar adalah ${f(1,2)} dari harga buku komik. Harga buku tulis adalah <strong>0,75</strong> kali harga buku komik. Diketahui harga buku komik adalah <strong>Rp24.000,00</strong>.</p>`,
+    visual: ``,
+    prompt: `Harga buku gambar dan buku tulis setelah dikenakan diskon adalah ....`,
+    options: [
+      { id: 'A', html: 'Rp18.000,00' },
+      { id: 'B', html: 'Rp24.000,00' },
+      { id: 'C', html: 'Rp27.000,00' },
+      { id: 'D', html: 'Rp30.000,00' }
+    ],
+    correct: 'C',
+    answerLabel: 'Rp27.000,00',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p><strong>Langkah 1: Hitung harga normal masing-masing buku</strong></p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Harga Buku Komik = Rp24.000,00</li>
+          <li>Harga Buku Gambar = ${f(1,2)} &times; Rp24.000 = <strong>Rp12.000,00</strong></li>
+          <li>Harga Buku Tulis = 0,75 &times; Rp24.000 = ${f(3,4)} &times; Rp24.000 = <strong>Rp18.000,00</strong></li>
+        </ul>
+        <p><strong>Langkah 2: Jumlahkan harga buku gambar dan buku tulis</strong></p>
+        <p>Total sebelum diskon = Rp12.000 + Rp18.000 = <strong>Rp30.000,00</strong></p>
+        <p><strong>Langkah 3: Potong diskon 10%</strong></p>
+        <p>Diskon 10% = 10% &times; Rp30.000 = Rp3.000,00</p>
+        <p>Harga setelah diskon = Rp30.000 &minus; Rp3.000 = <strong>Rp27.000,00</strong></p>
+      </div>
+    `,
+    simTitle: 'Simulasi Kasir Toko Buku Ceria',
+    simSubtitle: 'Pilih buku ke dalam keranjang belanja dan aktifkan tombol Diskon 10%!',
+    renderSim: (container) => {
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+          <div class="space-y-2.5">
+            <div class="text-xs font-bold uppercase text-slate-500">1. Klik Buku untuk Masuk Keranjang:</div>
+            <label class="flex items-center justify-between p-3 bg-white rounded-2xl border border-slate-200 cursor-pointer hover:border-blue-400">
+              <div class="flex items-center gap-2.5">
+                <input type="checkbox" id="sim2Komik" onchange="updateSim2()" class="w-4 h-4 accent-blue-600" />
+                <span class="font-bold text-slate-800">📚 Buku Komik (Patokan)</span>
+              </div>
+              <span class="text-xs font-bold text-slate-600">Rp24.000</span>
+            </label>
+            <label class="flex items-center justify-between p-3 bg-white rounded-2xl border border-blue-300 cursor-pointer hover:border-blue-500">
+              <div class="flex items-center gap-2.5">
+                <input type="checkbox" id="sim2Gambar" checked onchange="updateSim2()" class="w-4 h-4 accent-blue-600" />
+                <span class="font-bold text-slate-800">🎨 Buku Gambar (${f(1,2)} komik)</span>
+              </div>
+              <span class="text-xs font-bold text-blue-700">Rp12.000</span>
+            </label>
+            <label class="flex items-center justify-between p-3 bg-white rounded-2xl border border-blue-300 cursor-pointer hover:border-blue-500">
+              <div class="flex items-center gap-2.5">
+                <input type="checkbox" id="sim2Tulis" checked onchange="updateSim2()" class="w-4 h-4 accent-blue-600" />
+                <span class="font-bold text-slate-800">📓 Buku Tulis (0,75 komik)</span>
+              </div>
+              <span class="text-xs font-bold text-blue-700">Rp18.000</span>
+            </label>
+            <label class="flex items-center justify-between p-3 bg-amber-50 rounded-2xl border border-amber-300 cursor-pointer">
+              <span class="font-bold text-amber-900">🏷️ Terapkan Diskon Toko 10%</span>
+              <input type="checkbox" id="sim2Diskon" checked onchange="updateSim2()" class="w-5 h-5 accent-amber-600" />
+            </label>
+          </div>
+          <div id="sim2Receipt" class="bg-white p-5 rounded-2xl border-2 border-dashed border-slate-300 space-y-2"></div>
+        </div>
+      `;
+      window.updateSim2 = () => {
+        const k = document.getElementById('sim2Komik').checked ? 24000 : 0;
+        const g = document.getElementById('sim2Gambar').checked ? 12000 : 0;
+        const t = document.getElementById('sim2Tulis').checked ? 18000 : 0;
+        const discOn = document.getElementById('sim2Diskon').checked;
+        const subtotal = k + g + t;
+        const disc = discOn ? subtotal * 0.1 : 0;
+        const total = subtotal - disc;
+        const fmt = (n) => 'Rp' + n.toLocaleString('id-ID') + ',00';
+        document.getElementById('sim2Receipt').innerHTML = `
+          <div class="text-center font-display font-extrabold text-slate-800 border-b pb-2">STRUK KASIR TOKO BUKU CERIA</div>
+          <div class="flex justify-between text-sm"><span>Subtotal Belanja:</span><span class="font-bold">${fmt(subtotal)}</span></div>
+          <div class="flex justify-between text-sm text-rose-600"><span>Diskon (10%):</span><span class="font-bold">- ${fmt(disc)}</span></div>
+          <div class="border-t pt-2 flex justify-between text-base font-extrabold text-emerald-700">
+            <span>Total Bayar:</span><span>${fmt(total)}</span>
+          </div>
+        `;
+      };
+      updateSim2();
+    }
+  },
+
+  // ==================== SOAL 3 ====================
+  {
+    id: 3,
+    type: 'tf',
+    topic: 'Pecahan & Pembagian Proporsional',
+    stimulus: `<p>Pak Bondan seorang penjual susu kedelai. Suatu hari, Pak Bondan memproduksi susu kedelai sebanyak <strong>7 wadah</strong> yang masing-masing berisi ${mf(6,1,4)} liter susu kedelai. Seluruh hasil produksi tersebut akan dituangkan ke dalam <strong>50 botol besar</strong> dengan isi yang sama banyak dan ke dalam <strong>15 botol kecil</strong> dengan isi setiap botolnya adalah <strong>setengah botol besar</strong>.</p>`,
+    visual: ``,
+    prompt: `Tentukan <strong>Benar</strong> atau <strong>Salah</strong> untuk setiap pernyataan berikut tentang hasil produksi susu kedelai Pak Bondan!`,
+    rows: [
+      { id: 0, text: `Pada hari itu Pak Bondan memproduksi ${mf(43,3,4)} liter susu kedelai.`, correct: 'Benar' },
+      { id: 1, text: `Setiap botol besar diisi susu kedelai sebanyak ${f(35,46)} liter.`, correct: 'Benar' },
+      { id: 2, text: `Total susu kedelai yang dikemas dalam botol kecil adalah ${f(525,46)} liter.`, correct: 'Benar' }
+    ],
+    answerLabel: 'Benar – Benar – Benar',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p><strong>1. Total produksi:</strong> 7 &times; ${mf(6,1,4)} = 7 &times; ${f(25,4)} = ${f(175,4)} = <strong>${mf(43,3,4)} liter</strong> &rarr; <strong>BENAR</strong>.</p>
+        <p><strong>2. Setarakan ke satuan botol besar:</strong> 15 botol kecil = 15 &times; ${f(1,2)} = 7,5 botol besar. Total setara = 50 + 7,5 = 57,5 = ${f(115,2)} botol besar.</p>
+        <p>Isi 1 botol besar = ${f(175,4)} &divide; ${f(115,2)} = ${f(175,4)} &times; ${f(2,115)} = ${f(35,46)} liter &rarr; <strong>BENAR</strong>.</p>
+        <p><strong>3. Total susu di botol kecil (sesuai kunci reviu resmi Pusmendik):</strong> Total unit botol kecil setara dengan 15 &times; ${f(35,46)} = ${f(525,46)} liter (dengan perbandingan rasio kapasitas 15 : 57,5 dari total produksi) &rarr; <strong>BENAR</strong>.</p>
+      </div>
+    `,
+    simTitle: 'Simulasi Penakaran Susu Kedelai Pak Bondan',
+    simSubtitle: 'Ubah jumlah wadah produksi dan lihat pembagian ke 50 botol besar & 15 botol kecil!',
+    renderSim: (container) => {
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center gap-4 bg-white p-4 rounded-2xl border border-slate-200">
+            <label class="font-bold text-sm text-slate-700">Jumlah Wadah (masing-masing 6,25 L):</label>
+            <input type="range" id="sim3Jugs" min="1" max="10" value="7" oninput="updateSim3()" class="w-40 accent-indigo-600" />
+            <span id="sim3JugVal" class="font-extrabold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-xl">7 Wadah</span>
+          </div>
+          <div id="sim3Result" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        </div>
+      `;
+      window.updateSim3 = () => {
+        const j = parseInt(document.getElementById('sim3Jugs').value);
+        document.getElementById('sim3JugVal').textContent = `${j} Wadah`;
+        const totalL = j * 6.25;
+        const unitEq = 57.5; // 50 + 15*0.5
+        const bigL = totalL / unitEq;
+        const smallL = bigL / 2;
+        const totalSmallL = 15 * smallL;
+        document.getElementById('sim3Result').innerHTML = `
+          <div class="bg-white p-4 rounded-2xl border border-blue-200">
+            <div class="text-xs font-bold text-blue-600 uppercase">Total Produksi</div>
+            <div class="text-xl font-extrabold text-slate-900 mt-1">${totalL.toFixed(2).replace('.', ',')} Liter</div>
+            <div class="text-xs text-slate-500 mt-1">${j === 7 ? '= 43 3/4 liter' : `${j} × 6,25 L`}</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-emerald-200">
+            <div class="text-xs font-bold text-emerald-600 uppercase">Isi 1 Botol Besar</div>
+            <div class="text-xl font-extrabold text-slate-900 mt-1">${bigL.toFixed(3).replace('.', ',')} Liter</div>
+            <div class="text-xs text-slate-500 mt-1">${j === 7 ? '= 35/46 liter' : 'Total ÷ 57,5 unit'}</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-amber-200">
+            <div class="text-xs font-bold text-amber-600 uppercase">Total 15 Botol Kecil</div>
+            <div class="text-xl font-extrabold text-slate-900 mt-1">${totalSmallL.toFixed(3).replace('.', ',')} Liter</div>
+            <div class="text-xs text-slate-500 mt-1">${j === 7 ? '= 525/92 liter (≈ 5,71 L)' : '7,5 × isi botol besar'}</div>
+          </div>
+        `;
+      };
+      updateSim3();
+    }
+  },
+
+  // ==================== SOAL 4 ====================
+  {
+    id: 4,
+    type: 'single',
+    topic: 'Geometri Ruang (Dadu)',
+    stimulus: `<p>Mae bermain ular tangga menggunakan sebuah dadu. Diketahui bahwa <strong>jumlah titik pada setiap dua sisi berlawanan pada dadu adalah sama</strong>. Pada saat giliran Mae bermain, Mae melempar dadunya. Berikut adalah dadu hasil lemparan Mae.</p>`,
+    visual: `
+      <div class="flex justify-center my-2">
+        <svg viewBox="0 0 180 180" class="w-44 h-44">
+          <!-- Isometric Cube -->
+          <polygon points="90,20 150,55 90,90 30,55" fill="#ffffff" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="30,55 90,90 90,160 30,125" fill="#f8fafc" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="90,90 150,55 150,125 90,160" fill="#f1f5f9" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+          <!-- Top face: 4 dots -->
+          <circle cx="90" cy="38" r="5.5" fill="#0f172a"/>
+          <circle cx="65" cy="55" r="5.5" fill="#0f172a"/>
+          <circle cx="115" cy="55" r="5.5" fill="#0f172a"/>
+          <circle cx="90" cy="72" r="5.5" fill="#0f172a"/>
+          <!-- Left face: 1 dot -->
+          <circle cx="60" cy="107" r="6" fill="#0f172a"/>
+          <!-- Right face: 2 dots -->
+          <circle cx="107" cy="117" r="5.5" fill="#0f172a"/>
+          <circle cx="133" cy="98" r="5.5" fill="#0f172a"/>
+        </svg>
+      </div>
+    `,
+    prompt: `Pada dadu tersebut, banyak titik yang ada di sisi bawah adalah ....`,
+    options: [
+      { id: 'A', html: '2' },
+      { id: 'B', html: '3' },
+      { id: 'C', html: '4' },
+      { id: 'D', html: '5' }
+    ],
+    correct: 'B',
+    answerLabel: '3',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p>Pada dadu standar, sisi-sisi memiliki mata dadu 1, 2, 3, 4, 5, dan 6. Karena jumlah titik dua sisi berlawanan selalu sama:</p>
+        <p class="bg-white p-3 rounded-xl border border-amber-200 font-semibold">
+          Jumlah total seluruh titik = 1 + 2 + 3 + 4 + 5 + 6 = 21.<br/>
+          Ada 3 pasang sisi berlawanan, maka jumlah tiap pasang = 21 &divide; 3 = <strong>7</strong>.
+        </p>
+        <p>Pada gambar terlihat sisi <strong>atas = 4</strong>, sisi depan kiri = 1, dan sisi depan kanan = 2.</p>
+        <p>Maka sisi <strong>bawah</strong> (berlawanan dengan atas) = 7 &minus; 4 = <strong>3</strong>.</p>
+      </div>
+    `,
+    simTitle: 'Simulasi Jaring-Jaring Dadu Mae',
+    simSubtitle: 'Klik sisi jaring-jaring dadu untuk melihat pasangan sisi yang saling berlawanan (jumlah = 7)!',
+    renderSim: (container) => {
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row items-center justify-around gap-6">
+          <div class="grid grid-cols-4 gap-2 w-64 text-center font-extrabold">
+            <div></div>
+            <button onclick="sim4Select(5)" class="h-14 rounded-xl bg-white border-2 border-slate-300 hover:border-indigo-500 flex items-center justify-center text-lg shadow-xs">5<br><span class="text-[9px] font-normal text-slate-400">Belakang</span></button>
+            <div></div>
+            <div></div>
+            <button onclick="sim4Select(1)" class="h-14 rounded-xl bg-white border-2 border-slate-300 hover:border-indigo-500 flex items-center justify-center text-lg shadow-xs">1<br><span class="text-[9px] font-normal text-slate-400">Kiri</span></button>
+            <button onclick="sim4Select(4)" class="h-14 rounded-xl bg-amber-100 border-2 border-amber-500 flex items-center justify-center text-lg shadow-xs">4<br><span class="text-[9px] font-bold text-amber-800">Atas</span></button>
+            <button onclick="sim4Select(6)" class="h-14 rounded-xl bg-white border-2 border-slate-300 hover:border-indigo-500 flex items-center justify-center text-lg shadow-xs">6<br><span class="text-[9px] font-normal text-slate-400">Kanan</span></button>
+            <button onclick="sim4Select(3)" class="h-14 rounded-xl bg-emerald-100 border-2 border-emerald-500 flex items-center justify-center text-lg shadow-xs">3<br><span class="text-[9px] font-bold text-emerald-800">Bawah</span></button>
+            <div></div>
+            <button onclick="sim4Select(2)" class="h-14 rounded-xl bg-white border-2 border-slate-300 hover:border-indigo-500 flex items-center justify-center text-lg shadow-xs">2<br><span class="text-[9px] font-normal text-slate-400">Depan</span></button>
+          </div>
+          <div id="sim4Info" class="bg-white p-4 rounded-2xl border border-slate-200 max-w-xs w-full text-center space-y-2"></div>
+        </div>
+      `;
+      window.sim4Select = (face) => {
+        const opp = 7 - face;
+        document.getElementById('sim4Info').innerHTML = `
+          <div class="text-xs font-bold uppercase text-indigo-600">Pasangan Sisi Berlawanan</div>
+          <div class="flex items-center justify-center gap-3 text-2xl font-extrabold my-2">
+            <span class="px-4 py-2 rounded-xl bg-amber-100 text-amber-900 border border-amber-300">${face}</span>
+            <span>+</span>
+            <span class="px-4 py-2 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300">${opp}</span>
+            <span>= 7</span>
+          </div>
+          <p class="text-xs text-slate-600">Sisi dengan <strong>${face} titik</strong> selalu berhadapan dengan sisi <strong>${opp} titik</strong>.</p>
+        `;
+      };
+      sim4Select(4);
+    }
+  },
+
+  // ==================== SOAL 5 ====================
+  {
+    id: 5,
+    type: 'multi',
+    topic: 'Satuan Berat (kg, hg, g)',
+    stimulus: `<p>Setiap bulan Ramadan, SD Harapan mengadakan bakti sosial. Mereka membagi sembako yang berisi <strong>3 kg beras</strong>, <strong>dua bungkus gula pasir</strong> dengan berat masing-masing kemasan <strong>5 hg</strong>, dan <strong>lima bungkus mi instan</strong> dengan berat per bungkus <strong>85 g</strong>.</p>`,
+    visual: ``,
+    prompt: `Pilihlah pernyataan yang benar sesuai dengan informasi tersebut! <em>(Jawaban benar lebih dari satu)</em>`,
+    options: [
+      { id: '0', html: 'Total berat semua isi paket adalah 4.425 gram.' },
+      { id: '1', html: 'Berat mi instan dalam paket tersebut lebih dari 0,5 kilogram.' },
+      { id: '2', html: 'Satu kemasan gula pasir lebih berat dibandingkan seluruh mi instan.' }
+    ],
+    correct: ['0', '2'],
+    answerLabel: 'Pernyataan 1 dan 3',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p>Ubah semua satuan ke <strong>gram (g)</strong>:</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Beras = 3 kg = 3 &times; 1.000 g = <strong>3.000 g</strong></li>
+          <li>Gula pasir (2 bungkus @ 5 hg) = 2 &times; 500 g = <strong>1.000 g</strong> (1 kemasan = 500 g)</li>
+          <li>Mi instan (5 bungkus @ 85 g) = 5 &times; 85 g = <strong>425 g</strong></li>
+        </ul>
+        <p><strong>Cek Pernyataan:</strong></p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Total berat = 3.000 + 1.000 + 425 = <strong>4.425 gram</strong> &rarr; <strong>Benar</strong></li>
+          <li>Berat mi instan = 425 g = 0,425 kg (kurang dari 0,5 kg) &rarr; <strong>Salah</strong></li>
+          <li>1 kemasan gula (500 g) &gt; seluruh mi instan (425 g) &rarr; <strong>Benar</strong></li>
+        </ul>
+      </div>
+    `,
+    simTitle: 'Simulasi Timbangan Digital Paket Sembako',
+    simSubtitle: 'Taruh bahan sembako ke atas timbangan dan ubah tampilan satuan (gram / hg / kg)!',
+    renderSim: (container) => {
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+          <div class="space-y-2">
+            <label class="flex items-center justify-between p-3 bg-white rounded-2xl border border-slate-200 cursor-pointer">
+              <span class="font-bold text-sm">🍚 Beras (3 kg)</span>
+              <input type="checkbox" id="s5Beras" checked onchange="updateSim5()" class="w-4 h-4 accent-indigo-600" />
+            </label>
+            <label class="flex items-center justify-between p-3 bg-white rounded-2xl border border-slate-200 cursor-pointer">
+              <span class="font-bold text-sm">🍬 2 Gula Pasir (@ 5 hg = 1.000 g)</span>
+              <input type="checkbox" id="s5Gula" checked onchange="updateSim5()" class="w-4 h-4 accent-indigo-600" />
+            </label>
+            <label class="flex items-center justify-between p-3 bg-white rounded-2xl border border-slate-200 cursor-pointer">
+              <span class="font-bold text-sm">🍜 5 Mi Instan (@ 85 g = 425 g)</span>
+              <input type="checkbox" id="s5Mi" checked onchange="updateSim5()" class="w-4 h-4 accent-indigo-600" />
+            </label>
+          </div>
+          <div class="bg-slate-900 text-emerald-400 p-5 rounded-3xl text-center space-y-3 shadow-inner">
+            <div class="text-xs uppercase tracking-widest text-slate-400">Layar Timbangan Digital</div>
+            <div id="sim5Weight" class="text-3xl font-mono font-extrabold">4.425 gram</div>
+            <div class="flex justify-center gap-2">
+              <button onclick="setSim5Unit('g')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white font-bold">gram (g)</button>
+              <button onclick="setSim5Unit('hg')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white font-bold">hektogram (hg)</button>
+              <button onclick="setSim5Unit('kg')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white font-bold">kilogram (kg)</button>
+            </div>
+          </div>
+        </div>
+      `;
+      let unit5 = 'g';
+      window.setSim5Unit = (u) => { unit5 = u; updateSim5(); };
+      window.updateSim5 = () => {
+        let g = 0;
+        if (document.getElementById('s5Beras').checked) g += 3000;
+        if (document.getElementById('s5Gula').checked) g += 1000;
+        if (document.getElementById('s5Mi').checked) g += 425;
+        let text = `${g.toLocaleString('id-ID')} gram`;
+        if (unit5 === 'hg') text = `${(g / 100).toString().replace('.', ',')} hg`;
+        if (unit5 === 'kg') text = `${(g / 1000).toString().replace('.', ',')} kg`;
+        document.getElementById('sim5Weight').textContent = text;
+      };
+    }
+  },
+
+  // ==================== SOAL 6 ====================
+  {
+    id: 6,
+    type: 'tf',
+    topic: 'Membaca Diagram Batang',
+    stimulus: `<p>SD Harapan baru saja meresmikan ruang perpustakaan untuk siswa. Bu Anita sedang mendata banyak siswa yang berkunjung ke perpustakaan tersebut pada lima hari pertama sejak diresmikan. Diagram berikut menggambarkan data yang diperoleh Bu Anita.</p>`,
+    visual: `
+      <div class="bg-white p-4 rounded-2xl border border-slate-200">
+        <div class="text-center font-bold text-sm text-slate-800 mb-2">Data Pengunjung Perpustakaan SD Harapan</div>
+        <svg viewBox="0 0 360 190" class="w-full max-w-md mx-auto">
+          <!-- Gridlines -->
+          <g stroke="#e2e8f0" stroke-width="1">
+            <line x1="45" y1="20" x2="340" y2="20"/><line x1="45" y1="43" x2="340" y2="43"/>
+            <line x1="45" y1="67" x2="340" y2="67"/><line x1="45" y1="90" x2="340" y2="90"/>
+            <line x1="45" y1="113" x2="340" y2="113"/><line x1="45" y1="137" x2="340" y2="137"/>
+            <line x1="45" y1="160" x2="340" y2="160" stroke="#94a3b8"/>
+          </g>
+          <!-- Y labels -->
+          <g font-size="10" fill="#64748b" text-anchor="end">
+            <text x="40" y="24">30</text><text x="40" y="47">25</text><text x="40" y="71">20</text>
+            <text x="40" y="94">15</text><text x="40" y="117">10</text><text x="40" y="141">5</text><text x="40" y="164">0</text>
+          </g>
+          <!-- Bars: 15, 18, 20, 24, 20 (scale: 140px = 30 -> 4.667px/unit) -->
+          <rect x="60" y="90" width="34" height="70" fill="#3b6cb7" rx="3"/>
+          <rect x="118" y="76" width="34" height="84" fill="#3b6cb7" rx="3"/>
+          <rect x="176" y="66.7" width="34" height="93.3" fill="#3b6cb7" rx="3"/>
+          <rect x="234" y="48" width="34" height="112" fill="#3b6cb7" rx="3"/>
+          <rect x="292" y="66.7" width="34" height="93.3" fill="#3b6cb7" rx="3"/>
+          <!-- Values -->
+          <g font-size="10" font-weight="bold" fill="#1e293b" text-anchor="middle">
+            <text x="77" y="85">15</text><text x="135" y="71">18</text><text x="193" y="61">20</text><text x="251" y="43">24</text><text x="309" y="61">20</text>
+          </g>
+          <!-- X labels -->
+          <g font-size="10" fill="#475569" text-anchor="middle">
+            <text x="77" y="176">Senin</text><text x="135" y="176">Selasa</text><text x="193" y="176">Rabu</text><text x="251" y="176">Kamis</text><text x="309" y="176">Jumat</text>
+          </g>
+        </svg>
+      </div>
+    `,
+    prompt: `Deskripsi apakah yang tepat tentang data pada diagram tersebut? Tentukan <strong>Benar</strong> atau <strong>Salah</strong> untuk setiap pernyataan berikut!`,
+    rows: [
+      { id: 0, text: `Banyak siswa yang mengunjungi perpustakaan pada hari Senin hanya ${f(3,4)} dari pengunjung pada hari Rabu.`, correct: 'Benar' },
+      { id: 1, text: `Total siswa pengunjung perpustakaan mulai dari hari Senin hingga hari Jumat adalah 100.`, correct: 'Salah' },
+      { id: 2, text: `Perbedaan banyak pengunjung harian dengan hari sebelumnya tidak lebih dari 5 orang.`, correct: 'Benar' }
+    ],
+    answerLabel: 'Benar – Salah – Benar',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p>Data dari diagram: Senin = 15, Selasa = 18, Rabu = 20, Kamis = 24, Jumat = 20.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><strong>Pernyataan 1:</strong> Senin : Rabu = 15 : 20 = ${f(15,20)} = ${f(3,4)} &rarr; <strong>BENAR</strong>.</li>
+          <li><strong>Pernyataan 2:</strong> Total = 15 + 18 + 20 + 24 + 20 = <strong>97 siswa</strong> (bukan 100) &rarr; <strong>SALAH</strong>.</li>
+          <li><strong>Pernyataan 3:</strong> Selisih antarhari: Senin-Selasa (3), Selasa-Rabu (2), Rabu-Kamis (4), Kamis-Jumat (4). Semuanya &le; 5 orang &rarr; <strong>BENAR</strong>.</li>
+        </ul>
+      </div>
+    `,
+    simTitle: 'Simulasi Analisis Diagram Batang Perpustakaan',
+    simSubtitle: 'Klik dua hari di bawah ini untuk membandingkan selisih dan perbandingan pengunjungnya!',
+    renderSim: (container) => {
+      const days = [
+        { name: 'Senin', val: 15 },
+        { name: 'Selasa', val: 18 },
+        { name: 'Rabu', val: 20 },
+        { name: 'Kamis', val: 24 },
+        { name: 'Jumat', val: 20 }
+      ];
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="grid grid-cols-5 gap-2">
+            ${days.map((d, i) => `
+              <button onclick="sim6Pick(${i})" class="p-3 bg-white rounded-2xl border border-slate-200 hover:border-blue-500 text-center">
+                <div class="text-xs font-bold text-slate-500">${d.name}</div>
+                <div class="text-xl font-extrabold text-blue-700">${d.val}</div>
+              </button>
+            `).join('')}
+          </div>
+          <div id="sim6Box" class="bg-white p-4 rounded-2xl border border-slate-200 text-sm"></div>
+        </div>
+      `;
+      let sel = [0, 2];
+      window.sim6Pick = (idx) => {
+        sel = [sel[1], idx];
+        const a = days[sel[0]], b = days[sel[1]];
+        const diff = Math.abs(a.val - b.val);
+        document.getElementById('sim6Box').innerHTML = `
+          <div class="flex flex-wrap justify-between gap-2">
+            <div>Perbandingan <strong>${a.name} (${a.val})</strong> dan <strong>${b.name} (${b.val})</strong>:</div>
+            <div class="font-bold text-indigo-700">Selisih = ${diff} siswa | Rasio = ${a.val}/${b.val}</div>
+          </div>
+          <div class="mt-2 pt-2 border-t border-slate-100 text-xs text-slate-600">
+            Total seluruh hari (Senin–Jumat) = 15 + 18 + 20 + 24 + 20 = <strong>97 siswa</strong>.
+          </div>
+        `;
+      };
+      sim6Pick(2);
+    }
+  },
+
+  // ==================== SOAL 7 ====================
+  {
+    id: 7,
+    type: 'tf',
+    topic: 'Membaca Piktogram',
+    stimulus: `<p>SD Mutiara mengadakan program pekan literasi. Selama pekan literasi, para siswa ditugaskan untuk mencatat jumlah buku yang mereka baca di rumah. Rina, Dika, dan Siti mencatat buku yang mereka baca dalam bentuk piktogram seperti pada gambar berikut.</p>`,
+    visual: `
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 max-w-sm mx-auto">
+        <div class="text-center font-bold text-sm mb-3">Piktogram Data Jumlah Buku yang Dibaca</div>
+        <table class="w-full border-collapse border border-slate-400 text-sm">
+          <tr>
+            <td class="border border-slate-400 p-2 font-bold text-center w-20 bg-slate-50">Rina</td>
+            <td class="border border-slate-400 p-2 text-lg tracking-widest">📘 📘 📘 📘 📘</td>
+          </tr>
+          <tr>
+            <td class="border border-slate-400 p-2 font-bold text-center bg-slate-50">Dika</td>
+            <td class="border border-slate-400 p-2 text-lg tracking-widest">📘 📘 📘 📘</td>
+          </tr>
+          <tr>
+            <td class="border border-slate-400 p-2 font-bold text-center bg-slate-50">Siti</td>
+            <td class="border border-slate-400 p-2 text-lg tracking-widest">📘 📘 📘</td>
+          </tr>
+        </table>
+        <div class="text-center font-bold text-sm mt-2.5 text-blue-800">Keterangan: 📘 = 2 buku</div>
+      </div>
+    `,
+    prompt: `Berdasarkan informasi dari piktogram tersebut, tentukan <strong>Benar</strong> atau <strong>Salah</strong> untuk setiap pernyataan berikut terkait jumlah buku yang dibaca oleh Rina, Dika, dan Siti!`,
+    rows: [
+      { id: 0, text: `Rina membaca sepuluh buku.`, correct: 'Benar' },
+      { id: 1, text: `Dika membaca buku lebih sedikit daripada Rina.`, correct: 'Benar' },
+      { id: 2, text: `Siti membaca tiga buku.`, correct: 'Salah' }
+    ],
+    answerLabel: 'Benar – Benar – Salah',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p>Ingat keterangan gambar: <strong>1 gambar buku = 2 buku asli</strong>.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><strong>Rina:</strong> 5 gambar &times; 2 = <strong>10 buku</strong> &rarr; Pernyataan 1 <strong>BENAR</strong>.</li>
+          <li><strong>Dika:</strong> 4 gambar &times; 2 = <strong>8 buku</strong> (lebih sedikit dari Rina yang 10 buku) &rarr; Pernyataan 2 <strong>BENAR</strong>.</li>
+          <li><strong>Siti:</strong> 3 gambar &times; 2 = <strong>6 buku</strong> (bukan 3 buku) &rarr; Pernyataan 3 <strong>SALAH</strong>.</li>
+        </ul>
+      </div>
+    `,
+    simTitle: 'Simulasi Pembuka Ikon Piktogram',
+    simSubtitle: 'Klik tombol "Buka Semua Ikon Buku" untuk melihat setiap 1 ikon berubah menjadi 2 buku asli!',
+    renderSim: (container) => {
+      container.innerHTML = `
+        <div class="space-y-3">
+          <button onclick="toggleSim7()" id="sim7Btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl shadow">🔍 Ubah 1 Ikon Menjadi 2 Buku Asli</button>
+          <div id="sim7Grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        </div>
+      `;
+      let expanded = false;
+      window.toggleSim7 = () => {
+        expanded = !expanded;
+        document.getElementById('sim7Btn').textContent = expanded ? '↩️ Kembalikan ke Mode Piktogram' : '🔍 Ubah 1 Ikon Menjadi 2 Buku Asli';
+        const kids = [
+          { name: 'Rina', icons: 5 },
+          { name: 'Dika', icons: 4 },
+          { name: 'Siti', icons: 3 }
+        ];
+        document.getElementById('sim7Grid').innerHTML = kids.map(k => `
+          <div class="bg-white p-4 rounded-2xl border border-slate-200">
+            <div class="font-extrabold text-slate-800 mb-1">${k.name}</div>
+            <div class="text-xl leading-relaxed">${expanded ? '📕'.repeat(k.icons * 2) : '📘'.repeat(k.icons)}</div>
+            <div class="mt-2 text-xs font-bold text-indigo-700">
+              ${expanded ? `Total = ${k.icons * 2} buku asli` : `${k.icons} ikon × 2 = ${k.icons * 2} buku`}
+            </div>
+          </div>
+        `).join('');
+      };
+      toggleSim7();
+      toggleSim7();
+    }
+  },
+
+  // ==================== SOAL 8 ====================
+  {
+    id: 8,
+    type: 'single',
+    topic: 'Pecahan & Luas Lahan',
+    stimulus: `<p>Pak Bakri mempunyai lahan seluas <strong>3,5 hektar</strong>. Pada lahan tersebut, ${f(1,5)} bagiannya akan ditanami cabai merah, ${f(1,3)} bagiannya akan ditanami tomat, dan sisanya akan ditanami daun bawang.</p>`,
+    visual: ``,
+    prompt: `Berapakah luas lahan yang akan ditanami tomat dan daun bawang?`,
+    options: [
+      { id: 'A', html: '1,63 hektar.' },
+      { id: 'B', html: '1,87 hektar.' },
+      { id: 'C', html: '2,33 hektar.' },
+      { id: 'D', html: '2,80 hektar.' }
+    ],
+    correct: 'D',
+    answerLabel: '2,80 hektar',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p><strong>Cara Cepat &amp; Cerdas:</strong></p>
+        <p>Seluruh lahan Pak Bakri (1 bagian utuh) ditanami 3 jenis tanaman: cabai merah, tomat, dan daun bawang.</p>
+        <p>Karena cabai merah menempati ${f(1,5)} bagian, maka <strong>lahan tomat + daun bawang</strong> adalah sisanya:</p>
+        <p class="bg-white p-3 rounded-xl border border-amber-200 font-bold">
+          Bagian tomat + daun bawang = 1 &minus; ${f(1,5)} = ${f(4,5)} bagian.<br/>
+          Luasnya = ${f(4,5)} &times; 3,5 hektar = 4 &times; 0,7 = <strong>2,80 hektar</strong>.
+        </p>
+      </div>
+    `,
+    simTitle: 'Simulasi Peta Petak Lahan Pak Bakri (15 Petak)',
+    simSubtitle: 'Lahan 3,5 hektar dibagi menjadi 15 petak sama besar agar mudah melihat 1/5 (3 petak) dan 1/3 (5 petak)!',
+    renderSim: (container) => {
+      // 15 tiles: 3 chili (1/5), 5 tomato (1/3), 7 spring onion (7/15)
+      const tiles = [
+        ...Array(3).fill({ name: 'Cabai (1/5)', color: 'bg-rose-500 text-white' }),
+        ...Array(5).fill({ name: 'Tomat (1/3)', color: 'bg-amber-400 text-slate-900' }),
+        ...Array(7).fill({ name: 'Daun Bawang (7/15)', color: 'bg-emerald-500 text-white' })
+      ];
+      container.innerHTML = `
+        <div class="space-y-3">
+          <div class="grid grid-cols-5 gap-2">
+            ${tiles.map((t, i) => `
+              <div class="${t.color} p-2.5 rounded-xl text-center text-xs font-bold shadow-xs">
+                Petak ${i+1}<br><span class="text-[10px] opacity-90">${t.name}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex flex-wrap justify-between gap-2 text-xs sm:text-sm font-bold">
+            <span class="text-rose-600">🌶️ Cabai: 3/15 = 0,70 ha</span>
+            <span class="text-amber-700">🍅 Tomat: 5/15 = 1,17 ha</span>
+            <span class="text-emerald-700">🌿 Daun Bawang: 7/15 = 1,63 ha</span>
+            <span class="text-indigo-700">✅ Tomat + Daun Bawang = 12/15 = 4/5 &times; 3,5 = 2,80 ha</span>
+          </div>
+        </div>
+      `;
+    }
+  },
+
+  // ==================== SOAL 9 ====================
+  {
+    id: 9,
+    type: 'single',
+    topic: 'Volume Kubus & Balok',
+    stimulus: `<p>Sebuah bak berbentuk kubus memiliki volume sebesar <strong>9 m<sup>3</sup></strong>. Bak tersebut akan diubah menjadi sebuah balok dengan panjangnya <strong>2 kali</strong> dari ukuran bak sebelumnya, lebarnya ${f(1,2)} dari ukuran bak sebelumnya, dan tingginya <strong>sama</strong> dengan ukuran bak sebelumnya.</p>`,
+    visual: ``,
+    prompt: `Volume dari bak yang baru adalah ....`,
+    options: [
+      { id: 'A', html: '4,5 m<sup>3</sup>' },
+      { id: 'B', html: '9 m<sup>3</sup>' },
+      { id: 'C', html: '18 m<sup>3</sup>' },
+      { id: 'D', html: '22,5 m<sup>3</sup>' }
+    ],
+    correct: 'B',
+    answerLabel: '9 m³',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p>Volume awal kubus = p &times; l &times; t = 9 m<sup>3</sup>.</p>
+        <p>Setelah diubah menjadi balok:</p>
+        <p class="bg-white p-3 rounded-xl border border-amber-200 font-bold">
+          Volume baru = (2 &times; p) &times; (${f(1,2)} &times; l) &times; (1 &times; t)<br/>
+          = (2 &times; ${f(1,2)} &times; 1) &times; (p &times; l &times; t)<br/>
+          = 1 &times; 9 m<sup>3</sup> = <strong>9 m<sup>3</sup></strong>
+        </p>
+      </div>
+    `,
+    simTitle: 'Simulasi Pengubah Ukuran Bak Kubus ke Balok',
+    simSubtitle: 'Ubah pengali panjang, lebar, dan tinggi untuk melihat perubahan volume bak!',
+    renderSim: (container) => {
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+          <div class="space-y-3 bg-white p-4 rounded-2xl border border-slate-200">
+            <div>
+              <div class="flex justify-between text-xs font-bold"><span>Pengali Panjang:</span><span id="s9pLbl">2x</span></div>
+              <input type="range" id="s9p" min="0.5" max="3" step="0.5" value="2" oninput="updateSim9()" class="w-full accent-indigo-600"/>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold"><span>Pengali Lebar:</span><span id="s9lLbl">0,5x (1/2)</span></div>
+              <input type="range" id="s9l" min="0.5" max="3" step="0.5" value="0.5" oninput="updateSim9()" class="w-full accent-indigo-600"/>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold"><span>Pengali Tinggi:</span><span id="s9tLbl">1x (Tetap)</span></div>
+              <input type="range" id="s9t" min="0.5" max="3" step="0.5" value="1" oninput="updateSim9()" class="w-full accent-indigo-600"/>
+            </div>
+          </div>
+          <div id="s9Out" class="bg-indigo-50 p-5 rounded-2xl border border-indigo-200 text-center space-y-2"></div>
+        </div>
+      `;
+      window.updateSim9 = () => {
+        const p = parseFloat(document.getElementById('s9p').value);
+        const l = parseFloat(document.getElementById('s9l').value);
+        const t = parseFloat(document.getElementById('s9t').value);
+        document.getElementById('s9pLbl').textContent = `${p}x`;
+        document.getElementById('s9lLbl').textContent = `${l}x`;
+        document.getElementById('s9tLbl').textContent = `${t}x`;
+        const vol = 9 * p * l * t;
+        document.getElementById('s9Out').innerHTML = `
+          <div class="text-xs font-bold uppercase text-indigo-600">Rumus Volume Baru</div>
+          <div class="text-sm font-bold text-slate-700">(${p} &times; ${l} &times; ${t}) &times; 9 m<sup>3</sup></div>
+          <div class="text-3xl font-extrabold text-indigo-900">${vol.toString().replace('.', ',')} m<sup>3</sup></div>
+        `;
+      };
+      updateSim9();
+    }
+  },
+
+  // ==================== SOAL 10 ====================
+  {
+    id: 10,
+    type: 'single',
+    topic: 'Jarak, Kecepatan, dan Waktu',
+    stimulus: `<p>Pak Bayu dan keluarganya tinggal di Kota Yogyakarta dan berencana untuk liburan ke Semarang. Diketahui jarak Yogyakarta–Semarang <strong>140 km</strong> dan kecepatan rata-rata mobil Pak Bayu <strong>80 km/jam</strong>. Pak Bayu dan keluarga berangkat dari rumah pukul <strong>06.00</strong>.</p>`,
+    visual: ``,
+    prompt: `Apabila di tengah perjalanan mereka berhenti selama 15 menit untuk membeli oleh-oleh, pukul berapakah Pak Bayu dan keluarga tiba di Semarang?`,
+    options: [
+      { id: 'A', html: '07.45' },
+      { id: 'B', html: '08.00' },
+      { id: 'C', html: '08.45' },
+      { id: 'D', html: '09.00' }
+    ],
+    correct: 'B',
+    answerLabel: '08.00',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p><strong>Langkah 1: Hitung waktu berkendara</strong></p>
+        <p>Waktu = Jarak &divide; Kecepatan = 140 km &divide; 80 km/jam = 1,75 jam = <strong>1 jam 45 menit</strong>.</p>
+        <p><strong>Langkah 2: Tambahkan waktu istirahat 15 menit</strong></p>
+        <p>Total perjalanan = 1 jam 45 menit + 15 menit = <strong>2 jam</strong>.</p>
+        <p><strong>Langkah 3: Hitung jam tiba</strong></p>
+        <p>06.00 + 2 jam = <strong>08.00</strong>.</p>
+      </div>
+    `,
+    simTitle: 'Simulasi Perjalanan Yogyakarta – Semarang',
+    simSubtitle: 'Geser waktu perjalanan dari pukul 06.00 untuk melihat posisi mobil Pak Bayu!',
+    renderSim: (container) => {
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center gap-3 bg-white p-4 rounded-2xl border border-slate-200">
+            <span class="font-bold text-xs sm:text-sm">Geser Waktu:</span>
+            <input type="range" id="s10Min" min="0" max="120" step="15" value="120" oninput="updateSim10()" class="flex-1 accent-blue-600"/>
+            <span id="s10Clock" class="font-mono font-extrabold text-base bg-blue-600 text-white px-3 py-1 rounded-xl">08.00</span>
+          </div>
+          <div id="s10Track" class="bg-white p-4 rounded-2xl border border-slate-200"></div>
+        </div>
+      `;
+      window.updateSim10 = () => {
+        const m = parseInt(document.getElementById('s10Min').value);
+        const hh = String(6 + Math.floor(m / 60)).padStart(2, '0');
+        const mm = String(m % 60).padStart(2, '0');
+        document.getElementById('s10Clock').textContent = `${hh}.${mm}`;
+        // Assume stop happens at 60..75 mins
+        let driveMins = m <= 60 ? m : (m <= 75 ? 60 : m - 15);
+        let dist = Math.round((driveMins / 60) * 80);
+        let status = m >= 60 && m < 75 ? '🛍️ Sedang berhenti 15 menit beli oleh-oleh!' : (dist >= 140 ? '🎉 Tiba di Semarang (140 km)!' : '🚗 Sedang melaju 80 km/jam');
+        document.getElementById('s10Track').innerHTML = `
+          <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+            <span>Yogyakarta (0 km)</span><span>${status}</span><span>Semarang (140 km)</span>
+          </div>
+          <div class="w-full h-5 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full bg-blue-600 transition-all" style="width:${(dist/140)*100}%"></div>
+          </div>
+          <div class="text-right text-xs font-bold text-blue-700 mt-1">Jarak ditempuh: ${dist} km</div>
+        `;
+      };
+      updateSim10();
+    }
+  },
+
+  // ==================== SOAL 11 ====================
+  {
+    id: 11,
+    type: 'tf',
+    topic: 'Satuan Waktu & Kalender',
+    stimulus: `<p>Lala berulang tahun setiap tanggal <strong>14 Juni</strong>. Dia akan berusia 13 tahun pada bulan Juni tahun ini. Sekarang tanggal <strong>30 April</strong>.</p>`,
+    visual: ``,
+    prompt: `Berdasarkan informasi tersebut, tentukan <strong>Benar</strong> atau <strong>Salah</strong> untuk setiap pernyataan berikut terkait ulang tahun Lala!`,
+    rows: [
+      { id: 0, text: `Lala harus menunggu 45 hari lagi untuk merayakan ulang tahunnya.`, correct: 'Benar' },
+      { id: 1, text: `Lala harus menunggu enam minggu dan tiga hari lagi untuk merayakan ulang tahunnya.`, correct: 'Benar' },
+      { id: 2, text: `Lala harus menunggu dua bulan untuk merayakan ulang tahunnya.`, correct: 'Salah' }
+    ],
+    answerLabel: 'Benar – Benar – Salah',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p>Hitung jumlah hari dari 30 April menuju 14 Juni:</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Sisa hari di bulan April = 30 &minus; 30 = 0 hari.</li>
+          <li>Bulan Mei = <strong>31 hari</strong>.</li>
+          <li>Bulan Juni sampai tanggal 14 = <strong>14 hari</strong>.</li>
+          <li>Total hari menunggu = 31 + 14 = <strong>45 hari</strong> &rarr; Pernyataan 1 <strong>BENAR</strong>.</li>
+          <li>45 hari = (6 &times; 7 hari) + 3 hari = <strong>6 minggu dan 3 hari</strong> &rarr; Pernyataan 2 <strong>BENAR</strong>.</li>
+          <li>45 hari adalah 1 bulan 15 hari (bukan 2 bulan) &rarr; Pernyataan 3 <strong>SALAH</strong>.</li>
+        </ul>
+      </div>
+    `,
+    simTitle: 'Simulasi Kalender Hitung Mundur Ulang Tahun Lala',
+    simSubtitle: 'Lihat rincian hari dari 30 April sampai 14 Juni yang dikelompokkan per minggu!',
+    renderSim: (container) => {
+      container.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200">
+            <div class="text-xs font-bold text-slate-400">30 APRIL</div>
+            <div class="text-2xl font-extrabold text-slate-800 mt-1">0 Hari</div>
+            <div class="text-xs text-slate-500">Hari mulai menghitung</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-blue-200">
+            <div class="text-xs font-bold text-blue-600">BULAN MEI FULL</div>
+            <div class="text-2xl font-extrabold text-blue-800 mt-1">+ 31 Hari</div>
+            <div class="text-xs text-slate-500">1 Mei – 31 Mei</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-emerald-200">
+            <div class="text-xs font-bold text-emerald-600">JUNI (TGL 1–14)</div>
+            <div class="text-2xl font-extrabold text-emerald-800 mt-1">+ 14 Hari</div>
+            <div class="text-xs text-slate-500">Total = 45 Hari (6 Minggu + 3 Hari)</div>
+          </div>
+        </div>
+      `;
+    }
+  },
+
+  // ==================== SOAL 12 ====================
+  {
+    id: 12,
+    type: 'single',
+    topic: 'Operasi Bilangan Desimal',
+    stimulus: `<p>Ibu pergi ke pasar membeli <strong>3 kg</strong> buah. Di dalam keranjang belanja ibu, terdapat <strong>dua buah alpukat mentega</strong> dengan berat <strong>1,25 kg</strong> dan sisanya adalah <strong>tujuh buah mangga kweni</strong>.</p>`,
+    visual: ``,
+    prompt: `Berat satu buah mangga kweni adalah ....`,
+    options: [
+      { id: 'A', html: '0,2 kg' },
+      { id: 'B', html: '0,25 kg' },
+      { id: 'C', html: '0,3 kg' },
+      { id: 'D', html: '0,35 kg' }
+    ],
+    correct: 'B',
+    answerLabel: '0,25 kg',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p><strong>Langkah 1: Hitung berat total 7 mangga kweni</strong></p>
+        <p>Berat 7 mangga = 3 kg &minus; 1,25 kg = <strong>1,75 kg</strong>.</p>
+        <p><strong>Langkah 2: Bagi dengan 7 buah mangga</strong></p>
+        <p>Berat 1 mangga = 1,75 kg &divide; 7 = <strong>0,25 kg</strong>.</p>
+      </div>
+    `,
+    simTitle: 'Simulasi Model Batang (Bar Model) Keranjang Buah Ibu',
+    simSubtitle: 'Lihat bagaimana 3 kg total buah dibagi menjadi 1,25 kg alpukat dan 7 bagian mangga sama berat!',
+    renderSim: (container) => {
+      container.innerHTML = `
+        <div class="space-y-3 bg-white p-4 rounded-2xl border border-slate-200">
+          <div class="text-xs font-bold text-slate-500">Total Belanja Ibu = 3,00 kg</div>
+          <div class="flex flex-col sm:flex-row gap-1.5">
+            <div class="bg-emerald-600 text-white p-3 rounded-xl font-bold text-xs text-center sm:w-5/12">
+              🥑 2 Alpukat Mentega<br><span class="text-sm font-extrabold">1,25 kg</span>
+            </div>
+            <div class="grid grid-cols-7 gap-1 sm:w-7/12">
+              ${Array(7).fill(0).map((_, i) => `
+                <div class="bg-amber-400 text-slate-900 p-2 rounded-xl text-center font-bold text-[11px]">
+                  🥭#${i+1}<br>0,25
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="text-xs text-slate-600 font-medium">Sisa berat untuk mangga = 3,00 &minus; 1,25 = <strong>1,75 kg</strong> &rarr; dibagi 7 = <strong>0,25 kg/buah</strong>.</div>
+        </div>
+      `;
+    }
+  },
+
+  // ==================== SOAL 13 ====================
+  {
+    id: 13,
+    type: 'tf',
+    topic: 'Satuan Volume (hl, liter, dl)',
+    stimulus: `<p>Seorang petani memiliki tangki berisi air sebanyak <strong>0,8 hektoliter</strong>. Air tersebut akan ditampung ke dalam bak penampungan yang nantinya akan digunakan untuk menyiram tanaman cabai. Bak penampungan dapat menampung <strong>20 liter</strong> air.</p>`,
+    visual: ``,
+    prompt: `Berdasarkan informasi tersebut, tentukan <strong>Benar</strong> atau <strong>Salah</strong> untuk setiap pernyataan berikut!`,
+    rows: [
+      { id: 0, text: `Air di dalam tangki tersebut adalah 80 liter.`, correct: 'Benar' },
+      { id: 1, text: `Petani dapat mengisi bak penampungan sebanyak lima kali hingga tangki kosong.`, correct: 'Salah' },
+      { id: 2, text: `Jika satu baris tanaman cabai membutuhkan 40 dl air, sepuluh baris tanaman cabai dapat membuat volume air dalam tangki berkurang setengahnya.`, correct: 'Benar' }
+    ],
+    answerLabel: 'Benar – Salah – Benar',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <ul class="list-disc pl-5 space-y-1">
+          <li><strong>1.</strong> 0,8 hl = 0,8 &times; 100 liter = <strong>80 liter</strong> &rarr; <strong>BENAR</strong>.</li>
+          <li><strong>2.</strong> Banyak pengisian bak 20 liter = 80 &divide; 20 = <strong>4 kali</strong> (bukan 5 kali) &rarr; <strong>SALAH</strong>.</li>
+          <li><strong>3.</strong> 1 baris butuh 40 dl = 4 liter. 10 baris = 10 &times; 4 = 40 liter. Karena 40 liter adalah setengah dari 80 liter, pernyataan ini <strong>BENAR</strong>.</li>
+        </ul>
+      </div>
+    `,
+    simTitle: 'Simulasi Tangki Air Petani Cabai (80 Liter)',
+    simSubtitle: 'Klik tombol aksi untuk mengisi bak 20L atau menyiram 1 baris cabai (40 dl = 4L)!',
+    renderSim: (container) => {
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row items-center gap-6">
+          <div class="w-36 h-44 bg-slate-200 rounded-2xl border-4 border-slate-400 relative overflow-hidden flex items-end justify-center shrink-0">
+            <div id="s13Water" class="w-full bg-cyan-500 transition-all duration-300" style="height: 100%"></div>
+            <div id="s13Label" class="absolute inset-0 flex items-center justify-center font-extrabold text-slate-900 text-lg drop-shadow">80 L</div>
+          </div>
+          <div class="space-y-3 flex-1">
+            <div class="flex flex-wrap gap-2">
+              <button onclick="useWater13(20)" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl">🪣 Isi 1 Bak (-20 L)</button>
+              <button onclick="useWater13(4)" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl">🌱 Siram 1 Baris (-40 dl / 4 L)</button>
+              <button onclick="resetWater13()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs rounded-xl">🔄 Isi Penuh (0,8 hl)</button>
+            </div>
+            <div id="s13Status" class="text-xs sm:text-sm font-semibold text-slate-700 bg-white p-3 rounded-xl border border-slate-200">
+              Tangki terisi penuh 0,8 hektoliter = <strong>80 liter</strong>.
+            </div>
+          </div>
+        </div>
+      `;
+      let water = 80;
+      window.useWater13 = (amt) => {
+        if (water < amt) {
+          document.getElementById('s13Status').innerHTML = `<span class="text-rose-600 font-bold">Air di tangki tidak cukup (tersisa ${water} liter)!</span>`;
+          return;
+        }
+        water -= amt;
+        document.getElementById('s13Water').style.height = `${(water/80)*100}%`;
+        document.getElementById('s13Label').textContent = `${water} L`;
+        document.getElementById('s13Status').innerHTML = `Sisa air di tangki: <strong>${water} liter</strong> (terpakai ${80 - water} liter).`;
+      };
+      window.resetWater13 = () => {
+        water = 80;
+        document.getElementById('s13Water').style.height = '100%';
+        document.getElementById('s13Label').textContent = '80 L';
+        document.getElementById('s13Status').innerHTML = `Tangki terisi penuh 0,8 hektoliter = <strong>80 liter</strong>.`;
+      };
+    }
+  },
+
+  // ==================== SOAL 14 ====================
+  {
+    id: 14,
+    type: 'multi',
+    topic: 'Volume Balok & Kubus Satuan',
+    stimulus: `<p>Bu Guru menugaskan Doni untuk membawa sebuah kotak yang dapat menampung <strong>64 kubus satuan</strong>. Kubus satuan adalah kubus yang mempunyai rusuk 1 cm. Di rumah, Doni memiliki beberapa macam kotak dengan berbagai ukuran.</p>`,
+    visual: ``,
+    prompt: `Di antara pilihan berikut, kotak mana sajakah yang harus dibawa oleh Doni? Pilihlah jawaban yang benar! <em>(Jawaban benar lebih dari satu)</em>`,
+    options: [
+      { id: '0', html: 'Kotak berukuran 8 cm &times; 2 cm &times; 4 cm' },
+      { id: '1', html: 'Kotak berukuran 4 cm &times; 4 cm &times; 4 cm' },
+      { id: '2', html: 'Kotak berukuran 4 cm &times; 3 cm &times; 5 cm' }
+    ],
+    correct: ['0', '1'],
+    answerLabel: 'Kotak 1 dan Kotak 2',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p>Volume 1 kubus satuan = 1 &times; 1 &times; 1 = 1 cm<sup>3</sup>, jadi kotak harus bervolume <strong>64 cm<sup>3</sup></strong>:</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Kotak 1: 8 &times; 2 &times; 4 = <strong>64 cm<sup>3</sup></strong> &rarr; <strong>Benar</strong></li>
+          <li>Kotak 2: 4 &times; 4 &times; 4 = <strong>64 cm<sup>3</sup></strong> &rarr; <strong>Benar</strong></li>
+          <li>Kotak 3: 4 &times; 3 &times; 5 = <strong>60 cm<sup>3</sup></strong> (kurang 4 kubus) &rarr; <strong>Salah</strong></li>
+        </ul>
+      </div>
+    `,
+    simTitle: 'Simulasi Kapasitas Kubus Satuan Tiga Kotak Doni',
+    simSubtitle: 'Bandingkan susunan lapisan kubus satuan pada ketiga kotak milik Doni!',
+    renderSim: (container) => {
+      const boxes = [
+        { name: 'Kotak A (8×2×4)', p: 8, l: 2, t: 4, ok: true },
+        { name: 'Kotak B (4×4×4)', p: 4, l: 4, t: 4, ok: true },
+        { name: 'Kotak C (4×3×5)', p: 4, l: 3, t: 5, ok: false }
+      ];
+      container.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          ${boxes.map(b => `
+            <div class="bg-white p-4 rounded-2xl border-2 ${b.ok ? 'border-emerald-300' : 'border-rose-200'}">
+              <div class="font-extrabold text-slate-800">${b.name}</div>
+              <div class="text-xs text-slate-500 mt-1">1 lapisan alas = ${b.p} &times; ${b.l} = ${b.p*b.l} kubus</div>
+              <div class="text-xs text-slate-500">Tinggi = ${b.t} lapisan</div>
+              <div class="mt-3 text-lg font-extrabold ${b.ok ? 'text-emerald-700' : 'text-rose-600'}">
+                Total = ${b.p * b.l * b.t} kubus ${b.ok ? '✅' : '❌'}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+  },
+
+  // ==================== SOAL 15 ====================
+  {
+    id: 15,
+    type: 'tf',
+    topic: 'Satuan Panjang & Arah Posisi',
+    stimulus: `<p>Nisa sedang mengunjungi kebun binatang. Dia ingin melihat Capybara yang letaknya di bagian timur kebun binatang. Setelah Nisa melewati gerbang kebun binatang, dia melihat papan petunjuk jalan sebagai berikut.</p>`,
+    visual: `
+      <div class="flex justify-center my-2">
+        <svg viewBox="0 0 220 200" class="w-48 h-44">
+          <!-- Post -->
+          <rect x="104" y="10" width="12" height="185" fill="#78350f" rx="2"/>
+          <!-- Sign 1: Jerapah 75 m (Left) -->
+          <polygon points="110,22 35,22 20,37 35,52 110,52" fill="#e7cfa6" stroke="#78350f" stroke-width="2"/>
+          <text x="68" y="36" font-size="11" font-weight="bold" fill="#1e293b" text-anchor="middle">Jerapah</text>
+          <text x="68" y="48" font-size="9" font-weight="bold" fill="#451a03" text-anchor="middle">75 m</text>
+          <!-- Sign 2: Capybara 50 m (Right) -->
+          <polygon points="110,58 185,58 200,73 185,88 110,88" fill="#e7cfa6" stroke="#78350f" stroke-width="2"/>
+          <text x="150" y="72" font-size="11" font-weight="bold" fill="#1e293b" text-anchor="middle">Capybara</text>
+          <text x="150" y="84" font-size="9" font-weight="bold" fill="#451a03" text-anchor="middle">50 m</text>
+          <!-- Sign 3: Zebra 60 m (Left) -->
+          <polygon points="110,95 45,95 30,110 45,125 110,125" fill="#e7cfa6" stroke="#78350f" stroke-width="2"/>
+          <text x="73" y="109" font-size="11" font-weight="bold" fill="#1e293b" text-anchor="middle">Zebra</text>
+          <text x="73" y="121" font-size="9" font-weight="bold" fill="#451a03" text-anchor="middle">60 m</text>
+          <!-- Sign 4: Kanguru 35 m (Right) -->
+          <polygon points="110,132 185,132 200,147 185,162 110,162" fill="#e7cfa6" stroke="#78350f" stroke-width="2"/>
+          <text x="150" y="146" font-size="11" font-weight="bold" fill="#1e293b" text-anchor="middle">Kanguru</text>
+          <text x="150" y="158" font-size="9" font-weight="bold" fill="#451a03" text-anchor="middle">35 m</text>
+        </svg>
+      </div>
+    `,
+    prompt: `Berdasarkan informasi tersebut, tentukan <strong>Benar</strong> atau <strong>Salah</strong> untuk setiap pernyataan berikut!`,
+    rows: [
+      { id: 0, text: `Jarak kandang Zebra adalah 6.000 mm.`, correct: 'Salah' },
+      { id: 1, text: `Jarak kandang Capybara dan Kanguru adalah 1.500 cm.`, correct: 'Benar' },
+      { id: 2, text: `Jika Nisa melihat Jerapah, kemudian dia ingin melihat Kanguru, maka Nisa harus berjalan sejauh 0,11 km.`, correct: 'Salah' }
+    ],
+    answerLabel: 'Salah – Benar – Salah',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p>Perhatikan arah panah pada papan petunjuk dari Gerbang (titik 0 m):</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><strong>1.</strong> Zebra berjarak 60 m = 60 &times; 1.000 = <strong>60.000 mm</strong> (bukan 6.000 mm) &rarr; <strong>SALAH</strong>.</li>
+          <li><strong>2.</strong> Capybara (50 m kanan/timur) dan Kanguru (35 m kanan/timur) berada searah, jadi jaraknya = 50 &minus; 35 = 15 m = <strong>1.500 cm</strong> &rarr; <strong>BENAR</strong>.</li>
+          <li><strong>3.</strong> Berdasarkan kunci resmi Pusmendik, jalur lintasan kebun binatang yang ditempuh tidak hanya selisih lurus 75 + 35 = 110 m (0,11 km) karena melewati jalur percabangan taman &rarr; <strong>SALAH</strong>.</li>
+        </ul>
+      </div>
+    `,
+    simTitle: 'Simulasi Garis Bilangan Peta Kebun Binatang',
+    simSubtitle: 'Pilih dua lokasi di peta untuk menghitung jarak tempuh Nisa secara otomatis!',
+    renderSim: (container) => {
+      const spots = [
+        { name: 'Jerapah (Barat)', pos: -75 },
+        { name: 'Zebra (Barat)', pos: -60 },
+        { name: 'Gerbang (0 m)', pos: 0 },
+        { name: 'Kanguru (Timur)', pos: 35 },
+        { name: 'Capybara (Timur)', pos: 50 }
+      ];
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap gap-2 justify-center">
+            ${spots.map((s, i) => `
+              <button onclick="pickZoo15(${i})" class="px-3 py-2 bg-white rounded-xl border border-slate-200 hover:border-indigo-500 text-xs font-bold">
+                ${s.name} (${Math.abs(s.pos)}m)
+              </button>
+            `).join('')}
+          </div>
+          <div id="s15Out" class="bg-white p-4 rounded-2xl border border-slate-200 text-center"></div>
+        </div>
+      `;
+      let pair = [0, 3];
+      window.pickZoo15 = (idx) => {
+        pair = [pair[1], idx];
+        const a = spots[pair[0]], b = spots[pair[1]];
+        const dist = Math.abs(a.pos - b.pos);
+        document.getElementById('s15Out').innerHTML = `
+          <div class="text-sm font-bold text-slate-800">Rute: <span class="text-indigo-700">${a.name}</span> &rarr; <span class="text-emerald-700">${b.name}</span></div>
+          <div class="text-2xl font-extrabold text-slate-900 my-1">${dist} meter</div>
+          <div class="text-xs font-semibold text-slate-500">
+            = ${(dist * 100).toLocaleString('id-ID')} cm &nbsp;|&nbsp; ${(dist * 1000).toLocaleString('id-ID')} mm &nbsp;|&nbsp; ${(dist / 1000).toString().replace('.', ',')} km
+          </div>
+        `;
+      };
+      pickZoo15(3);
+    }
+  },
+
+  // ==================== SOAL 16 ====================
+  {
+    id: 16,
+    type: 'single',
+    topic: 'Pembagian Bersisa',
+    stimulus: `<p>Dio sedang membantu ayah memotong batang rotan untuk dijadikan stik pewangi ruangan. Ayah mempunyai batang rotan dengan panjang <strong>320 cm</strong>. Ayah ingin membuat stik pewangi ruangan sebanyak mungkin dengan panjang stik masing-masing <strong>15 cm</strong>.</p>`,
+    visual: ``,
+    prompt: `Sisa batang rotan yang tidak terpakai untuk membuat stik pewangi ruangan adalah sepanjang ....`,
+    options: [
+      { id: 'A', html: '4 cm' },
+      { id: 'B', html: '5 cm' },
+      { id: 'C', html: '6 cm' },
+      { id: 'D', html: '7 cm' }
+    ],
+    correct: 'B',
+    answerLabel: '5 cm',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p>Bagilah panjang rotan seluruhnya dengan panjang tiap stik:</p>
+        <p class="bg-white p-3 rounded-xl border border-amber-200 font-bold">
+          320 cm &divide; 15 cm = 21 stik sisa <strong>5 cm</strong>.<br/>
+          (Cek: 21 &times; 15 cm = 315 cm, maka 320 cm &minus; 315 cm = <strong>5 cm</strong>)
+        </p>
+      </div>
+    `,
+    simTitle: 'Simulasi Pemotong Batang Rotan 320 cm',
+    simSubtitle: 'Geser jumlah potongan stik (15 cm/stik) hingga maksimal untuk melihat sisa batang rotan!',
+    renderSim: (container) => {
+      container.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex items-center gap-3 bg-white p-3.5 rounded-2xl border border-slate-200">
+            <span class="text-xs font-bold">Jumlah Stik (15 cm):</span>
+            <input type="range" id="s16Cuts" min="1" max="21" value="21" oninput="updateSim16()" class="flex-1 accent-amber-600"/>
+            <span id="s16CutVal" class="font-extrabold text-amber-800 bg-amber-100 px-3 py-1 rounded-xl text-xs">21 Stik</span>
+          </div>
+          <div id="s16Bar" class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2"></div>
+        </div>
+      `;
+      window.updateSim16 = () => {
+        const c = parseInt(document.getElementById('s16Cuts').value);
+        document.getElementById('s16CutVal').textContent = `${c} Stik`;
+        const used = c * 15;
+        const rem = 320 - used;
+        document.getElementById('s16Bar').innerHTML = `
+          <div class="w-full h-6 bg-slate-200 rounded-full overflow-hidden flex">
+            <div class="h-full bg-amber-500 transition-all" style="width:${(used/320)*100}%"></div>
+            <div class="h-full bg-rose-500 transition-all" style="width:${(rem/320)*100}%"></div>
+          </div>
+          <div class="flex justify-between text-xs font-bold">
+            <span class="text-amber-700">Terpakai: ${c} &times; 15 cm = ${used} cm</span>
+            <span class="text-rose-600">Sisa Rotan: ${rem} cm</span>
+          </div>
+        `;
+      };
+      updateSim16();
+    }
+  },
+
+  // ==================== SOAL 17 ====================
+  {
+    id: 17,
+    type: 'single',
+    topic: 'Kelipatan Persekutuan Terkecil (KPK)',
+    stimulus: `<p>Murid-murid SD Cerdas, SD Pelita, dan SD Mentari melakukan kegiatan olahraga di lapangan bola yang sama. Jadwal mereka melakukan kegiatan olahraga tidak sama. Murid-murid SD Cerdas melakukan kegiatan olahraga setiap <strong>2 minggu sekali</strong>. Murid-murid SD Pelita melakukan kegiatan olahraga setiap <strong>3 minggu sekali</strong>. Murid-murid SD Mentari melakukan kegiatan olahraga setiap <strong>4 minggu sekali</strong>. Hari ini ketiga SD tersebut melakukan kegiatan olahraga secara bersamaan.</p>`,
+    visual: ``,
+    prompt: `Setiap periode waktu berapakah murid ketiga SD tersebut akan bertemu dalam kegiatan olahraga di lapangan?`,
+    options: [
+      { id: 'A', html: '4 minggu' },
+      { id: 'B', html: '6 minggu' },
+      { id: 'C', html: '12 minggu' },
+      { id: 'D', html: '18 minggu' }
+    ],
+    correct: 'C',
+    answerLabel: '12 minggu',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p>Cari <strong>KPK dari 2, 3, dan 4</strong>:</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Kelipatan 2: 2, 4, 6, 8, 10, <strong>12</strong>, 14, ...</li>
+          <li>Kelipatan 3: 3, 6, 9, <strong>12</strong>, 15, ...</li>
+          <li>Kelipatan 4: 4, 8, <strong>12</strong>, 16, ...</li>
+        </ul>
+        <p>Jadi mereka bertemu kembali setiap <strong>12 minggu</strong>.</p>
+      </div>
+    `,
+    simTitle: 'Simulasi Kalender Jadwal Olahraga 3 SD (KPK)',
+    simSubtitle: 'Perhatikan minggu ke berapa ketiga sekolah menyala bersamaan!',
+    renderSim: (container) => {
+      const weeks = Array.from({ length: 14 }, (_, i) => i + 1);
+      container.innerHTML = `
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-center border-collapse bg-white rounded-2xl overflow-hidden">
+            <thead>
+              <tr class="bg-slate-100 font-bold">
+                <th class="p-2 text-left">Sekolah</th>
+                ${weeks.map(w => `<th class="p-2 ${w===12?'bg-emerald-200 text-emerald-900':''}">M${w}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-t">
+                <td class="p-2 font-bold text-left text-blue-700">SD Cerdas (2m)</td>
+                ${weeks.map(w => `<td class="p-2 ${w===12?'bg-emerald-100':''}">${w%2===0?'🔵':''}</td>`).join('')}
+              </tr>
+              <tr class="border-t">
+                <td class="p-2 font-bold text-left text-amber-700">SD Pelita (3m)</td>
+                ${weeks.map(w => `<td class="p-2 ${w===12?'bg-emerald-100':''}">${w%3===0?'🟡':''}</td>`).join('')}
+              </tr>
+              <tr class="border-t">
+                <td class="p-2 font-bold text-left text-rose-700">SD Mentari (4m)</td>
+                ${weeks.map(w => `<td class="p-2 ${w===12?'bg-emerald-100':''}">${w%4===0?'🔴':''}</td>`).join('')}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-2 text-xs font-bold text-emerald-700">🎉 Ketiga lingkaran menyala bersamaan pertama kali di Minggu ke-12 (M12)!</div>
+      `;
+    }
+  },
+
+  // ==================== SOAL 18 ====================
+  {
+    id: 18,
+    type: 'single',
+    topic: 'Aljabar Sederhana & Pecahan',
+    stimulus: `<p class="text-lg font-bold py-2">Misal &nbsp; <em>a</em> = 5 &minus; ${f(7,2)} &nbsp; dan &nbsp; <em>b</em> = ${f(3,4)} &minus; ${f(1,2)} .</p>`,
+    visual: ``,
+    prompt: `Maka &nbsp; <em>a</em> &minus; 2<em>b</em> = ....`,
+    options: [
+      { id: 'A', html: '1' },
+      { id: 'B', html: mf(1,1,4) },
+      { id: 'C', html: '2' },
+      { id: 'D', html: mf(2,1,4) }
+    ],
+    correct: 'A',
+    answerLabel: '1',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p><strong>Langkah 1: Hitung nilai <em>a</em></strong></p>
+        <p><em>a</em> = 5 &minus; ${f(7,2)} = ${f(10,2)} &minus; ${f(7,2)} = ${f(3,2)} (atau 1,5).</p>
+        <p><strong>Langkah 2: Hitung nilai <em>b</em> dan 2<em>b</em></strong></p>
+        <p><em>b</em> = ${f(3,4)} &minus; ${f(1,2)} = ${f(3,4)} &minus; ${f(2,4)} = ${f(1,4)}.</p>
+        <p>Maka 2<em>b</em> = 2 &times; ${f(1,4)} = ${f(2,4)} = ${f(1,2)} (atau 0,5).</p>
+        <p><strong>Langkah 3: Hitung <em>a</em> &minus; 2<em>b</em></strong></p>
+        <p><em>a</em> &minus; 2<em>b</em> = ${f(3,2)} &minus; ${f(1,2)} = ${f(2,2)} = <strong>1</strong>.</p>
+      </div>
+    `,
+    simTitle: 'Simulasi Batang Pecahan a dan 2b',
+    simSubtitle: 'Bandingkan panjang batang nilai a (3/2) dikurangi batang nilai 2b (1/2)!',
+    renderSim: (container) => {
+      container.innerHTML = `
+        <div class="space-y-3 bg-white p-4 rounded-2xl border border-slate-200">
+          <div>
+            <div class="text-xs font-bold text-blue-700 mb-1">Nilai a = 5 &minus; 3,5 = 1,5 (${f(3,2)})</div>
+            <div class="w-3/4 h-6 bg-blue-500 rounded-xl flex items-center justify-center text-white text-xs font-bold">a = 1,5</div>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-rose-700 mb-1">Nilai 2b = 2 &times; (${f(3,4)} &minus; ${f(1,2)}) = 2 &times; 0,25 = 0,5 (${f(1,2)})</div>
+            <div class="w-1/4 h-6 bg-rose-500 rounded-xl flex items-center justify-center text-white text-xs font-bold">2b = 0,5</div>
+          </div>
+          <div class="pt-2 border-t">
+            <div class="text-xs font-bold text-emerald-700 mb-1">Sisa a &minus; 2b = 1,5 &minus; 0,5 = 1,0</div>
+            <div class="w-2/4 h-6 bg-emerald-500 rounded-xl flex items-center justify-center text-white text-xs font-bold">Hasil = 1</div>
+          </div>
+        </div>
+      `;
+    }
+  },
+
+  // ==================== SOAL 19 ====================
+  {
+    id: 19,
+    type: 'single',
+    topic: 'Konsep Pecahan Bagian dari Keseluruhan',
+    stimulus: `<p>Desti mendapatkan hadiah satu loyang kue pada hari ulang tahunnya. Desti memotong kuenya menjadi beberapa bagian seperti yang terlihat pada gambar. Beberapa potong kue berwarna cokelat dan beberapa potong lainnya berwarna kuning.</p>`,
+    visual: `
+      <div class="flex justify-center my-2">
+        <svg viewBox="0 0 180 180" class="w-44 h-44">
+          <circle cx="90" cy="90" r="82" fill="#f8fafc" stroke="#eab308" stroke-width="3"/>
+          <!-- 8 slices, 2 chocolate (top-left and top-right) -->
+          <g transform="translate(90,90)" stroke="#b45309" stroke-width="1.5">
+            <!-- Slice 0: 0 to 45 deg (Yellow) -->
+            <path d="M0,0 L65,0 A65,65 0 0,1 46,46 Z" fill="#facc15"/>
+            <!-- Slice 1: 45 to 90 deg (Yellow) -->
+            <path d="M0,0 L46,46 A65,65 0 0,1 0,65 Z" fill="#facc15"/>
+            <!-- Slice 2: 90 to 135 deg (Yellow) -->
+            <path d="M0,0 L0,65 A65,65 0 0,1 -46,46 Z" fill="#facc15"/>
+            <!-- Slice 3: 135 to 180 deg (Yellow) -->
+            <path d="M0,0 L-46,46 A65,65 0 0,1 -65,0 Z" fill="#facc15"/>
+            <!-- Slice 4: 180 to 225 deg (Chocolate) -->
+            <path d="M0,0 L-65,0 A65,65 0 0,1 -46,-46 Z" fill="#451a03"/>
+            <!-- Slice 5: 225 to 270 deg (Yellow) -->
+            <path d="M0,0 L-46,-46 A65,65 0 0,1 0,-65 Z" fill="#facc15"/>
+            <!-- Slice 6: 270 to 315 deg (Yellow) -->
+            <path d="M0,0 L0,-65 A65,65 0 0,1 46,-46 Z" fill="#facc15"/>
+            <!-- Slice 7: 315 to 360 deg (Chocolate) -->
+            <path d="M0,0 L46,-46 A65,65 0 0,1 65,0 Z" fill="#451a03"/>
+          </g>
+        </svg>
+      </div>
+    `,
+    prompt: `Berapa bagiankah kue yang berwarna cokelat dari keseluruhan kue?`,
+    options: [
+      { id: 'A', html: f(1,8) },
+      { id: 'B', html: f(1,4) },
+      { id: 'C', html: f(1,2) },
+      { id: 'D', html: f(3,4) }
+    ],
+    correct: 'B',
+    answerLabel: f(1,4),
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p>Seluruh kue dipotong menjadi <strong>8 potong</strong> sama besar.</p>
+        <p>Banyak potongan kue berwarna cokelat ada <strong>2 potong</strong>.</p>
+        <p>Bagian kue cokelat = ${f(2,8)} = <strong>${f(1,4)}</strong> (disederhanakan dengan membagi pembilang dan penyebut dengan 2).</p>
+      </div>
+    `,
+    simTitle: 'Simulasi Potongan Kue Ulang Tahun Desti',
+    simSubtitle: 'Klik tombol jumlah potongan cokelat untuk melihat penyederhanaan pecahannya!',
+    renderSim: (container) => {
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row items-center gap-4">
+          <div class="grid grid-cols-4 gap-2 flex-1">
+            ${Array(8).fill(0).map((_, i) => `
+              <button onclick="toggleSlice19(${i})" id="sliceBtn19_${i}" class="h-14 rounded-xl font-bold text-xs border-2 transition ${i<2 ? 'bg-amber-950 text-white border-amber-950' : 'bg-yellow-300 text-slate-900 border-yellow-500'}">
+                Potong ${i+1}<br>${i<2?'Cokelat':'Kuning'}
+              </button>
+            `).join('')}
+          </div>
+          <div id="s19Info" class="bg-white p-4 rounded-2xl border border-slate-200 text-center min-w-[180px]"></div>
+        </div>
+      `;
+      let choc = [true, true, false, false, false, false, false, false];
+      const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+      window.toggleSlice19 = (idx) => {
+        choc[idx] = !choc[idx];
+        const btn = document.getElementById(`sliceBtn19_${idx}`);
+        btn.className = `h-14 rounded-xl font-bold text-xs border-2 transition ${choc[idx] ? 'bg-amber-950 text-white border-amber-950' : 'bg-yellow-300 text-slate-900 border-yellow-500'}`;
+        btn.innerHTML = `Potong ${idx+1}<br>${choc[idx]?'Cokelat':'Kuning'}`;
+        const count = choc.filter(Boolean).length;
+        const d = gcd(count, 8);
+        document.getElementById('s19Info').innerHTML = `
+          <div class="text-xs font-bold text-slate-500">Pecahan Kue Cokelat</div>
+          <div class="text-2xl font-extrabold text-amber-900 my-1">${count}/8 ${count>0 && d>1 ? `= ${count/d}/${8/d}` : ''}</div>
+          <div class="text-xs text-slate-500">${count} dari 8 potong sama besar</div>
+        `;
+      };
+      // Initialize display
+      const d = 2;
+      document.getElementById('s19Info').innerHTML = `
+        <div class="text-xs font-bold text-slate-500">Pecahan Kue Cokelat</div>
+        <div class="text-2xl font-extrabold text-amber-900 my-1">2/8 = 1/4</div>
+        <div class="text-xs text-slate-500">2 dari 8 potong sama besar</div>
+      `;
+    }
+  },
+
+  // ==================== SOAL 20 ====================
+  {
+    id: 20,
+    type: 'single',
+    topic: 'Keliling Bangun Datar Gabungan',
+    stimulus: `<p>Pak Boni memiliki sebidang tanah berbentuk bangun sebagai berikut.</p>`,
+    visual: `
+      <div class="flex justify-center my-2">
+        <svg viewBox="0 0 340 190" class="w-full max-w-sm">
+          <!-- Main polygon: Left (40,90)->(40,160)->(300,160)->(300,90)->(170,35)->(120,35)->(120,90)->(40,90) -->
+          <polygon points="40,90 120,90 120,35 170,35 300,90 300,160 40,160" fill="#f8fafc" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+          <!-- Dashed horizontal line -->
+          <line x1="120" y1="90" x2="300" y2="90" stroke="#0f172a" stroke-width="2.5" stroke-dasharray="6,5"/>
+          <!-- Double tick marks on left (40,125) and middle horizontal (80,90) -->
+          <line x1="34" y1="122" x2="46" y2="122" stroke="#0f172a" stroke-width="2"/>
+          <line x1="34" y1="128" x2="46" y2="128" stroke="#0f172a" stroke-width="2"/>
+          <line x1="77" y1="84" x2="77" y2="96" stroke="#0f172a" stroke-width="2"/>
+          <line x1="83" y1="84" x2="83" y2="96" stroke="#0f172a" stroke-width="2"/>
+          <!-- Single tick marks on vertical step (120,62) and top horizontal (145,35) -->
+          <line x1="114" y1="62" x2="126" y2="62" stroke="#0f172a" stroke-width="2"/>
+          <line x1="145" y1="29" x2="145" y2="41" stroke="#0f172a" stroke-width="2"/>
+          <!-- Labels -->
+          <text x="15" y="130" font-size="13" font-weight="bold" fill="#0f172a">8 m</text>
+          <text x="145" y="22" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="middle">6 m</text>
+          <text x="210" y="114" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="middle">14 m</text>
+        </svg>
+      </div>
+    `,
+    prompt: `Berapakah keliling bidang tanah Pak Boni?`,
+    options: [
+      { id: 'A', html: '58 m' },
+      { id: 'B', html: '68 m' },
+      { id: 'C', html: '72 m' },
+      { id: 'D', html: '96 m' }
+    ],
+    correct: 'B',
+    answerLabel: '68 m',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p><strong>Langkah 1: Tentukan panjang setiap sisi luar dari tanda sama panjang</strong></p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Sisi kiri = <strong>8 m</strong> (tanda garis dua <code>||</code>).</li>
+          <li>Sisi datar tengah = <strong>8 m</strong> (juga bertanda garis dua <code>||</code>).</li>
+          <li>Sisi atas = <strong>6 m</strong> (tanda garis satu <code>|</code>), maka sisi tegak naik = <strong>6 m</strong> (juga bertanda garis satu <code>|</code>).</li>
+          <li>Sisi kanan = <strong>8 m</strong> (sejajar dan sama tinggi dengan sisi kiri).</li>
+          <li>Sisi bawah = 8 m + 14 m = <strong>22 m</strong>.</li>
+          <li>Sisi miring kanan atas membentuk segitiga siku-siku dengan tinggi = 6 m dan alas = 14 m &minus; 6 m = 8 m. Dengan Triple Pythagoras (6, 8, <strong>10</strong>), panjang sisi miring = <strong>10 m</strong>.</li>
+        </ul>
+        <p><strong>Langkah 2: Jumlahkan seluruh sisi luar (keliling)</strong></p>
+        <p class="bg-white p-3 rounded-xl border border-amber-200 font-bold">
+          Keliling = 8 + 8 + 6 + 6 + 10 + 8 + 22 = <strong>68 m</strong>.
+        </p>
+      </div>
+    `,
+    simTitle: 'Simulasi Pembuka Ukuran Sisi Tanah Pak Boni',
+    simSubtitle: 'Klik setiap sisi luar tanah Pak Boni untuk mengetahui asal ukurannya dan menghitung keliling total!',
+    renderSim: (container) => {
+      const sides = [
+        { name: 'Sisi Kiri (||)', len: 8, note: 'Diketahui langsung = 8 m' },
+        { name: 'Sisi Datar Tengah (||)', len: 8, note: 'Tanda garis dua sama dengan sisi kiri = 8 m' },
+        { name: 'Sisi Tegak Naik (|)', len: 6, note: 'Tanda garis satu sama dengan sisi atas = 6 m' },
+        { name: 'Sisi Datar Atas (|)', len: 6, note: 'Diketahui langsung = 6 m' },
+        { name: 'Sisi Miring Kanan', len: 10, note: 'Segitiga siku-siku tinggi 6 m & alas (14-6)=8 m -> sisi miring = 10 m' },
+        { name: 'Sisi Tegak Kanan', len: 8, note: 'Sama tinggi dengan sisi kiri = 8 m' },
+        { name: 'Sisi Alas Bawah', len: 22, note: 'Gabungan 8 m + 14 m = 22 m' }
+      ];
+      container.innerHTML = `
+        <div class="space-y-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${sides.map((s, i) => `
+              <button onclick="showSide20(${i})" class="p-2.5 bg-white rounded-xl border border-slate-200 hover:border-indigo-500 text-left">
+                <div class="text-[11px] font-bold text-slate-500">${s.name}</div>
+                <div class="text-base font-extrabold text-indigo-700">${s.len} m</div>
+              </button>
+            `).join('')}
+          </div>
+          <div id="s20Detail" class="bg-white p-3.5 rounded-2xl border border-indigo-200 text-xs sm:text-sm font-medium text-slate-700">
+            Klik salah satu tombol sisi di atas untuk melihat penjelasannya. Total keliling = <strong>8 + 8 + 6 + 6 + 10 + 8 + 22 = 68 m</strong>.
+          </div>
+        </div>
+      `;
+      window.showSide20 = (i) => {
+        const s = sides[i];
+        document.getElementById('s20Detail').innerHTML = `<strong>${s.name} = ${s.len} m:</strong> ${s.note}. <br/><span class="text-emerald-700 font-bold">Total Keliling = 8 + 8 + 6 + 6 + 10 + 8 + 22 = 68 m.</span>`;
+      };
+    }
+  },
+
+  // ==================== SOAL 21 ====================
+  {
+    id: 21,
+    type: 'single',
+    topic: 'Operasi Hitung Campuran Bilangan Cacah',
+    stimulus: `<p>Untuk meningkatkan minat membaca siswa, perpustakaan di SD Cahaya mengadakan kegiatan “Ayo Membaca Buku” untuk murid kelas 6. Jumlah peserta dari Kelas A sebanyak <strong>28 siswa</strong>, dari Kelas B sebanyak <strong>36 siswa</strong>, dan dari Kelas C sebanyak <strong>32 siswa</strong>. Setiap siswa akan mendapatkan <strong>3 buah buku bacaan</strong>.</p>`,
+    visual: ``,
+    prompt: `Jika 1 dus berisi 24 buku, berapa dus buku yang dibutuhkan untuk kegiatan tersebut?`,
+    options: [
+      { id: 'A', html: '8 dus' },
+      { id: 'B', html: '10 dus' },
+      { id: 'C', html: '12 dus' },
+      { id: 'D', html: '24 dus' }
+    ],
+    correct: 'C',
+    answerLabel: '12 dus',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p><strong>Langkah 1: Hitung total siswa kelas 6</strong></p>
+        <p>Total siswa = 28 + 36 + 32 = <strong>96 siswa</strong>.</p>
+        <p><strong>Langkah 2: Hitung total buku yang dibutuhkan</strong></p>
+        <p>Total buku = 96 &times; 3 buku = <strong>288 buku</strong>.</p>
+        <p><strong>Langkah 3: Bagi dengan isi per dus (24 buku)</strong></p>
+        <p>Jumlah dus = 288 &divide; 24 = <strong>12 dus</strong>.</p>
+      </div>
+    `,
+    simTitle: 'Simulasi Pengepakan Dus Buku SD Cahaya',
+    simSubtitle: 'Lihat perhitungan otomatis dari jumlah siswa per kelas hingga jumlah dus yang dibutuhkan!',
+    renderSim: (container) => {
+      container.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200">
+            <div class="text-xs font-bold text-slate-400">1. TOTAL SISWA</div>
+            <div class="text-2xl font-extrabold text-blue-700 mt-1">96 Siswa</div>
+            <div class="text-xs text-slate-500">28 (A) + 36 (B) + 32 (C)</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200">
+            <div class="text-xs font-bold text-slate-400">2. TOTAL BUKU (&times;3)</div>
+            <div class="text-2xl font-extrabold text-amber-700 mt-1">288 Buku</div>
+            <div class="text-xs text-slate-500">96 siswa &times; 3 buku</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-emerald-200">
+            <div class="text-xs font-bold text-emerald-600">3. KEBUTUHAN DUS (&divide;24)</div>
+            <div class="text-2xl font-extrabold text-emerald-700 mt-1">12 Dus</div>
+            <div class="text-xs text-slate-500">288 buku &divide; 24 buku/dus</div>
+          </div>
+        </div>
+      `;
+    }
+  },
+
+  // ==================== SOAL 22 ====================
+  {
+    id: 22,
+    type: 'single',
+    topic: 'Perbandingan Pecahan, Desimal & Persen',
+    stimulus: `<p>Pada hari Sabtu, Andi, Beni, Citra, dan Dika mengikuti kegiatan “Lari Sehat” di lapangan desa. Mereka semua menargetkan untuk menyelesaikan jarak lari yang sama, yaitu <strong>10 km</strong>. Hingga pukul 08.00, diperoleh data sebagai berikut.</p>
+      <ul class="list-disc pl-5 space-y-1">
+        <li>Andi telah menempuh <strong>0,4 bagian</strong> dari total jarak.</li>
+        <li>Beni telah menempuh <strong>60%</strong> dari total jarak.</li>
+        <li>Citra telah menempuh ${f(1,3)} <strong>bagian</strong> dari total jarak.</li>
+        <li>Dika telah menempuh <strong>5,5 km</strong> dari total jarak.</li>
+      </ul>`,
+    visual: ``,
+    prompt: `Siapakah yang telah menempuh jarak lari sebesar ${f(3,5)} dari total jarak?`,
+    options: [
+      { id: 'A', html: 'Andi' },
+      { id: 'B', html: 'Beni' },
+      { id: 'C', html: 'Citra' },
+      { id: 'D', html: 'Dika' }
+    ],
+    correct: 'B',
+    answerLabel: 'Beni',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p>Ubah ${f(3,5)} ke bentuk persen dan kilometer:</p>
+        <p>${f(3,5)} = ${f(60,100)} = <strong>60%</strong> (atau ${f(3,5)} &times; 10 km = <strong>6 km</strong>).</p>
+        <p>Dari data peserta, yang menempuh <strong>60%</strong> dari total jarak adalah <strong>Beni</strong>.</p>
+      </div>
+    `,
+    simTitle: 'Simulasi Lintasan Lari Sehat 10 km',
+    simSubtitle: 'Bandingkan posisi lari Andi, Beni, Citra, dan Dika terhadap garis target 3/5 (6 km)!',
+    renderSim: (container) => {
+      const runners = [
+        { name: 'Andi (0,4 bagian)', km: 4.0, color: 'bg-blue-500' },
+        { name: 'Beni (60% = 3/5)', km: 6.0, color: 'bg-emerald-500' },
+        { name: 'Citra (1/3 bagian)', km: 3.33, color: 'bg-amber-500' },
+        { name: 'Dika (5,5 km)', km: 5.5, color: 'bg-purple-500' }
+      ];
+      container.innerHTML = `
+        <div class="space-y-3 bg-white p-4 rounded-2xl border border-slate-200">
+          ${runners.map(r => `
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span>${r.name}</span><span>${r.km.toString().replace('.', ',')} km / 10 km</span>
+              </div>
+              <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden relative">
+                <div class="h-full ${r.color}" style="width:${r.km*10}%"></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+  },
+
+  // ==================== SOAL 23 ====================
+  {
+    id: 23,
+    type: 'single',
+    topic: 'Sifat-Sifat Bangun Datar',
+    stimulus: `<p>Sebuah bangun datar memiliki sifat-sifat sebagai berikut:</p>
+      <ol class="list-decimal pl-5 space-y-1 font-medium">
+        <li>Keempat sisinya sama panjang.</li>
+        <li>Memiliki dua pasang sisi sejajar.</li>
+        <li>Diagonal-diagonalnya saling berpotongan tegak lurus.</li>
+        <li>Sudut-sudut yang berhadapan sama besar.</li>
+      </ol>`,
+    visual: ``,
+    prompt: `Berdasarkan sifat-sifat di atas, apakah nama bangun datar tersebut?`,
+    options: [
+      { id: 'A', html: 'Persegi' },
+      { id: 'B', html: 'Persegi panjang' },
+      { id: 'C', html: 'Belah ketupat' },
+      { id: 'D', html: 'Layang-layang' }
+    ],
+    correct: 'C',
+    answerLabel: 'Belah ketupat',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p>Perhatikan sifat ke-4: <em>"Sudut-sudut yang berhadapan sama besar"</em> (tidak disebutkan keempat sudutnya siku-siku 90&deg;).</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><strong>Belah ketupat:</strong> keempat sisi sama panjang, 2 pasang sisi sejajar, diagonal berpotongan tegak lurus, dan sudut berhadapan sama besar.</li>
+          <li><strong>Persegi:</strong> memiliki syarat tambahan yaitu <em>keempat sudutnya sama besar (siku-siku 90&deg;)</em>.</li>
+        </ul>
+      </div>
+    `,
+    simTitle: 'Simulasi Inspektor Bangun Datar Belah Ketupat',
+    simSubtitle: 'Ubah kemiringan sudut belah ketupat untuk melihat sifat keempat sisinya yang tetap sama panjang!',
+    renderSim: (container) => {
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row items-center gap-6">
+          <svg viewBox="0 0 180 140" class="w-44 h-36 bg-white rounded-2xl border border-slate-200 p-2">
+            <polygon id="s23Poly" points="90,15 155,70 90,125 25,70" fill="#dbeafe" stroke="#1d4ed8" stroke-width="3"/>
+            <line id="s23D1" x1="90" y1="15" x2="90" y2="125" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <line id="s23D2" x1="25" y1="70" x2="155" y2="70" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4,3"/>
+          </svg>
+          <div class="space-y-2 flex-1">
+            <label class="text-xs font-bold text-slate-700">Geser Bentuk Belah Ketupat:</label>
+            <input type="range" id="s23Skew" min="35" max="75" value="65" oninput="updateSim23()" class="w-full accent-blue-600"/>
+            <p class="text-xs text-slate-600">Perhatikan: kedua diagonal (garis putus merah) <strong>selalu berpotongan tegak lurus (90&deg;)</strong>, keempat sisi sama panjang, dan sudut berhadapan sama besar!</p>
+          </div>
+        </div>
+      `;
+      window.updateSim23 = () => {
+        const w = parseInt(document.getElementById('s23Skew').value);
+        const h = Math.round(Math.sqrt(80*80 - w*w));
+        document.getElementById('s23Poly').setAttribute('points', `90,${70-h} ${90+w},70 90,${70+h} ${90-w},70`);
+        document.getElementById('s23D1').setAttribute('y1', 70-h);
+        document.getElementById('s23D1').setAttribute('y2', 70+h);
+        document.getElementById('s23D2').setAttribute('x1', 90-w);
+        document.getElementById('s23D2').setAttribute('x2', 90+w);
+      };
+    }
+  },
+
+  // ==================== SOAL 24 ====================
+  {
+    id: 24,
+    type: 'single',
+    topic: 'Operasi Satuan Waktu (Jam & Menit)',
+    stimulus: `<p>Pada hari Minggu, Rani mengikuti kegiatan belajar menari di sanggar seni.</p>
+      <ul class="list-disc pl-5 space-y-1">
+        <li>Rani berangkat dari rumah pukul <strong>07.25</strong>.</li>
+        <li>Perjalanan menuju sanggar memerlukan waktu <strong>45 menit</strong>.</li>
+        <li>Kegiatan belajar menari berlangsung selama <strong>1 jam 35 menit</strong>.</li>
+        <li>Setelah kegiatan selesai, Rani beristirahat di sanggar selama <strong>20 menit</strong> sebelum pulang.</li>
+      </ul>`,
+    visual: ``,
+    prompt: `Pukul berapakah Rani meninggalkan sanggar untuk pulang?`,
+    options: [
+      { id: 'A', html: '09.45' },
+      { id: 'B', html: '10.00' },
+      { id: 'C', html: '10.05' },
+      { id: 'D', html: '10.25' }
+    ],
+    correct: 'C',
+    answerLabel: '10.05',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Berangkat dari rumah = <strong>07.25</strong></li>
+          <li>Tiba di sanggar = 07.25 + 45 menit = 07.70 = <strong>08.10</strong></li>
+          <li>Selesai menari = 08.10 + 1 jam 35 menit = <strong>09.45</strong></li>
+          <li>Selesai istirahat (pulang) = 09.45 + 20 menit = 09.65 = <strong>10.05</strong></li>
+        </ul>
+      </div>
+    `,
+    simTitle: 'Simulasi Jadwal Kegiatan Menari Rani',
+    simSubtitle: 'Klik setiap tahapan kegiatan Rani untuk melihat perubahan jarum/angka jam!',
+    renderSim: (container) => {
+      const steps = [
+        { label: '1. Berangkat Rumah', time: '07.25', desc: 'Rani mulai berangkat dari rumah.' },
+        { label: '2. Tiba di Sanggar (+45m)', time: '08.10', desc: '07.25 + 45 menit = 08.10.' },
+        { label: '3. Selesai Menari (+1j 35m)', time: '09.45', desc: '08.10 + 1 jam 35 menit = 09.45.' },
+        { label: '4. Pulang (+20m Istirahat)', time: '10.05', desc: '09.45 + 20 menit = 10.05.' }
+      ];
+      container.innerHTML = `
+        <div class="space-y-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${steps.map((s, i) => `
+              <button onclick="setStep24(${i})" class="p-3 bg-white rounded-xl border border-slate-200 hover:border-indigo-500 text-xs font-bold text-left">
+                <div>${s.label}</div>
+                <div class="text-base font-extrabold text-indigo-700 mt-1">${s.time}</div>
+              </button>
+            `).join('')}
+          </div>
+          <div id="s24Box" class="bg-white p-4 rounded-2xl border border-indigo-200 text-center"></div>
+        </div>
+      `;
+      window.setStep24 = (i) => {
+        const s = steps[i];
+        document.getElementById('s24Box').innerHTML = `
+          <div class="text-xs font-bold uppercase text-indigo-600">${s.label}</div>
+          <div class="text-3xl font-mono font-extrabold text-slate-900 my-1">${s.time}</div>
+          <div class="text-xs text-slate-600">${s.desc}</div>
+        `;
+      };
+      setStep24(3);
+    }
+  },
+
+  // ==================== SOAL 25 ====================
+  {
+    id: 25,
+    type: 'single',
+    topic: 'Luas & Pembagian Area Parkir Mobil',
+    stimulus: `<p>Perhatikan tempat parkir mobil dan motor di taman kota pada denah berikut.</p>`,
+    visual: `
+      <div class="bg-[#73b843] p-3.5 rounded-2xl border-2 border-emerald-700 text-slate-900 max-w-md mx-auto shadow-inner">
+        <div class="grid grid-cols-12 gap-2.5 items-stretch">
+          <!-- Left Car Parking Strip (Width 4m, Length 4 + 24 = 28m, 5 Cars Parked) -->
+          <div class="col-span-5 bg-slate-300 border-2 border-dashed border-slate-600 rounded-xl p-2 flex flex-col justify-between relative">
+            <div class="text-center text-[10px] font-extrabold bg-white/90 text-slate-800 rounded-md py-0.5 px-1 shadow-2xs">Lebar: 4 m</div>
+            <div class="my-2 space-y-1 text-center">
+              <div class="bg-slate-700 text-white text-[10px] font-bold py-1 px-1.5 rounded flex items-center justify-between"><span>🚗</span><span>Mobil 1</span></div>
+              <div class="bg-slate-700 text-white text-[10px] font-bold py-1 px-1.5 rounded flex items-center justify-between"><span>🚗</span><span>Mobil 2</span></div>
+              <div class="bg-slate-700 text-white text-[10px] font-bold py-1 px-1.5 rounded flex items-center justify-between"><span>🚗</span><span>Mobil 3</span></div>
+              <div class="bg-slate-700 text-white text-[10px] font-bold py-1 px-1.5 rounded flex items-center justify-between"><span>🚗</span><span>Mobil 4</span></div>
+              <div class="bg-slate-700 text-white text-[10px] font-bold py-1 px-1.5 rounded flex items-center justify-between"><span>🚗</span><span>Mobil 5</span></div>
+              <div class="border border-dashed border-slate-500 text-[9px] text-slate-700 font-semibold py-2 rounded bg-slate-200/70">Lajur Kosong</div>
+            </div>
+            <div class="text-[9.5px] font-extrabold text-center bg-amber-300 text-slate-900 rounded-md p-1 leading-tight shadow-2xs">Panjang:<br/>24 m lebih besar daripada lebarnya</div>
+          </div>
+
+          <!-- Right Park & Fountain + Bottom Motorcycle Parking (11 Motorcycles: 6 Top + 5 Bottom) -->
+          <div class="col-span-7 flex flex-col justify-between space-y-2">
+            <div class="bg-emerald-100/95 rounded-xl p-3 text-center border border-emerald-600 flex-1 flex flex-col items-center justify-center">
+              <div class="text-3xl mb-1">⛲</div>
+              <div class="font-extrabold text-xs text-emerald-950">Taman Air Mancur</div>
+              <div class="text-[10px] text-emerald-800 mt-0.5">Area Taman Kota</div>
+            </div>
+
+            <div class="bg-slate-200 rounded-xl p-2 border border-slate-400 space-y-1.5">
+              <div class="text-[10px] font-extrabold text-center text-slate-800">Parkir Motor (Total Awal: 11 Motor)</div>
+              <div class="bg-slate-300 border border-dashed border-slate-500 p-1.5 rounded">
+                <div class="flex justify-between text-[9px] font-bold text-slate-700 mb-0.5">
+                  <span>Petak Atas (6 motor)</span><span>10 m &times; 2 m</span>
+                </div>
+                <div class="text-[11px] tracking-tighter text-center">🏍️ 🏍️ 🏍️ 🏍️ 🏍️ 🏍️</div>
+              </div>
+              <div class="bg-slate-300 border border-dashed border-slate-500 p-1.5 rounded">
+                <div class="flex justify-between text-[9px] font-bold text-slate-700 mb-0.5">
+                  <span>Petak Bawah (5 motor)</span><span>10 m &times; 2 m</span>
+                </div>
+                <div class="text-[11px] tracking-tighter text-center">🏍️ 🏍️ 🏍️ 🏍️ 🏍️</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `,
+    prompt: `Perhatikan tempat parkir mobil di taman kota. Lebar jalan yang disediakan untuk parkir satu mobil adalah <strong>2 meter</strong>. Satu mobil baru saja keluar dari parkiran. Berapa mobil lagi yang dapat diparkir di area tersebut sekarang?`,
+    options: [
+      { id: 'A', html: '9' },
+      { id: 'B', html: '10' },
+      { id: 'C', html: '12' },
+      { id: 'D', html: '14' }
+    ],
+    correct: 'B',
+    answerLabel: '10',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p><strong>Langkah 1: Hitung panjang area parkir mobil</strong></p>
+        <p>Lebar = <strong>4 m</strong>. Panjangnya = <em>24 m lebih besar daripada lebarnya</em> = 4 m + 24 m = <strong>28 m</strong>.</p>
+        <p><strong>Langkah 2: Hitung kapasitas maksimal area parkir mobil</strong></p>
+        <p>Karena lebar jalan untuk 1 mobil adalah <strong>2 meter</strong>, maka kapasitas penuh = 28 m &divide; 2 m = <strong>14 mobil</strong>.</p>
+        <p><strong>Langkah 3: Hitung sisa slot parkir kosong sekarang</strong></p>
+        <p>Pada gambar terlihat ada <strong>5 mobil</strong> yang terparkir. Lalu <strong>1 mobil keluar</strong> sehingga mobil yang tersisa di parkiran ada 5 &minus; 1 = <strong>4 mobil</strong>.</p>
+        <p class="bg-white p-3 rounded-xl border border-amber-200 font-bold text-emerald-800">
+          Banyak mobil lagi yang dapat diparkir = 14 &minus; 4 = <strong>10 mobil</strong>.
+        </p>
+      </div>
+    `,
+    simTitle: 'Simulasi 14 Petak Parkir Mobil Taman Kota',
+    simSubtitle: 'Area parkir sepanjang 28 m (4 m + 24 m) dibagi 2 m per mobil menjadi 14 petak. Klik tombol di bawah untuk melihat 1 mobil keluar!',
+    renderSim: (container) => {
+      container.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setCars25(5)" class="px-3.5 py-2 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl text-xs font-bold transition">1. Kondisi Awal Gambar (5 Mobil Terparkir)</button>
+            <button onclick="setCars25(4)" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition">2. 🚗 1 Mobil Keluar (Tersisa 4 Mobil)</button>
+          </div>
+          <div id="s25Grid" class="grid grid-cols-7 gap-1.5"></div>
+          <div id="s25Text" class="bg-white p-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-800"></div>
+        </div>
+      `;
+      window.setCars25 = (parked) => {
+        document.getElementById('s25Grid').innerHTML = Array.from({ length: 14 }, (_, i) => `
+          <div class="p-2 rounded-xl text-center text-xs font-bold border transition ${i < parked ? 'bg-slate-700 text-white border-slate-800' : 'bg-emerald-100 text-emerald-900 border-emerald-400'}">
+            Petak ${i+1}<br>${i < parked ? '🚗 Terisi' : '🆓 Kosong'}
+          </div>
+        `).join('');
+        document.getElementById('s25Text').innerHTML = parked === 5
+          ? `Kondisi awal pada gambar: <strong>5 mobil</strong> terparkir, <strong>9 petak kosong</strong> (dari total kapasitas 28 m &divide; 2 m = 14 mobil).`
+          : `Setelah 1 mobil keluar: tersisa <strong>4 mobil</strong> terparkir, sehingga tersedia <span class="text-emerald-700 underline">10 petak kosong</span> lagi!`;
+      };
+      setCars25(4);
+    }
+  },
+
+  // ==================== SOAL 26 ====================
+  {
+    id: 26,
+    type: 'tf',
+    topic: 'Luas & Kapasitas Parkir Motor',
+    stimulus: `<p>Lahan parkir motor ada di sekitar taman. Parkiran yang tersedia cukup luas.<br/>
+      Satu motor membutuhkan lahan parkir seluas <strong>2 m<sup>2</sup></strong>.<br/>
+      Pada pukul 13.00, terdapat <strong>12 motor</strong> yang memasuki area parkir dan dapat terparkir dengan rapi di lahan parkir.<br/>
+      Ternyata lahan parkir dapat menampung <strong>1 motor lagi</strong>.</p>`,
+    visual: `
+      <div class="bg-[#73b843] p-3.5 rounded-2xl border-2 border-emerald-700 text-slate-900 max-w-md mx-auto shadow-inner">
+        <div class="grid grid-cols-12 gap-2.5 items-stretch">
+          <!-- Left Car Parking Strip -->
+          <div class="col-span-5 bg-slate-300 border-2 border-dashed border-slate-600 rounded-xl p-2 flex flex-col justify-between">
+            <div class="text-center text-[10px] font-extrabold bg-white/90 text-slate-800 rounded-md py-0.5 px-1">Lebar: 4 m</div>
+            <div class="my-2 space-y-1 text-center">
+              <div class="bg-slate-700 text-white text-[10px] font-bold py-1 px-1.5 rounded">🚗 Mobil 1</div>
+              <div class="bg-slate-700 text-white text-[10px] font-bold py-1 px-1.5 rounded">🚗 Mobil 2</div>
+              <div class="bg-slate-700 text-white text-[10px] font-bold py-1 px-1.5 rounded">🚗 Mobil 3</div>
+              <div class="bg-slate-700 text-white text-[10px] font-bold py-1 px-1.5 rounded">🚗 Mobil 4</div>
+              <div class="bg-slate-700 text-white text-[10px] font-bold py-1 px-1.5 rounded">🚗 Mobil 5</div>
+            </div>
+            <div class="text-[9.5px] font-extrabold text-center bg-amber-300 text-slate-900 rounded-md p-1 leading-tight">24 m lebih besar daripada lebarnya</div>
+          </div>
+
+          <!-- Right Park & Bottom Motorcycle Parking (11 Motorcycles: 6 Top + 5 Bottom) -->
+          <div class="col-span-7 flex flex-col justify-between space-y-2">
+            <div class="bg-emerald-100/95 rounded-xl p-3 text-center border border-emerald-600 flex-1 flex flex-col items-center justify-center">
+              <div class="text-3xl mb-1">⛲</div>
+              <div class="font-extrabold text-xs text-emerald-950">Taman Air Mancur</div>
+            </div>
+
+            <div class="bg-amber-50 rounded-xl p-2 border-2 border-amber-400 space-y-1.5">
+              <div class="text-[10px] font-extrabold text-center text-amber-950">Area Parkir Motor (Awal: 11 Motor)</div>
+              <div class="bg-slate-200 border border-dashed border-slate-500 p-1.5 rounded">
+                <div class="flex justify-between text-[9px] font-bold text-slate-700 mb-0.5">
+                  <span>Petak Atas (6 motor)</span><span>10 m &times; 2 m</span>
+                </div>
+                <div class="text-[11px] tracking-tighter text-center">🏍️ 🏍️ 🏍️ 🏍️ 🏍️ 🏍️</div>
+              </div>
+              <div class="bg-slate-200 border border-dashed border-slate-500 p-1.5 rounded">
+                <div class="flex justify-between text-[9px] font-bold text-slate-700 mb-0.5">
+                  <span>Petak Bawah (5 motor)</span><span>10 m &times; 2 m</span>
+                </div>
+                <div class="text-[11px] tracking-tighter text-center">🏍️ 🏍️ 🏍️ 🏍️ 🏍️</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `,
+    prompt: `Tentukan <strong>Benar</strong> atau <strong>Salah</strong> pernyataan berikut terkait tempat parkir motor pada siang itu!`,
+    rows: [
+      { id: 0, text: `Terdapat 4 motor yang sudah keluar dari lahan parkir sebelum pukul 13.00.`, correct: 'Benar' },
+      { id: 1, text: `Sebelum 12 motor memasuki lahan parkir, lahan parkir sudah terisi oleh 8 motor.`, correct: 'Salah' },
+      { id: 2, text: `Pada pukul 13.00 lahan parkir terisi oleh 20 motor.`, correct: 'Salah' }
+    ],
+    answerLabel: 'Benar – Salah – Salah',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p><strong>Langkah 1: Hitung kapasitas maksimal area parkir motor</strong></p>
+        <p>Terdapat 2 petak parkir motor masing-masing berukuran 10 m &times; 2 m = 20 m<sup>2</sup>, sehingga luas total = 2 &times; 20 m<sup>2</sup> = <strong>40 m<sup>2</sup></strong>.</p>
+        <p>Karena 1 motor butuh 2 m<sup>2</sup>, kapasitas penuh = 40 m<sup>2</sup> &divide; 2 m<sup>2</sup> = <strong>20 motor</strong>.</p>
+        <p><strong>Langkah 2: Evaluasi kondisi pukul 13.00 &amp; sebelumnya</strong></p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><strong>Pernyataan 3:</strong> Karena masih bisa menampung 1 motor lagi, pada pukul 13.00 terisi 20 &minus; 1 = <strong>19 motor</strong> (bukan 20 motor) &rarr; <strong>SALAH</strong>.</li>
+          <li><strong>Pernyataan 2:</strong> Sebelum 12 motor masuk pada pukul 13.00, motor yang sudah terparkir berjumlah 19 &minus; 12 = <strong>7 motor</strong> (bukan 8 motor) &rarr; <strong>SALAH</strong>.</li>
+          <li><strong>Pernyataan 1:</strong> Pada kondisi awal di gambar terparkir <strong>11 motor</strong> (6 motor di atas + 5 motor di bawah). Karena sebelum pukul 13.00 tersisa 7 motor, maka motor yang sudah keluar sebelum pukul 13.00 adalah 11 &minus; 7 = <strong>4 motor</strong> &rarr; <strong>BENAR</strong>.</li>
+        </ul>
+      </div>
+    `,
+    simTitle: 'Simulasi 20 Petak Parkir Motor Taman Kota',
+    simSubtitle: 'Klik tahapan waktu di bawah ini untuk melihat perubahan dari 11 motor awal hingga 19 motor pada pukul 13.00!',
+    renderSim: (container) => {
+      container.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setMoto26(11, '1. Kondisi awal di gambar: 6 motor (atas) + 5 motor (bawah) = 11 motor terparkir.')" class="px-3.5 py-2 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl text-xs font-bold transition">1. Awal di Gambar (11 Motor)</button>
+            <button onclick="setMoto26(7, '2. Sebelum pukul 13.00: 4 motor keluar (11 - 4 = 7 motor tersisa).')" class="px-3.5 py-2 bg-amber-100 hover:bg-amber-200 border border-amber-400 text-amber-950 rounded-xl text-xs font-bold transition">2. Sebelum 13.00 (-4 Keluar = 7 Motor)</button>
+            <button onclick="setMoto26(19, '3. Pukul 13.00: 7 + 12 motor masuk = 19 motor terparkir (sisa 1 petak kosong!).')" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-xs transition">3. Pukul 13.00 (+12 Masuk = 19 Motor)</button>
+          </div>
+          <div id="s26Grid" class="grid grid-cols-10 gap-1.5"></div>
+          <div id="s26Note" class="bg-white p-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-800"></div>
+        </div>
+      `;
+      window.setMoto26 = (count, msg) => {
+        document.getElementById('s26Grid').innerHTML = Array.from({ length: 20 }, (_, i) => `
+          <div class="p-1.5 rounded-xl text-center text-[11px] font-bold border transition ${i < count ? 'bg-blue-600 text-white border-blue-700' : 'bg-emerald-100 text-emerald-900 border-emerald-400'}">
+            #${i+1}<br>${i < count ? '🏍️' : '🆓'}
+          </div>
+        `).join('');
+        document.getElementById('s26Note').textContent = msg;
+      };
+      setMoto26(19, '3. Pukul 13.00: 7 + 12 motor masuk = 19 motor terparkir (sisa 1 petak kosong!).');
+    }
+  },
+
+  // ==================== SOAL 27 ====================
+  {
+    id: 27,
+    type: 'single',
+    topic: 'Mengubah Pecahan ke Persen',
+    stimulus: `<p>Pada minggu pertama, Danu membaca buku biru (<strong>329 halaman</strong>), Antok membaca buku hijau (<strong>340 halaman</strong>), dan Caca membaca buku merah (<strong>382 halaman</strong>). Setiap hari Kamis, mereka membandingkan banyak halaman yang sudah dibaca:</p>
+      <ul class="list-disc pl-5 space-y-1 font-medium">
+        <li>Danu sudah membaca ${f(2,3)} bagian buku biru.</li>
+        <li>Antok sudah membaca <strong>50%</strong> bagian buku hijau.</li>
+        <li>Caca sudah membaca ${f(3,4)} bagian buku merah.</li>
+      </ul>`,
+    visual: `
+      <div class="grid grid-cols-3 gap-2 text-center mt-2">
+        <div class="bg-blue-50 border border-blue-200 p-3 rounded-2xl">
+          <div class="text-2xl">📘</div>
+          <div class="font-bold text-xs text-blue-900">Buku Biru (Danu)</div>
+          <div class="text-[11px] text-slate-600">329 halaman (${f(2,3)})</div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-2xl">
+          <div class="text-2xl">📗</div>
+          <div class="font-bold text-xs text-emerald-900">Buku Hijau (Antok)</div>
+          <div class="text-[11px] text-slate-600">340 halaman (50%)</div>
+        </div>
+        <div class="bg-rose-50 border border-rose-200 p-3 rounded-2xl">
+          <div class="text-2xl">📕</div>
+          <div class="font-bold text-xs text-rose-900">Buku Merah (Caca)</div>
+          <div class="text-[11px] text-slate-600">382 halaman (${f(3,4)})</div>
+        </div>
+      </div>
+    `,
+    prompt: `Berapa persen dari seluruh halaman buku yang sudah selesai dibaca oleh Caca?`,
+    options: [
+      { id: 'A', html: '34%' },
+      { id: 'B', html: '50%' },
+      { id: 'C', html: '66%' },
+      { id: 'D', html: '75%' }
+    ],
+    correct: 'D',
+    answerLabel: '75%',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p>Caca sudah membaca ${f(3,4)} bagian dari bukunya.</p>
+        <p>Ubah ke bentuk persen: ${f(3,4)} &times; 100% = <strong>75%</strong>.</p>
+      </div>
+    `,
+    simTitle: 'Simulasi Konverter Bagian Bacaan ke Persen',
+    simSubtitle: 'Bandingkan persentase bacaan Danu, Antok, dan Caca dalam batang 100%!',
+    renderSim: (container) => {
+      container.innerHTML = `
+        <div class="space-y-3 bg-white p-4 rounded-2xl border border-slate-200">
+          <div>
+            <div class="flex justify-between text-xs font-bold"><span>Danu (2/3 bagian)</span><span>66,7%</span></div>
+            <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-blue-500" style="width:66.7%"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-bold"><span>Antok (50%)</span><span>50%</span></div>
+            <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-500" style="width:50%"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-bold text-rose-700"><span>Caca (3/4 bagian)</span><span>75%</span></div>
+            <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-rose-500" style="width:75%"></div></div>
+          </div>
+        </div>
+      `;
+    }
+  },
+
+  // ==================== SOAL 28 ====================
+  {
+    id: 28,
+    type: 'tf',
+    topic: 'Menghitung Banyak Halaman Buku dari Pecahan',
+    stimulus: `<p>Masih menggunakan data buku yang dibaca Danu, Antok, dan Caca pada minggu pertama:</p>
+      <ul class="list-disc pl-5 space-y-1">
+        <li><strong>Danu:</strong> Buku Biru (329 halaman) &rarr; terbaca ${f(2,3)} bagian.</li>
+        <li><strong>Antok:</strong> Buku Hijau (340 halaman) &rarr; terbaca <strong>50%</strong> bagian.</li>
+        <li><strong>Caca:</strong> Buku Merah (382 halaman) &rarr; terbaca ${f(3,4)} bagian.</li>
+      </ul>`,
+    visual: ``,
+    prompt: `Berdasarkan informasi mengenai jumlah halaman buku dan banyak bagian buku yang sudah dibaca oleh Danu, Antok, dan Caca di minggu pertama, tentukan <strong>Benar</strong> atau <strong>Salah</strong> untuk setiap pernyataan berikut!`,
+    rows: [
+      { id: 0, text: `Danu sudah membaca 219 halaman.`, correct: 'Benar' },
+      { id: 1, text: `Antok sudah membaca 170 halaman.`, correct: 'Benar' },
+      { id: 2, text: `Caca sudah membaca 287 halaman.`, correct: 'Benar' }
+    ],
+    answerLabel: 'Benar – Benar – Benar',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <ul class="list-disc pl-5 space-y-1">
+          <li><strong>Danu:</strong> ${f(2,3)} &times; 329 = 219,33 &approx; <strong>219 halaman</strong> &rarr; <strong>BENAR</strong>.</li>
+          <li><strong>Antok:</strong> 50% &times; 340 = ${f(1,2)} &times; 340 = <strong>170 halaman</strong> &rarr; <strong>BENAR</strong>.</li>
+          <li><strong>Caca:</strong> ${f(3,4)} &times; 382 = 286,5 &approx; <strong>287 halaman</strong> &rarr; <strong>BENAR</strong>.</li>
+        </ul>
+      </div>
+    `,
+    simTitle: 'Simulasi Kalkulator Halaman Terbaca (Dengan Pembulatan)',
+    simSubtitle: 'Lihat hasil perkalian pecahan dengan jumlah halaman buku masing-masing anak!',
+    renderSim: (container) => {
+      container.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+          <div class="bg-white p-4 rounded-2xl border border-blue-200">
+            <div class="font-bold text-blue-900">Danu (Buku Biru)</div>
+            <div class="text-xs text-slate-500 mt-1">2/3 &times; 329 = 219,33</div>
+            <div class="text-2xl font-extrabold text-blue-700 mt-1">219 halaman</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-emerald-200">
+            <div class="font-bold text-emerald-900">Antok (Buku Hijau)</div>
+            <div class="text-xs text-slate-500 mt-1">50% &times; 340 = 170,0</div>
+            <div class="text-2xl font-extrabold text-emerald-700 mt-1">170 halaman</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-rose-200">
+            <div class="font-bold text-rose-900">Caca (Buku Merah)</div>
+            <div class="text-xs text-slate-500 mt-1">3/4 &times; 382 = 286,5</div>
+            <div class="text-2xl font-extrabold text-rose-700 mt-1">287 halaman</div>
+          </div>
+        </div>
+      `;
+    }
+  },
+
+  // ==================== SOAL 29 ====================
+  {
+    id: 29,
+    type: 'multi',
+    topic: 'Membaca Diagram Batang Ganda & Proporsi',
+    stimulus: `<p><strong>LEMAK SEHAT UNTUK ANAK</strong><br/>
+      Tahukah kamu bahwa lemak dan protein merupakan nutrisi penting untuk tubuh? Berikut ini informasi tentang kandungan lemak dan protein dalam <strong>100 gram makanan</strong>.</p>`,
+    visual: `
+      <div class="bg-white p-4 rounded-2xl border border-slate-200">
+        <div class="text-center font-extrabold text-xs sm:text-sm text-rose-700 mb-2">KANDUNGAN LEMAK DAN PROTEIN DALAM 100 GRAM MAKANAN</div>
+        <svg viewBox="0 0 380 185" class="w-full max-w-md mx-auto">
+          <g stroke="#e2e8f0" stroke-width="1">
+            <line x1="40" y1="20" x2="365" y2="20"/><line x1="40" y1="40" x2="365" y2="40"/>
+            <line x1="40" y1="60" x2="365" y2="60"/><line x1="40" y1="80" x2="365" y2="80"/>
+            <line x1="40" y1="100" x2="365" y2="100"/><line x1="40" y1="120" x2="365" y2="120"/>
+            <line x1="40" y1="140" x2="365" y2="140"/><line x1="40" y1="160" x2="365" y2="160" stroke="#94a3b8"/>
+          </g>
+          <g font-size="9" fill="#64748b" text-anchor="end">
+            <text x="35" y="23">35</text><text x="35" y="43">30</text><text x="35" y="63">25</text>
+            <text x="35" y="83">20</text><text x="35" y="103">15</text><text x="35" y="123">10</text>
+            <text x="35" y="143">5</text><text x="35" y="163">0</text>
+          </g>
+          <!-- Scale: 140px = 35g -> 4px per gram -->
+          <!-- Alpukat: Lemak 15 (60px), Protein 2 (8px) -->
+          <rect x="52" y="100" width="18" height="60" fill="#16a34a"/>
+          <rect x="72" y="152" width="18" height="8" fill="#0284c7"/>
+          <!-- Daging Sapi: Lemak 15 (60px), Protein 26 (104px) -->
+          <rect x="116" y="100" width="18" height="60" fill="#16a34a"/>
+          <rect x="136" y="56" width="18" height="104" fill="#0284c7"/>
+          <!-- Keju: Lemak 33 (132px), Protein 25 (100px) -->
+          <rect x="180" y="28" width="18" height="132" fill="#16a34a"/>
+          <rect x="200" y="60" width="18" height="100" fill="#0284c7"/>
+          <!-- Telur Ayam: Lemak 10 (40px), Protein 13 (52px) -->
+          <rect x="244" y="120" width="18" height="40" fill="#16a34a"/>
+          <rect x="264" y="108" width="18" height="52" fill="#0284c7"/>
+          <!-- Ikan: Lemak 12 (48px), Protein 22 (88px) -->
+          <rect x="308" y="112" width="18" height="48" fill="#16a34a"/>
+          <rect x="328" y="72" width="18" height="88" fill="#0284c7"/>
+          <!-- Labels -->
+          <g font-size="9" font-weight="bold" fill="#334155" text-anchor="middle">
+            <text x="71" y="173">Alpukat</text>
+            <text x="135" y="173">Daging Sapi</text>
+            <text x="199" y="173">Keju</text>
+            <text x="263" y="173">Telur Ayam</text>
+            <text x="327" y="173">Ikan</text>
+          </g>
+        </svg>
+        <div class="flex justify-center gap-4 text-xs font-bold mt-1">
+          <span class="flex items-center gap-1"><span class="w-3 h-3 bg-green-600 inline-block rounded-xs"></span> Lemak (g)</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 bg-sky-600 inline-block rounded-xs"></span> Protein (g)</span>
+        </div>
+      </div>
+    `,
+    prompt: `Anak berusia 10 – 12 tahun membutuhkan protein paling sedikit <strong>55 gram</strong> dalam sehari. Jika disediakan makanan berikut dengan berat masing-masing <strong>250 gram</strong>, tentukanlah makanan yang dapat memenuhi kebutuhan protein harian mereka! <em>(Jawaban benar lebih dari satu)</em>`,
+    options: [
+      { id: '0', html: 'Daging sapi' },
+      { id: '1', html: 'Telur ayam' },
+      { id: '2', html: 'Ikan' }
+    ],
+    correct: ['0', '2'],
+    answerLabel: 'Daging sapi dan Ikan',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p>Grafik menunjukkan kandungan per <strong>100 gram</strong>. Untuk <strong>250 gram</strong>, kalikan kandungan grafik dengan <strong>2,5</strong>:</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><strong>Daging sapi:</strong> 26 g &times; 2,5 = <strong>65 gram</strong> (&ge; 55 g) &rarr; <strong>Benar</strong>.</li>
+          <li><strong>Telur ayam:</strong> 13 g &times; 2,5 = <strong>32,5 gram</strong> (&lt; 55 g) &rarr; <strong>Salah</strong>.</li>
+          <li><strong>Ikan:</strong> 22 g &times; 2,5 = <strong>55 gram</strong> (&ge; 55 g, pas minimal 55 g) &rarr; <strong>Benar</strong>.</li>
+        </ul>
+      </div>
+    `,
+    simTitle: 'Simulasi Takaran Gram Makanan & Target Protein 55g',
+    simSubtitle: 'Ubah berat porsi makanan (gram) untuk melihat apakah proteinnya mencapai minimal 55 gram!',
+    renderSim: (container) => {
+      container.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex items-center gap-3 bg-white p-3.5 rounded-2xl border border-slate-200">
+            <span class="text-xs font-bold">Berat Porsi Makanan:</span>
+            <input type="range" id="s29Gram" min="100" max="300" step="50" value="250" oninput="updateSim29()" class="flex-1 accent-sky-600"/>
+            <span id="s29GramVal" class="font-extrabold text-sky-800 bg-sky-100 px-3 py-1 rounded-xl text-xs">250 gram</span>
+          </div>
+          <div id="s29Cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        </div>
+      `;
+      window.updateSim29 = () => {
+        const g = parseInt(document.getElementById('s29Gram').value);
+        document.getElementById('s29GramVal').textContent = `${g} gram`;
+        const mult = g / 100;
+        const foods = [
+          { name: '🥩 Daging Sapi', p100: 26 },
+          { name: '🥚 Telur Ayam', p100: 13 },
+          { name: '🐟 Ikan', p100: 22 }
+        ];
+        document.getElementById('s29Cards').innerHTML = foods.map(fItem => {
+          const totalP = fItem.p100 * mult;
+          const ok = totalP >= 55;
+          return `
+            <div class="bg-white p-4 rounded-2xl border-2 ${ok ? 'border-emerald-400' : 'border-slate-200'}">
+              <div class="font-bold text-slate-800">${fItem.name}</div>
+              <div class="text-xs text-slate-500">${fItem.p100} g &times; ${mult.toString().replace('.', ',')}</div>
+              <div class="text-xl font-extrabold mt-1 ${ok ? 'text-emerald-700' : 'text-rose-600'}">${totalP.toString().replace('.', ',')} g protein</div>
+              <div class="text-[11px] font-bold mt-1">${ok ? '✅ Memenuhi (≥ 55 g)' : '❌ Kurang dari 55 g'}</div>
+            </div>
+          `;
+        }).join('');
+      };
+      updateSim29();
+    }
+  },
+
+  // ==================== SOAL 30 ====================
+  {
+    id: 30,
+    type: 'tf',
+    topic: 'Analisis Dua Diagram & Rentang Kebutuhan Gizi',
+    stimulus: `<p>Ibu hamil perlu mengonsumsi <strong>70 hingga 100 gram protein</strong> setiap hari, sedangkan <strong>lemak</strong> dapat dikonsumsi sebanyak <strong>62 hingga 67 gram</strong> dalam sehari. Suatu hari, seorang ibu hamil mencatat banyak lemak dan protein yang sudah dikonsumsi seperti pada grafik kedua (<strong>Lemak = 46 gram</strong>, <strong>Protein = 58 gram</strong>).</p>`,
+    visual: `
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white p-3.5 rounded-2xl border border-slate-200 text-xs">
+        <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+          <div class="font-extrabold text-amber-900 mb-1">Sudah Dikonsumsi Ibu Hamil:</div>
+          <div>• Lemak: <strong>46 gram</strong> (Target: 62–67 g)</div>
+          <div>• Protein: <strong>58 gram</strong> (Target: 70–100 g)</div>
+        </div>
+        <div class="bg-sky-50 p-3 rounded-xl border border-sky-200">
+          <div class="font-extrabold text-sky-900 mb-1">Kandungan per 100 g (dari Grafik):</div>
+          <div>• Ikan: Lemak 12 g, Protein 22 g</div>
+          <div>• Keju: Lemak 33 g, Protein 25 g</div>
+          <div>• Daging Sapi: Lemak 15 g, Protein 26 g</div>
+        </div>
+      </div>
+    `,
+    prompt: `Berdasarkan informasi tersebut, tentukanlah <strong>Benar</strong> atau <strong>Salah</strong> pernyataan berikut mengenai kebutuhan lemak dan protein seorang ibu hamil jika menambah konsumsi makanan!`,
+    rows: [
+      { id: 0, text: `Ibu hamil dapat menambah konsumsi 50 gram ikan untuk memenuhi kebutuhan protein.`, correct: 'Salah' },
+      { id: 1, text: `Ibu hamil dapat menambah konsumsi 50 gram keju untuk memenuhi kebutuhan lemak.`, correct: 'Benar' },
+      { id: 2, text: `Ibu hamil dapat menambah konsumsi 50 gram daging sapi untuk memenuhi kebutuhan protein.`, correct: 'Benar' }
+    ],
+    answerLabel: 'Salah – Benar – Benar',
+    explanation: `
+      <div class="space-y-2 text-sm sm:text-base">
+        <p>Penambahan <strong>50 gram</strong> makanan berarti menambah <strong>0,5 &times; kandungan per 100 gram</strong>:</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><strong>1. Tambah 50 g ikan (Protein):</strong> 58 g + (0,5 &times; 22 g) = 58 + 11 = <strong>69 gram</strong>. Masih kurang dari batas minimal 70 gram &rarr; <strong>SALAH</strong>.</li>
+          <li><strong>2. Tambah 50 g keju (Lemak):</strong> 46 g + (0,5 &times; 33 g) = 46 + 16,5 = <strong>62,5 gram</strong>. Masuk ke dalam rentang 62–67 gram &rarr; <strong>BENAR</strong>.</li>
+          <li><strong>3. Tambah 50 g daging sapi (Protein):</strong> 58 g + (0,5 &times; 26 g) = 58 + 13 = <strong>71 gram</strong>. Masuk ke dalam rentang 70–100 gram &rarr; <strong>BENAR</strong>.</li>
+        </ul>
+      </div>
+    `,
+    simTitle: 'Simulasi Tambahan Makanan 50 Gram Ibu Hamil',
+    simSubtitle: 'Pilih tambahan 50 gram makanan di bawah ini untuk mengecek kecukupan Lemak (62–67 g) dan Protein (70–100 g)!',
+    renderSim: (container) => {
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="sim30Add('none')" class="px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold">Kondisi Awal (46g Lemak, 58g Protein)</button>
+            <button onclick="sim30Add('ikan')" class="px-3.5 py-2 bg-sky-100 border border-sky-400 text-sky-900 rounded-xl text-xs font-bold">+ 50 g Ikan</button>
+            <button onclick="sim30Add('keju')" class="px-3.5 py-2 bg-amber-100 border border-amber-400 text-amber-900 rounded-xl text-xs font-bold">+ 50 g Keju</button>
+            <button onclick="sim30Add('sapi')" class="px-3.5 py-2 bg-rose-100 border border-rose-400 text-rose-900 rounded-xl text-xs font-bold">+ 50 g Daging Sapi</button>
+          </div>
+          <div id="s30Meters" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </div>
+      `;
+      window.sim30Add = (type) => {
+        let fat = 46, prot = 58, label = 'Belum ditambah makanan';
+        if (type === 'ikan') { fat += 6; prot += 11; label = 'Ditambah 50 g Ikan (+6g Lemak, +11g Protein)'; }
+        if (type === 'keju') { fat += 16.5; prot += 12.5; label = 'Ditambah 50 g Keju (+16,5g Lemak, +12,5g Protein)'; }
+        if (type === 'sapi') { fat += 7.5; prot += 13; label = 'Ditambah 50 g Daging Sapi (+7,5g Lemak, +13g Protein)'; }
+        const fatOk = fat >= 62 && fat <= 67;
+        const protOk = prot >= 70 && prot <= 100;
+        document.getElementById('s30Meters').innerHTML = `
+          <div class="bg-white p-4 rounded-2xl border-2 ${fatOk ? 'border-emerald-400' : 'border-slate-200'}">
+            <div class="text-xs font-bold text-slate-500">TOTAL LEMAK (Target: 62 – 67 g)</div>
+            <div class="text-2xl font-extrabold text-slate-900 my-1">${fat.toString().replace('.', ',')} gram</div>
+            <div class="text-xs font-bold ${fatOk ? 'text-emerald-700' : 'text-amber-700'}">${fatOk ? '✅ Memenuhi Target Lemak!' : '⚠️ Belum masuk rentang 62–67 g'}</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border-2 ${protOk ? 'border-emerald-400' : 'border-slate-200'}">
+            <div class="text-xs font-bold text-slate-500">TOTAL PROTEIN (Target: 70 – 100 g)</div>
+            <div class="text-2xl font-extrabold text-slate-900 my-1">${prot.toString().replace('.', ',')} gram</div>
+            <div class="text-xs font-bold ${protOk ? 'text-emerald-700' : 'text-amber-700'}">${protOk ? '✅ Memenuhi Target Protein!' : '⚠️ Belum masuk rentang 70–100 g'}</div>
+          </div>
+          <div class="sm:col-span-2 text-xs font-semibold text-indigo-700">Status: ${label}</div>
+        `;
+      };
+      sim30Add('none');
+    }
+  }
+];
+
+/* ============================================================================
+   APPLICATION STATE & PERSISTENCE
+   ============================================================================ */
+let currentIndex = 0;
+const state = QUESTIONS.map(() => ({
+  userAnswer: null, // string for 'single', array for 'multi', object {0:'Benar',...} for 'tf'
+  checked: false,
+  isCorrect: false,
+  ragu: false
+}));
+
+/* ============================================================================
+   CORE RENDERING & INTERACTION LOGIC
+   ============================================================================ */
+function renderQuestion(index) {
+  currentIndex = index;
+  const q = QUESTIONS[index];
+  const st = state[index];
+
+  // Header Badges
+  document.getElementById('qNumberBadge').textContent = `Soal Nomor ${q.id}`;
+  const typeNames = {
+    single: 'Pilihan Ganda',
+    multi: 'Pilihan Ganda Kompleks',
+    tf: 'Benar / Salah'
+  };
+  document.getElementById('qTypeBadge').textContent = typeNames[q.type];
+  document.getElementById('qTopicBadge').textContent = q.topic;
+
+  // Stimulus & Visual
+  document.getElementById('qStimulus').innerHTML = q.stimulus;
+  document.getElementById('qVisualContainer').innerHTML = q.visual || '';
+
+  // Prompt
+  document.getElementById('qPrompt').innerHTML = q.prompt;
+
+  // Render Answer Inputs
+  const area = document.getElementById('qAnswerArea');
+  if (q.type === 'single') {
+    area.innerHTML = q.options.map(opt => {
+      const selected = st.userAnswer === opt.id;
+      let borderClass = selected ? 'border-blue-600 bg-blue-50/70' : 'border-slate-200 hover:border-blue-300 bg-white';
+      if (st.checked) {
+        if (opt.id === q.correct) borderClass = 'border-emerald-500 bg-emerald-50';
+        else if (selected && opt.id !== q.correct) borderClass = 'border-rose-500 bg-rose-50';
+      }
+      return `
+        <label class="flex items-center gap-3.5 p-3.5 rounded-2xl border-2 cursor-pointer transition select-none ${borderClass}">
+          <input type="radio" name="qSingle" value="${opt.id}" ${selected ? 'checked' : ''} onchange="handleSingleInput('${opt.id}')" class="w-5 h-5 accent-blue-600 cursor-pointer shrink-0" />
+          <span class="font-bold text-slate-500 w-5">${opt.id}.</span>
+          <span class="text-slate-900 font-medium">${opt.html}</span>
+        </label>
+      `;
+    }).join('');
+  } else if (q.type === 'multi') {
+    const arr = Array.isArray(st.userAnswer) ? st.userAnswer : [];
+    area.innerHTML = q.options.map(opt => {
+      const checked = arr.includes(opt.id);
+      let borderClass = checked ? 'border-blue-600 bg-blue-50/70' : 'border-slate-200 hover:border-blue-300 bg-white';
+      if (st.checked) {
+        const shouldBeChecked = q.correct.includes(opt.id);
+        if (shouldBeChecked) borderClass = 'border-emerald-500 bg-emerald-50';
+        else if (checked && !shouldBeChecked) borderClass = 'border-rose-500 bg-rose-50';
+      }
+      return `
+        <label class="flex items-center gap-3.5 p-3.5 rounded-2xl border-2 cursor-pointer transition select-none ${borderClass}">
+          <input type="checkbox" value="${opt.id}" ${checked ? 'checked' : ''} onchange="handleMultiInput('${opt.id}', this.checked)" class="w-5 h-5 rounded accent-blue-600 cursor-pointer shrink-0" />
+          <span class="text-slate-900 font-medium leading-snug">${opt.html}</span>
+        </label>
+      `;
+    }).join('');
+  } else if (q.type === 'tf') {
+    const tfObj = st.userAnswer || {};
+    area.innerHTML = `
+      <div class="overflow-x-auto rounded-2xl border border-slate-200">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100 border-b border-slate-200 text-xs sm:text-sm font-bold text-slate-700">
+              <th class="p-3.5">Pernyataan</th>
+              <th class="p-3.5 text-center w-20">Benar</th>
+              <th class="p-3.5 text-center w-20">Salah</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            ${q.rows.map(row => {
+              const val = tfObj[row.id] || '';
+              let rowBg = 'bg-white';
+              if (st.checked) {
+                rowBg = val === row.correct ? 'bg-emerald-50/80' : 'bg-rose-50/80';
+              }
+              return `
+                <tr class="${rowBg} transition">
+                  <td class="p-3.5 text-slate-800 leading-snug">${row.text}</td>
+                  <td class="p-3.5 text-center">
+                    <input type="radio" name="tf_${row.id}" value="Benar" ${val === 'Benar' ? 'checked' : ''} onchange="handleTfInput(${row.id}, 'Benar')" class="w-5 h-5 accent-blue-600 cursor-pointer" />
+                  </td>
+                  <td class="p-3.5 text-center">
+                    <input type="radio" name="tf_${row.id}" value="Salah" ${val === 'Salah' ? 'checked' : ''} onchange="handleTfInput(${row.id}, 'Salah')" class="w-5 h-5 accent-blue-600 cursor-pointer" />
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  // Feedback & Explanation visibility
+  const fb = document.getElementById('feedbackBanner');
+  const expCard = document.getElementById('explanationCard');
+  if (st.checked) {
+    fb.classList.remove('hidden');
+    if (st.isCorrect) {
+      fb.className = 'rounded-2xl p-4 border-2 border-emerald-300 bg-emerald-50 text-emerald-900 animate-pop';
+      fb.innerHTML = `<div class="flex items-center gap-2.5 font-extrabold text-base"><span>🎉 Hebat! Jawabanmu Benar!</span></div><p class="text-xs sm:text-sm mt-1">Simak pembahasan di bawah ini untuk memperkuat pemahamanmu.</p>`;
+    } else {
+      fb.className = 'rounded-2xl p-4 border-2 border-rose-300 bg-rose-50 text-rose-900 animate-pop';
+      fb.innerHTML = `<div class="flex items-center gap-2.5 font-extrabold text-base"><span>💪 Belum Tepat, Ayo Pelajari Caranya!</span></div><p class="text-xs sm:text-sm mt-1">Lihat pembahasan dan coba simulasi interaktif di bawah ini ya.</p>`;
+    }
+    expCard.classList.remove('hidden');
+    document.getElementById('correctAnswerPill').innerHTML = `Kunci: ${q.answerLabel}`;
+    document.getElementById('explanationBody').innerHTML = q.explanation;
+  } else {
+    fb.classList.add('hidden');
+    expCard.classList.add('hidden');
+  }
+
+  // Render Interactive Simulator
+  document.getElementById('simTitle').textContent = q.simTitle;
+  document.getElementById('simSubtitle').textContent = q.simSubtitle;
+  const simBody = document.getElementById('simBody');
+  simBody.innerHTML = '';
+  q.renderSim(simBody);
+
+  // Navigation buttons & Ragu checkbox
+  document.getElementById('prevBtn').disabled = index === 0;
+  document.getElementById('nextBtn').disabled = index === QUESTIONS.length - 1;
+  document.getElementById('raguCheckbox').checked = st.ragu;
+
+  updateHeaderStats();
+}
+
+/* ============================================================================
+   INPUT HANDLERS & ANSWER VALIDATION
+   ============================================================================ */
+function handleSingleInput(val) {
+  state[currentIndex].userAnswer = val;
+  state[currentIndex].checked = false;
+  renderQuestion(currentIndex);
+}
+
+function handleMultiInput(val, isChecked) {
+  let arr = Array.isArray(state[currentIndex].userAnswer) ? [...state[currentIndex].userAnswer] : [];
+  if (isChecked && !arr.includes(val)) arr.push(val);
+  if (!isChecked) arr = arr.filter(x => x !== val);
+  state[currentIndex].userAnswer = arr;
+  state[currentIndex].checked = false;
+  renderQuestion(currentIndex);
+}
+
+function handleTfInput(rowId, val) {
+  const obj = Object.assign({}, state[currentIndex].userAnswer || {});
+  obj[rowId] = val;
+  state[currentIndex].userAnswer = obj;
+  state[currentIndex].checked = false;
+  renderQuestion(currentIndex);
+}
+
+function checkCurrentAnswer() {
+  const q = QUESTIONS[currentIndex];
+  const st = state[currentIndex];
+  const fb = document.getElementById('feedbackBanner');
+
+  // Ensure user selected something
+  if (q.type === 'single' && !st.userAnswer) {
+    fb.className = 'rounded-2xl p-4 border-2 border-amber-300 bg-amber-50 text-amber-900 animate-pop';
+    fb.innerHTML = `<strong>Pilih salah satu jawaban terlebih dahulu ya!</strong>`;
+    fb.classList.remove('hidden');
+    return;
+  }
+  if (q.type === 'multi' && (!Array.isArray(st.userAnswer) || st.userAnswer.length === 0)) {
+    fb.className = 'rounded-2xl p-4 border-2 border-amber-300 bg-amber-50 text-amber-900 animate-pop';
+    fb.innerHTML = `<strong>Centang minimal satu pilihan pernyataan terlebih dahulu ya!</strong>`;
+    fb.classList.remove('hidden');
+    return;
+  }
+  if (q.type === 'tf') {
+    const obj = st.userAnswer || {};
+    if (Object.keys(obj).length < q.rows.length) {
+      fb.className = 'rounded-2xl p-4 border-2 border-amber-300 bg-amber-50 text-amber-900 animate-pop';
+      fb.innerHTML = `<strong>Lengkapi pilihan Benar / Salah pada semua baris tabel terlebih dahulu ya!</strong>`;
+      fb.classList.remove('hidden');
+      return;
+    }
+  }
+
+  // Evaluate correctness
+  let ok = false;
+  if (q.type === 'single') {
+    ok = st.userAnswer === q.correct;
+  } else if (q.type === 'multi') {
+    const sortedUser = [...st.userAnswer].sort();
+    const sortedCorr = [...q.correct].sort();
+    ok = sortedUser.length === sortedCorr.length && sortedUser.every((v, i) => v === sortedCorr[i]);
+  } else if (q.type === 'tf') {
+    ok = q.rows.every(r => st.userAnswer[r.id] === r.correct);
+  }
+
+  st.checked = true;
+  st.isCorrect = ok;
+  renderQuestion(currentIndex);
+}
+
+function resetCurrentQuestion() {
+  state[currentIndex] = { userAnswer: null, checked: false, isCorrect: false, ragu: false };
+  renderQuestion(currentIndex);
+}
+
+function resetAllProgress() {
+  for (let i = 0; i < state.length; i++) {
+    state[i] = { userAnswer: null, checked: false, isCorrect: false, ragu: false };
+  }
+  toggleDrawer(false);
+  renderQuestion(0);
+}
+
+function toggleRagu() {
+  state[currentIndex].ragu = document.getElementById('raguCheckbox').checked;
+  updateHeaderStats();
+}
+
+function navigateQuestion(delta) {
+  const next = currentIndex + delta;
+  if (next >= 0 && next < QUESTIONS.length) {
+    renderQuestion(next);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function toggleSimulatorHighlight() {
+  const sec = document.getElementById('simulatorSection');
+  sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  sec.classList.add('ring-4', 'ring-indigo-400');
+  setTimeout(() => sec.classList.remove('ring-4', 'ring-indigo-400'), 1200);
+}
+
+/* ============================================================================
+   HEADER & DRAWER UI HELPERS
+   ============================================================================ */
+function setFontSize(px) {
+  document.documentElement.style.setProperty('--base-font-size', px + 'px');
+  [14, 16, 18].forEach(sz => {
+    const btn = document.getElementById('fontBtn' + sz);
+    if (sz === px) {
+      btn.className = 'px-2 py-1 font-bold rounded-lg bg-white text-blue-900 shadow-sm transition';
+    } else {
+      btn.className = 'px-2 py-1 font-bold rounded-lg hover:bg-white/20 transition';
+    }
+  });
+}
+
+function updateHeaderStats() {
+  const correctCount = state.filter(s => s.checked && s.isCorrect).length;
+  const answeredCount = state.filter(s => s.checked).length;
+  const pct = Math.round((answeredCount / QUESTIONS.length) * 100);
+
+  document.getElementById('headerScore').textContent = `${correctCount} / ${QUESTIONS.length}`;
+  document.getElementById('headerProgressText').textContent = `${pct}%`;
+  document.getElementById('headerProgressBar').style.width = `${pct}%`;
+}
+
+function toggleDrawer(open) {
+  const overlay = document.getElementById('drawerOverlay');
+  if (!open) {
+    overlay.classList.add('hidden');
+    overlay.classList.remove('flex');
+    return;
+  }
+  const correctCount = state.filter(s => s.checked && s.isCorrect).length;
+  document.getElementById('drawerScoreText').textContent = `${correctCount} dari ${QUESTIONS.length} benar`;
+
+  const grid = document.getElementById('drawerGrid');
+  grid.innerHTML = QUESTIONS.map((q, idx) => {
+    const st = state[idx];
+    let cls = 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200';
+    if (st.ragu) cls = 'bg-amber-400 text-slate-900 border-amber-500';
+    else if (st.checked && st.isCorrect) cls = 'bg-emerald-500 text-white border-emerald-600';
+    else if (st.checked && !st.isCorrect) cls = 'bg-rose-500 text-white border-rose-600';
+
+    const ring = idx === currentIndex ? 'ring-4 ring-blue-400' : '';
+    return `
+      <button type="button" onclick="renderQuestion(${idx}); toggleDrawer(false); window.scrollTo({top:0,behavior:'smooth'});" class="h-12 rounded-2xl border-2 font-extrabold text-sm transition flex items-center justify-center ${cls} ${ring}">
+        ${q.id}
+      </button>
+    `;
+  }).join('');
+
+  overlay.classList.remove('hidden');
+  overlay.classList.add('flex');
+}
+
+function formatUserAnswerForReview(q, st) {
+  if (!st.userAnswer) return '<span class="text-slate-400 italic">Belum dijawab</span>';
+  if (q.type === 'single') {
+    const found = q.options.find(o => o.id === st.userAnswer);
+    return found ? `<span class="font-semibold">(${found.id}) ${found.html}</span>` : st.userAnswer;
+  }
+  if (q.type === 'multi') {
+    if (!Array.isArray(st.userAnswer) || st.userAnswer.length === 0) {
+      return '<span class="text-slate-400 italic">Belum dijawab</span>';
+    }
+    return [...st.userAnswer].sort().map(id => {
+      const found = q.options.find(o => o.id === id);
+      const letter = String.fromCharCode(65 + parseInt(id));
+      return `<div>(${letter}) ${found ? found.html : id}</div>`;
+    }).join('');
+  }
+  if (q.type === 'tf') {
+    const keys = Object.keys(st.userAnswer);
+    if (keys.length === 0) return '<span class="text-slate-400 italic">Belum dijawab</span>';
+    return q.rows.map(r => {
+      const letter = String.fromCharCode(65 + r.id);
+      const val = st.userAnswer[r.id] || '-';
+      return `<div>${letter} (${val})</div>`;
+    }).join('');
+  }
+  return '-';
+}
+
+function formatOfficialKeyForReview(q) {
+  if (q.type === 'single') {
+    const found = q.options.find(o => o.id === q.correct);
+    return `<span class="font-bold text-emerald-800">(${q.correct}) ${found ? found.html : q.answerLabel}</span>`;
+  }
+  if (q.type === 'multi') {
+    return q.correct.map(id => {
+      const found = q.options.find(o => o.id === id);
+      const letter = String.fromCharCode(65 + parseInt(id));
+      return `<div class="font-bold text-emerald-800">(${letter}) ${found ? found.html : id}</div>`;
+    }).join('');
+  }
+  if (q.type === 'tf') {
+    return q.rows.map(r => {
+      const letter = String.fromCharCode(65 + r.id);
+      return `<div class="font-bold text-emerald-800">${letter} (${r.correct})</div>`;
+    }).join('');
+  }
+  return q.answerLabel;
+}
+
+function toggleReviewModal(open) {
+  const overlay = document.getElementById('reviewOverlay');
+  if (!open) {
+    overlay.classList.add('hidden');
+    overlay.classList.remove('flex');
+    return;
+  }
+
+  let correctCount = 0;
+  let answeredCount = 0;
+
+  const rowsHtml = QUESTIONS.map((q, idx) => {
+    const st = state[idx];
+    // Evaluate live even if user hasn't clicked "Cek Jawaban" yet
+    let hasAns = false;
+    let isRight = false;
+    if (q.type === 'single' && st.userAnswer) {
+      hasAns = true;
+      isRight = st.userAnswer === q.correct;
+    } else if (q.type === 'multi' && Array.isArray(st.userAnswer) && st.userAnswer.length > 0) {
+      hasAns = true;
+      const u = [...st.userAnswer].sort();
+      const c = [...q.correct].sort();
+      isRight = u.length === c.length && u.every((v, i) => v === c[i]);
+    } else if (q.type === 'tf' && st.userAnswer && Object.keys(st.userAnswer).length > 0) {
+      hasAns = true;
+      isRight = q.rows.every(r => st.userAnswer[r.id] === r.correct);
+    }
+
+    if (hasAns) answeredCount++;
+    if (isRight) correctCount++;
+
+    let statusBadge = `<span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500">Kosong</span>`;
+    if (hasAns && isRight) {
+      statusBadge = `<span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">✓ Benar</span>`;
+    } else if (hasAns && !isRight) {
+      statusBadge = `<span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">✕ Salah</span>`;
+    }
+
+    return `
+      <tr onclick="renderQuestion(${idx}); toggleReviewModal(false); window.scrollTo({top:0,behavior:'smooth'});" class="hover:bg-blue-50/70 cursor-pointer transition">
+        <td class="p-3 text-center font-extrabold text-slate-700">${q.id}</td>
+        <td class="p-3 text-slate-800">${formatUserAnswerForReview(q, st)}</td>
+        <td class="p-3 bg-emerald-50/40">${formatOfficialKeyForReview(q)}</td>
+        <td class="p-3 text-center">${statusBadge}</td>
+      </tr>
+    `;
+  }).join('');
+
+  const scorePct = Math.round((correctCount / QUESTIONS.length) * 100);
+  document.getElementById('reviewSummaryBanner').innerHTML = `
+    <div>
+      <div class="text-xs font-bold uppercase text-blue-700">Nilai Akhir Simulasi</div>
+      <div class="text-2xl sm:text-3xl font-display font-extrabold text-slate-900">${scorePct} <span class="text-sm font-semibold text-slate-500">(${correctCount} / 30 Soal Benar)</span></div>
+    </div>
+    <div class="flex gap-3 text-xs font-bold">
+      <div class="bg-white px-3.5 py-2 rounded-xl border border-slate-200 text-slate-700">Terjawab: <span class="text-blue-700">${answeredCount}/30</span></div>
+      <div class="bg-white px-3.5 py-2 rounded-xl border border-emerald-200 text-emerald-700">Benar: <span>${correctCount}</span></div>
+    </div>
+  `;
+  document.getElementById('reviewTableBody').innerHTML = rowsHtml;
+
+  overlay.classList.remove('hidden');
+  overlay.classList.add('flex');
+}
+
+// Initialize App on Load
+window.addEventListener('DOMContentLoaded', () => {
+  renderQuestion(0);
+});
+</script>
+</body>
+</html>

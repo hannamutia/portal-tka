@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Latihan TKA Matematika SD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
+    .active-tab { background-color: #1d4ed8; color: #ffffff; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="bg-gradient-to-r from-[#0b4f8a] via-[#1d4ed8] to-[#2563eb] text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-lg">
+          TKA
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-lg font-extrabold leading-tight">Portal Latihan TKA Matematika SD</h1>
+          <p class="text-[11px] sm:text-xs text-blue-100">Pilih paket soal di bawah ini untuk mulai simulasi</p>
+        </div>
+      </div>
+
+      <button id="btn-home" onclick="showMenu()" class="hidden px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-xs sm:text-sm font-bold transition cursor-pointer">
+        ← Kembali ke Menu
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN MENU VIEW -->
+  <main id="menu-view" class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+    <!-- Filter & Search -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+      <div class="flex flex-wrap gap-2" id="filter-buttons">
+        <button onclick="setFilter('Semua')" data-filter="Semua" class="filter-btn active-tab px-4 py-1.5 rounded-full text-xs font-bold border border-blue-700 bg-white text-blue-700 cursor-pointer transition">Semua Paket</button>
+        <button onclick="setFilter('Ori')" data-filter="Ori" class="filter-btn px-4 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:border-blue-400 cursor-pointer transition">Paket Ori</button>
+        <button onclick="setFilter('Latihan')" data-filter="Latihan" class="filter-btn px-4 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:border-blue-400 cursor-pointer transition">Paket Latihan</button>
+      </div>
+      <div class="text-xs font-semibold text-slate-500">
+        Total tersedia: <span id="total-count" class="text-slate-800 font-bold">0</span> paket soal
+      </div>
+    </div>
+
+    <!-- Cards Grid -->
+    <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4">
+      <!-- Kartu paket soal otomatis dibuat oleh JavaScript -->
+    </div>
+  </main>
+
+  <!-- IFRAME VIEWER (Untuk membuka soal di halaman yang sama) -->
+  <div id="viewer-view" class="hidden flex-1 flex flex-col w-full bg-white">
+    <div class="bg-slate-100 border-b border-slate-200 px-4 py-2 flex items-center justify-between text-xs">
+      <span id="viewer-title" class="font-bold text-slate-700 truncate">Memuat soal...</span>
+      <a id="viewer-newtab" href="#" target="_blank" class="text-blue-700 font-semibold hover:underline shrink-0 ml-2">
+        Buka Layar Penuh ↗
+      </a>
+    </div>
+    <iframe id="quiz-iframe" src="" class="flex-1 w-full border-0 min-h-[85vh]" allowfullscreen></iframe>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DAFTAR PAKET SOAL (FLEKSIBEL: TINGGAL TAMBAH BARIS BARU DI SINI)
+    // =========================================================================
+    const PACKETS = [
+      {
+        title: "Simulasi TKA Matematika SD - Paket 1 (Ori)",
+        description: "30 Soal lengkap dengan pembahasan langkah demi langkah & laboratorium simulasi visual interaktif.",
+        file: "simulasi_tka_matematika_sd_paket_1_ori.html",
+        category: "Ori",
+        badgeColor: "bg-emerald-100 text-emerald-800 border-emerald-200",
+        meta: "30 Soal • Simulasi Visual"
+      },
+      {
+        title: "Simulasi TKA Matematika SD - Paket 1 (Not Ori)",
+        description: "Paket latihan orisinal 30 soal dengan timer 75 menit, pilihan ganda, PGK, dan Benar/Salah.",
+        file: "simulasi_tka_matematika_sd_paket_1_not_ori.html",
+        category: "Latihan",
+        badgeColor: "bg-blue-100 text-blue-800 border-blue-200",
+        meta: "30 Soal • 75 Menit"
+      },
+      {
+        title: "Simulasi TKA Matematika SD - Paket 2 (Not Ori / Tipe B)",
+        description: "Paket latihan Tipe B 30 soal dengan diagram SVG inline, timer 75 menit, dan umpan balik langsung.",
+        file: "simulasi_tka_matematika_sd_paket_2_not_ori.html",
+        category: "Latihan",
+        badgeColor: "bg-amber-100 text-amber-800 border-amber-200",
+        meta: "30 Soal • 75 Menit"
+      },
+      {
+        title: "Simulasi TKA Matematika SD - Paket 2 (Ori)",
+        description: "Silakan sesuaikan nama file HTML ke-4 milikmu di bagian 'file' pada kode ini.",
+        file: "simulasi_tka_matematika_sd_paket_2_ori.html",
+        category: "Ori",
+        badgeColor: "bg-purple-100 text-purple-800 border-purple-200",
+        meta: "30 Soal • Paket 4"
+      }
+      // <-- Kalau nanti ada soal baru, cukup copy 1 blok {...} di atas dan paste di sini!
+    ];
+
+    let currentFilter = 'Semua';
+
+    function renderCards() {
+      const grid = document.getElementById('cards-grid');
+      const filtered = currentFilter === 'Semua'
+        ? PACKETS
+        : PACKETS.filter(p => p.category === currentFilter);
+
+      document.getElementById('total-count').textContent = filtered.length;
+
+      grid.innerHTML = filtered.map((p, idx) => `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-blue-400 transition p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${p.badgeColor}">
+                ${p.category}
+              </span>
+              <span class="text-[11px] font-semibold text-slate-500">${p.meta}</span>
+            </div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-800 leading-snug mb-1.5">
+              ${p.title}
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              ${p.description}
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
+            <button onclick="openPacket('${p.file}', '${p.title.replace(/'/g, "\\'")}')" class="flex-1 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow-sm transition cursor-pointer">
+              Mulai Simulasi
+            </button>
+            <a href="${p.file}" target="_blank" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition" title="Buka di tab baru">
+              ↗
+            </a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setFilter(cat) {
+      currentFilter = cat;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        if (btn.dataset.filter === cat) {
+          btn.classList.add('active-tab');
+          btn.classList.remove('bg-white', 'text-slate-700');
+        } else {
+          btn.classList.remove('active-tab');
+          btn.classList.add('bg-white', 'text-slate-700');
+        }
+      });
+      renderCards();
+    }
+
+    function openPacket(fileUrl, title) {
+      document.getElementById('menu-view').classList.add('hidden');
+      document.getElementById('viewer-view').classList.remove('hidden');
+      document.getElementById('btn-home').classList.remove('hidden');
+      document.getElementById('viewer-title').textContent = title;
+      document.getElementById('viewer-newtab').href = fileUrl;
+      document.getElementById('quiz-iframe').src = fileUrl;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showMenu() {
+      document.getElementById('quiz-iframe').src = '';
+      document.getElementById('viewer-view').classList.add('hidden');
+      document.getElementById('menu-view').classList.remove('hidden');
+      document.getElementById('btn-home').classList.add('hidden');
+    }
+
+    // Initialize
+    renderCards();
+  </script>
+</body>
+</html>
