@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi TKA Matematika SMP - Paket 2 (Versi Variasi)</title>
+<style>
+  :root {
+    --primary: #1a56a4;
+    --primary-dark: #0f3a75;
+    --accent: #f59e0b;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 80px;
+  }
+  /* Header */
+  header {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: #fff;
+    padding: 12px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge {
+    background: rgba(255,255,255,0.2);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+  }
+  .brand h1 { font-size: 16px; font-weight: 700; }
+  .brand p { font-size: 11px; opacity: 0.85; }
+  .header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .timer-box {
+    background: rgba(0,0,0,0.25);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer-box.warning { background: var(--danger); animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: 0.7; } }
+  .btn-nav-toggle {
+    background: #fff;
+    color: var(--primary-dark);
+    border: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  /* Container */
+  .container {
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 0 14px;
+  }
+
+  /* Start Screen */
+  .start-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 32px 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    text-align: center;
+  }
+  .start-card h2 { color: var(--primary-dark); font-size: 24px; margin-bottom: 10px; }
+  .start-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 24px 0;
+  }
+  .info-pill {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    padding: 14px;
+    border-radius: 12px;
+  }
+  .info-pill strong { display: block; font-size: 20px; color: var(--primary-dark); }
+  .info-pill span { font-size: 12px; color: var(--muted); }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .btn-primary:hover { background: var(--primary-dark); }
+
+  /* Question Card */
+  .q-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    margin-bottom: 16px;
+  }
+  .q-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .q-num {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--primary-dark);
+  }
+  .q-type {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #e0f2fe;
+    color: #0369a1;
+  }
+  .q-type.mcma { background: #fef3c7; color: #b45309; }
+  .q-type.matrix { background: #ede9fe; color: #6d28d9; }
+  .q-text { font-size: 15px; margin-bottom: 16px; }
+  .q-text p { margin-bottom: 10px; }
+  .q-visual {
+    margin: 14px 0;
+    padding: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow-x: auto;
+    text-align: center;
+  }
+  .q-visual table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    background: #fff;
+  }
+  .q-visual th, .q-visual td {
+    border: 1px solid #cbd5e1;
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .q-visual th { background: #1e3a8a; color: #fff; }
+  .math-expr {
+    font-family: 'Cambria Math', 'Times New Roman', serif;
+    font-size: 18px;
+    background: #f8fafc;
+    border-left: 4px solid var(--primary);
+    padding: 10px 16px;
+    margin: 12px 0;
+    display: inline-block;
+  }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; }
+  .frac .num { border-bottom: 1.5px solid #000; padding: 0 4px; font-size: 0.9em; }
+  .frac .den { padding: 0 4px; font-size: 0.9em; }
+
+  /* Options */
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .opt-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.15s;
+    background: #fff;
+  }
+  .opt-item:hover { border-color: #93c5fd; background: #f8fafc; }
+  .opt-item.selected { border-color: var(--primary); background: #eff6ff; }
+  .opt-item.correct { border-color: var(--success); background: #f0fdf4; }
+  .opt-item.wrong { border-color: var(--danger); background: #fef2f2; }
+  .opt-item input { width: 18px; height: 18px; accent-color: var(--primary); flex-shrink: 0; }
+  .opt-label { font-weight: 700; min-width: 22px; color: var(--primary-dark); }
+
+  /* Matrix Table */
+  .matrix-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+    font-size: 14px;
+  }
+  .matrix-table th, .matrix-table td {
+    border: 1px solid #cbd5e1;
+    padding: 10px;
+    text-align: center;
+  }
+  .matrix-table th { background: #f1f5f9; color: var(--primary-dark); font-weight: 700; }
+  .matrix-table td:first-child { text-align: left; }
+  .matrix-table tr.row-correct { background: #f0fdf4; }
+  .matrix-table tr.row-wrong { background: #fef2f2; }
+  .matrix-table input[type="radio"] { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+
+  /* Feedback Box */
+  .feedback-box {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    display: none;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.correct { background: #f0fdf4; border: 1.5px solid #86efac; color: #166534; }
+  .feedback-box.wrong { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; }
+  .feedback-box strong.fb-title { display: block; font-size: 15px; margin-bottom: 4px; }
+
+  /* Action Bar */
+  .action-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    border: none;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn-prev { background: #e2e8f0; color: #334155; }
+  .btn-check { background: var(--success); color: #fff; }
+  .btn-flag { background: var(--accent); color: #fff; }
+  .btn-next { background: var(--primary); color: #fff; }
+  .btn-finish { background: var(--danger); color: #fff; }
+
+  /* Modal Grid */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 16px; max-width: 520px; width: 100%;
+    padding: 20px; max-height: 85vh; overflow-y: auto;
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .num-grid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+  }
+  @media (max-width: 480px) { .num-grid { grid-template-columns: repeat(5, 1fr); } }
+  .num-btn {
+    padding: 10px 0; border: 2px solid #cbd5e1; border-radius: 8px;
+    background: #fff; font-weight: 700; cursor: pointer; font-size: 14px;
+  }
+  .num-btn.current { border-color: var(--primary); box-shadow: 0 0 0 2px #93c5fd; }
+  .num-btn.answered { background: #1e293b; color: #fff; border-color: #1e293b; }
+  .num-btn.flagged { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .num-btn.is-correct { background: var(--success); color: #fff; border-color: var(--success); }
+  .num-btn.is-wrong { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+  /* Result Screen */
+  .result-card {
+    background: #fff; border-radius: 16px; padding: 28px 20px;
+    text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+  .score-circle {
+    width: 120px; height: 120px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; margin: 16px auto;
+    font-size: 36px; font-weight: 800;
+  }
+  .score-circle span { font-size: 12px; font-weight: 400; }
+  .voucher-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; text-align: left;
+  }
+  .voucher-card {
+    background: #fff; border: 2px dashed #9f1239; border-radius: 8px; overflow: hidden;
+  }
+  .voucher-head { background: #881337; color: #fff; padding: 6px 10px; font-weight: 800; font-size: 13px; }
+  .voucher-body { padding: 8px 10px; font-size: 13px; }
+  .voucher-body strong { display: block; font-size: 15px; color: #9f1239; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">TKA SMP</div>
+    <div>
+      <h1>Matematika – Paket 2 (Variasi Baru)</h1>
+      <p>Simulasi Interaktif • 30 Soal • Umpan Balik Langsung</p>
+    </div>
+  </div>
+  <div class="header-controls">
+    <div class="timer-box" id="timerDisplay">01:15:00</div>
+    <button class="btn-nav-toggle" onclick="toggleGrid()">Daftar Soal</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Start Screen -->
+  <div id="startScreen" class="start-card">
+    <h2>Selamat Datang di Simulasi TKA Matematika SMP</h2>
+    <p style="color:var(--muted); max-width:600px; margin:0 auto;">
+      Struktur, tipe soal, dan tingkat kesulitan disesuaikan persis dengan <strong>TKA SMP MTK Tipe 2</strong> (30 soal), namun menggunakan <strong>angka dan variasi baru</strong> untuk latihan maksimal.
+    </p>
+    <div class="start-info">
+      <div class="info-pill"><strong>30</strong><span>Jumlah Soal</span></div>
+      <div class="info-pill"><strong>75 Menit</strong><span>Durasi Waktu</span></div>
+      <div class="info-pill"><strong>Langsung</strong><span>Cek Benar/Salah & Pembahasan</span></div>
+    </div>
+    <button class="btn-primary" onclick="startExam()">Mulai Simulasi Sekarang</button>
+  </div>
+
+  <!-- Exam Screen -->
+  <div id="examScreen" style="display:none;">
+    <div id="questionContainer"></div>
+    <div class="action-bar">
+      <button class="btn btn-prev" id="btnPrev" onclick="prevQ()">← Sebelumnya</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-flag" id="btnFlag" onclick="toggleFlag()">Ragu-ragu</button>
+        <button class="btn btn-check" onclick="checkCurrentAnswer()">Cek Jawaban</button>
+        <button class="btn btn-next" id="btnNext" onclick="nextQ()">Berikutnya →</button>
+        <button class="btn btn-finish" id="btnFinish" onclick="finishExam()" style="display:none;">Selesai & Nilai</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result Screen -->
+  <div id="resultScreen" style="display:none;" class="result-card">
+    <h2>Hasil Simulasi Selesai!</h2>
+    <div class="score-circle">
+      <div id="finalScore">0</div>
+      <span>dari 100</span>
+    </div>
+    <p id="resultSummary" style="margin-bottom:20px; font-weight:600;"></p>
+    <button class="btn-primary" onclick="reviewExam()">Lihat Pembahasan / Ulangi Soal</button>
+    <button class="btn btn-prev" onclick="location.reload()" style="margin-left:8px;">Ulangi dari Awal</button>
+  </div>
+</div>
+
+<!-- Modal Daftar Soal -->
+<div class="modal-backdrop" id="gridModal" onclick="if(event.target===this) toggleGrid()">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Daftar Soal (1–30)</h3>
+      <button class="btn btn-prev" onclick="toggleGrid()" style="padding:4px 10px;">Tutup</button>
+    </div>
+    <div class="num-grid" id="numGrid"></div>
+    <p style="font-size:12px; color:var(--muted); margin-top:12px;">
+      Hijau = Benar • Merah = Salah • Kuning = Ragu-ragu • Gelap = Sudah dijawab
+    </p>
+  </div>
+</div>
+
+<script>
+const VOUCHERS_HTML = `
+<div class="voucher-grid">
+  <div class="voucher-card"><div class="voucher-head">Voucher A</div><div class="voucher-body"><strong>Cashback 20%</strong>s/d Rp80.000<br><small>Semua Kategori</small></div></div>
+  <div class="voucher-card"><div class="voucher-head">Voucher B</div><div class="voucher-body"><strong>Cashback 5%</strong>s/d Rp250.000<br><small>Semua Kategori</small></div></div>
+  <div class="voucher-card"><div class="voucher-head">Voucher C</div><div class="voucher-body"><strong>Cashback 10%</strong>s/d Rp20.000<br><small>Semua Kategori</small></div></div>
+  <div class="voucher-card"><div class="voucher-head">Voucher D</div><div class="voucher-body"><strong>Cashback 35%</strong>s/d Rp25.000<br><small>Semua Kategori</small></div></div>
+</div>`;
+
+const questions = [
+  {
+    id: 1, type: 'mcq',
+    text: `<p>Hasil dari operasi bilangan berpangkat berikut adalah ....</p>
+           <div class="math-expr"><span class="frac"><span class="num">(5<sup>4</sup> × 5<sup>-6</sup>)</span><span class="den">5<sup>3</sup></span></span></div>`,
+    options: ['5<sup>-5</sup>', '5<sup>-1</sup>', '5<sup>1</sup>', '5<sup>5</sup>'],
+    answer: 0,
+    exp: '5^(4 + (-6)) / 5^3 = 5^(-2) / 5^3 = 5^(-2 - 3) = 5^(-5).'
+  },
+  {
+    id: 2, type: 'mcma',
+    text: `<p>Rina sering menggunakan voucher cashback saat berbelanja online. Berikut daftar voucher yang dimilikinya:</p>
+           <div class="q-visual">${VOUCHERS_HTML}</div>
+           <p>Rina akan membeli hadiah untuk dua orang temannya secara terpisah (2 kali transaksi) dengan harga masing-masing <strong>Rp60.000,00</strong>. Setiap voucher hanya dapat dipakai satu kali. Jika Rina menginginkan cashback <strong>lebih dari Rp10.000,00</strong> per transaksi, voucher mana sajakah yang harus ia pilih?</p>
+           <p><em>Pilih semua jawaban yang benar (lebih dari satu).</em></p>`,
+    options: ['Voucher A', 'Voucher B', 'Voucher C', 'Voucher D'],
+    answer: [0, 3],
+    exp: 'Belanja Rp60.000:<br>• Voucher A: 20% × 60.000 = Rp12.000 (> Rp10.000, Benar)<br>• Voucher B: 5% × 60.000 = Rp3.000<br>• Voucher C: 10% × 60.000 = Rp6.000<br>• Voucher D: 35% × 60.000 = Rp21.000 (> Rp10.000, Benar).'
+  },
+  {
+    id: 3, type: 'matrix',
+    text: `<p>Menggunakan daftar voucher yang sama (A: 20% s/d 80rb, B: 5% s/d 250rb, D: 35% s/d 25rb), tentukan <strong>Benar</strong> atau <strong>Salah</strong> pernyataan berikut berkaitan dengan voucher yang menghasilkan <strong>cashback terbesar</strong>!</p>`,
+    cols: ['Benar', 'Salah'],
+    rows: [
+      { text: 'Total belanja Rp60.000 menggunakan Voucher D', ans: 0 },
+      { text: 'Total belanja Rp200.000 menggunakan Voucher B', ans: 1 },
+      { text: 'Total belanja Rp3.000.000 menggunakan Voucher A', ans: 1 }
+    ],
+    exp: '• Rp60.000: A=12rb, B=3rb, D=21rb → Terbesar D (Benar).<br>• Rp200.000: A=40rb, B=10rb, D=25rb → Terbesar A, bukan B (Salah).<br>• Rp3.000.000: A=max 80rb, B=5%×3jt=150rb, D=max 25rb → Terbesar B, bukan A (Salah).'
+  },
+  {
+    id: 4, type: 'mcq',
+    text: `<p>Tim peneliti menguji kandungan vitamin C dari empat jenis buah berdasarkan berat dan kandungan airnya:</p>
+           <div class="q-visual"><table><tr><th>Buah</th><th>Berat (gr)</th><th>Kandungan Air (mL)</th></tr>
+           <tr><td>Buah A</td><td>124,6</td><td>102,4</td></tr>
+           <tr><td>Buah B</td><td>142,35</td><td>135</td></tr>
+           <tr><td>Buah C</td><td>142,8</td><td>160</td></tr>
+           <tr><td>Buah D</td><td>118,95</td><td>120,5</td></tr></table></div>
+           <p>Buah yang akan diteliti pertama adalah buah yang memiliki <strong>berat terbesar dan kandungan air paling banyak</strong>. Buah tersebut adalah ....</p>`,
+    options: ['Buah A', 'Buah B', 'Buah C', 'Buah D'],
+    answer: 2,
+    exp: 'Berat terbesar adalah Buah C (142,8 gr > 142,35 gr) dan kandungan air terbanyak adalah Buah C (160 mL).'
+  },
+  {
+    id: 5, type: 'mcq',
+    text: `<p>Menurut rekomendasi penyimpanan makanan di lemari pendingin:</p>
+           <div class="q-visual"><table><tr><th>Jenis Makanan</th><th>Rekomendasi Suhu</th></tr>
+           <tr><td>Daging Merah</td><td>≤ -18 °C</td></tr>
+           <tr><td>Makanan Laut</td><td>= -18 °C</td></tr>
+           <tr><td>Daging Unggas (Ayam, Bebek)</td><td>= -21 °C</td></tr>
+           <tr><td>Buah & Sayur</td><td>≤ 4 °C</td></tr></table></div>
+           <p>Berapa suhu lemari pendingin yang direkomendasikan untuk menyimpan daging ayam?</p>`,
+    options: ['18 derajat di bawah 0 °C', '18 derajat di atas 0 °C', '21 derajat di bawah 0 °C', '21 derajat di atas 0 °C'],
+    answer: 2,
+    exp: 'Daging ayam termasuk daging unggas. Rekomendasi suhunya -21 °C, artinya 21 derajat di bawah 0 °C.'
+  },
+  {
+    id: 6, type: 'matrix',
+    text: `<p>Diketahui bentuk aljabar berikut ini:</p>
+           <div class="math-expr">4xy − y<sup>2</sup> + 5x<sup>2</sup>y + xy<sup>2</sup> − 7</div>
+           <p>Tentukan <strong>Benar</strong> atau <strong>Salah</strong> pada setiap pernyataan berikut!</p>`,
+    cols: ['Benar', 'Salah'],
+    rows: [
+      { text: 'Terdapat 2 variabel yaitu x dan y.', ans: 0 },
+      { text: 'Konstanta pada bentuk aljabar tersebut adalah 7.', ans: 1 },
+      { text: 'Bilangan 4, -1, 5, dan 1 merupakan koefisien.', ans: 0 }
+    ],
+    exp: '• Variabelnya hanya x dan y (Benar).<br>• Konstantanya adalah -7, bukan 7 (Salah).<br>• Koefisien berturut-turut: 4, -1, 5, dan 1 (Benar).'
+  },
+  {
+    id: 7, type: 'matrix',
+    text: `<p>Diketahui himpunan A = {2, 4, 6, 8} dan himpunan B = {p, q, r, s}. Berikut tiga relasi dari A ke B:</p>
+           <div class="q-visual" style="text-align:left; font-size:13px;">
+             <strong>Diagram 1:</strong> (2→p), (6→r), (8→s) — elemen 4 tidak punya pasangan.<br>
+             <strong>Diagram 2:</strong> (2→r), (4→q), (6→r), (6→s), (8→p) — elemen 6 bercabang dua.<br>
+             <strong>Diagram 3:</strong> (2→p), (4→r), (6→s), (8→p).
+           </div>
+           <p>Tentukan apakah setiap diagram merupakan <strong>Fungsi</strong> atau <strong>Bukan Fungsi</strong>!</p>`,
+    cols: ['Fungsi', 'Bukan Fungsi'],
+    rows: [
+      { text: 'Diagram 1', ans: 1 },
+      { text: 'Diagram 2', ans: 1 },
+      { text: 'Diagram 3', ans: 0 }
+    ],
+    exp: 'Syarat fungsi: setiap anggota domain A harus punya tepat 1 pasangan.<br>• Diagram 1: 4 tidak punya pasangan (Bukan Fungsi).<br>• Diagram 2: 6 punya 2 pasangan (Bukan Fungsi).<br>• Diagram 3: semua anggota A punya tepat 1 pasangan (Fungsi).'
+  },
+  {
+    id: 8, type: 'matrix',
+    text: `<p>Biaya pemasangan awal PDAM adalah <strong>Rp750.000,00</strong>. Tarif pemakaian air adalah <strong>Rp2.500,00 per m³</strong>. Grafik linear melewati titik (0, 750.000), (10, 775.000), (20, 800.000), dan (30, 825.000).</p>
+           <p>Seseorang menghabiskan biaya total <strong>Rp875.000,00</strong> dalam 1 bulan dengan pemasangan baru. Tentukan <strong>Benar</strong> atau <strong>Salah</strong>!</p>`,
+    cols: ['Benar', 'Salah'],
+    rows: [
+      { text: 'Jumlah pemakaian air mencapai 50 m³.', ans: 0 },
+      { text: 'Biaya tanpa pemasangan baru adalah Rp125.000,00.', ans: 0 },
+      { text: 'Tarif dapat mencapai Rp1.000.000 jika pemakaian air kurang dari 90 m³ dengan pemasangan baru.', ans: 1 }
+    ],
+    exp: '• Biaya air = 875.000 - 750.000 = Rp125.000. Volume = 125.000 / 2.500 = 50 m³ (Benar).<br>• Tanpa pasang baru = Rp125.000 (Benar).<br>• Untuk Rp1.000.000: butuh biaya air Rp250.000 = 100 m³, tidak kurang dari 90 m³ (Salah).'
+  },
+  {
+    id: 9, type: 'matrix',
+    text: `<p>Peta pekarangan Ayunda terbagi menjadi 4 kuadran: <strong>Lokasi 1 (Kuadran I: +,+)</strong>, <strong>Lokasi 2 (Kuadran II: −,+)</strong>, <strong>Lokasi 3 (Kuadran III: −,−)</strong>, dan <strong>Lokasi 4 (Kuadran IV: +,−)</strong>.</p>
+           <p>Ayunda <strong>hanya</strong> akan menanam pohon mangga di <strong>Lokasi 1, 3, dan 4</strong> pada area yang masih kosong. Lahan yang sudah terisi di Lokasi 3 adalah pada rentang x ∈ [-9, -4] dan y ∈ [-9, -2]. Di Lokasi 4 lahan kosong berada di x ∈ [8, 10] dan y ∈ [-10, -1].</p>
+           <p>Tentukan apakah koordinat berikut <strong>Bisa ditanami</strong> atau <strong>Tidak bisa ditanami</strong>!</p>`,
+    cols: ['Bisa ditanami', 'Tidak bisa ditanami'],
+    rows: [
+      { text: '(9, -3)', ans: 0 },
+      { text: '(-3, 8)', ans: 1 },
+      { text: '(-8, -7)', ans: 1 }
+    ],
+    exp: '• (9, -3) ada di Lokasi 4 dan kosong → Bisa ditanami.<br>• (-3, 8) ada di Lokasi 2 (tidak boleh) → Tidak bisa.<br>• (-8, -7) ada di Lokasi 3 tetapi sudah terisi tanaman → Tidak bisa.'
+  },
+  {
+    id: 10, type: 'mcq',
+    text: `<p>Diketahui pertidaksamaan sebagai berikut:</p>
+           <div class="math-expr">4x + 19 ≤ 7 − 2x</div>
+           <p>Manakah deskripsi garis bilangan yang menunjukkan himpunan penyelesaiannya?</p>`,
+    options: [
+      'Titik penuh (bulat hitam) di -2, panah/arsiran ke kiri',
+      'Titik kosong (bulat putih) di -2, panah/arsiran ke kiri',
+      'Titik penuh (bulat hitam) di -2, panah/arsiran ke kanan',
+      'Titik kosong (bulat putih) di 2, panah/arsiran ke kiri'
+    ],
+    answer: 0,
+    exp: '4x + 2x ≤ 7 - 19 ⇒ 6x ≤ -12 ⇒ x ≤ -2. Tanda ≤ berarti titik penuh di -2 mengarah ke kiri.'
+  },
+  {
+    id: 11, type: 'mcq',
+    text: `<p>Di sebuah bazar dijual dua jenis paket kue:</p>
+           <div class="q-visual">
+             <strong>Paket 1:</strong> 3 kotak kue putu mayang + 2 kotak kue pancong = Rp56.000<br>
+             <strong>Paket 2:</strong> 2 kotak kue putu mayang + 3 kotak kue pancong = Rp54.000
+           </div>
+           <p>Berapa harga <strong>2 kotak kue putu mayang dan 1 kotak kue pancong</strong>?</p>`,
+    options: ['Rp30.000,00', 'Rp34.000,00', 'Rp36.000,00', 'Rp40.000,00'],
+    answer: 1,
+    exp: '3p + 2q = 56.000 dan 2p + 3q = 54.000. Didapat p = 12.000 dan q = 10.000. Maka 2p + q = 24.000 + 10.000 = Rp34.000.'
+  },
+  {
+    id: 12, type: 'mcq',
+    text: `<p>Rino membeli <strong>5 buku tulis</strong> dan <strong>2 pulpen</strong>.<br>
+           Tiko membeli <strong>dua kali lipat</strong> dari masing-masing jumlah buku dan pulpen Rino.<br>
+           Bayu membeli <strong>tiga kali lipat</strong> dari masing-masing jumlah buku dan pulpen Rino.</p>
+           <p>Jika harga 1 buku tulis = <em>x</em> dan 1 pulpen = <em>y</em>, kalimat matematika total harga ketiganya adalah ....</p>`,
+    options: ['30x + 12y', '25x + 10y', '15x + 6y', '5x + 2y'],
+    answer: 0,
+    exp: 'Rino: 5x + 2y, Tiko: 10x + 4y, Bayu: 15x + 6y. Total = (5+10+15)x + (2+4+6)y = 30x + 12y.'
+  },
+  {
+    id: 13, type: 'mcq',
+    text: `<p>Paket kuota internet "Nusantara Mobile" ditulis dalam pasangan (kuota GB, harga Rp):</p>
+           <div class="math-expr">{(5, 16.000), (10, 26.000), (20, 46.000), (25, 56.000)}</div>
+           <p>Rumus fungsi <em>f(x)</em> yang menyatakan harga paket kuota internet adalah ....</p>`,
+    options: ['f(x) = 2.000x + 6.000', 'f(x) = 2.000x + 4.000', 'f(x) = 1.800x + 7.000', 'f(x) = 1.600x + 8.000'],
+    answer: 0,
+    exp: 'Gradien m = (26.000 - 16.000)/(10 - 5) = 2.000. Substitusi (5, 16.000): 16.000 = 2.000(5) + c ⇒ c = 6.000. Jadi f(x) = 2.000x + 6.000.'
+  },
+  {
+    id: 14, type: 'mcq',
+    text: `<p>Desain pagar batu bata mengikuti pola berikut:</p>
+           <div class="q-visual">
+             Tingkat 1: 1 segitiga + 2 persegi panjang = 3 batu bata<br>
+             Tingkat 2: 2 segitiga + 3 persegi panjang = 5 batu bata<br>
+             Tingkat 3: 3 segitiga + 4 persegi panjang = 7 batu bata
+           </div>
+           <p>Berapa jumlah total batu bata pada <strong>tingkat ke-12</strong>?</p>`,
+    options: ['12 batu bata', '13 batu bata', '24 batu bata', '25 batu bata'],
+    answer: 3,
+    exp: 'Pada tingkat ke-n: segitiga = n, persegi panjang = n + 1. Total = 2n + 1. Untuk n = 12 ⇒ 2(12) + 1 = 25 batu bata.'
+  },
+  {
+    id: 15, type: 'matrix',
+    text: `<p>Dengan pola pagar yang sama (tingkat ke-n memiliki <em>n</em> segitiga dan <em>n+1</em> persegi panjang), akan dibangun <strong>2 pagar identik setinggi 8 tingkat</strong>. Persediaan saat ini: <strong>60 segitiga</strong> dan <strong>70 persegi panjang</strong>.</p>
+           <p>Tentukan <strong>Benar</strong> atau <strong>Salah</strong> pernyataan berikut!</p>`,
+    cols: ['Benar', 'Salah'],
+    rows: [
+      { text: 'Diperlukan tambahan 12 batu bata segitiga.', ans: 0 },
+      { text: 'Diperlukan tambahan 20 batu bata persegi panjang.', ans: 1 },
+      { text: 'Total tambahan kedua jenis batu bata adalah 30 buah.', ans: 0 }
+    ],
+    exp: '1 pagar (8 tingkat): Segitiga = 1+2+...+8 = 36; Persegi panjang = 2+3+...+9 = 44.<br>2 pagar: Segitiga = 72 (kurang 72-60 = 12 → Benar); Persegi panjang = 88 (kurang 88-70 = 18, bukan 20 → Salah). Total kurang = 12 + 18 = 30 (Benar).'
+  },
+  {
+    id: 16, type: 'mcq',
+    text: `<p>Garis lurus AB dipotong oleh sinar PQ di titik Q sehingga membentuk dua sudut berpelurus: <strong>∠AQP = 68°</strong> dan <strong>∠PQB = (5x + 12)°</strong>.</p>
+           <p>Nilai <em>x</em> yang tepat adalah ....</p>`,
+    options: ['16°', '20°', '24°', '30°'],
+    answer: 1,
+    exp: '68 + (5x + 12) = 180 ⇒ 5x + 80 = 180 ⇒ 5x = 100 ⇒ x = 20°.'
+  },
+  {
+    id: 17, type: 'mcq',
+    text: `<p>Pada jaring-jaring prisma segitiga (alas segitiga ② di tengah, sisi tegak ① menempel di kanan, sisi tegak ③ di kiri bawah, sisi tegak ④ di kiri atas, dan tutup segitiga ABC menempel pada sisi tegak ① di rusuk AB):</p>
+           <p>Jika jaring-jaring dilipat membentuk prisma, rusuk <strong>AC</strong> pada sisi tutup akan berhimpit dengan salah satu rusuk pada sisi tegak nomor ....</p>`,
+    options: ['1', '2', '3', '4'],
+    answer: 2,
+    exp: 'Ketika sisi tutup ABC dilipat dari sisi tegak ①, rusuk AB menempel pada ①, sehingga rusuk AC (sisi bawah) akan bertemu/berhimpit dengan sisi tegak nomor 3.'
+  },
+  {
+    id: 18, type: 'mcq',
+    text: `<p>Dua garis sejajar <em>p</em> dan <em>q</em> dipotong oleh garis transversal yang sama. Jika sudut sehadap pada garis <em>q</em> bernilai <strong>54°</strong>, maka sudut sehadap <em>b°</em> pada garis <em>p</em> bernilai ....</p>`,
+    options: ['54', '68', '112', '126'],
+    answer: 0,
+    exp: 'Dua sudut sehadap yang dibentuk oleh garis transversal yang memotong dua garis sejajar selalu sama besar: b = 54.'
+  },
+  {
+    id: 19, type: 'mcq',
+    text: `<p>Sebuah tangga memiliki panjang alas <strong>160 cm</strong> dan terdiri dari <strong>6 anak tangga</strong> dengan tinggi masing-masing <strong>20 cm</strong>. Pak Anton akan memasang pegangan pagar tangga (sisi miring) di <strong>kedua sisi</strong> (kiri dan kanan).</p>
+           <p>Tersedia 4 pilihan bahan di toko: kayu jati (6 m), kayu meranti (3,5 m), besi (4,5 m), dan aluminium (4,2 m). Bahan mana yang cukup dan memiliki <strong>sisa paling sedikit</strong>?</p>`,
+    options: ['Pagar kayu jati (6 m)', 'Pagar kayu meranti (3,5 m)', 'Pagar besi (4,5 m)', 'Pagar aluminium (4,2 m)'],
+    answer: 3,
+    exp: 'Tinggi total = 6 × 20 = 120 cm. Alas = 160 cm. Panjang 1 sisi miring = √(160² + 120²) = 200 cm = 2 m. Untuk 2 sisi butuh 2 × 2 m = 4 m. Yang cukup dengan sisa paling sedikit adalah aluminium 4,2 m (sisa 0,2 m).'
+  },
+  {
+    id: 20, type: 'mcq',
+    text: `<p>Diketahui segitiga PQR dengan P(-6, 9), Q(0, 7), R(-3, 4) dan segitiga KLM kongruen dengan K(0, 7), L(6, 5), M(3, 2). Jika segitiga PQR ditranslasikan oleh <strong>T = (−3, −2)</strong>, maka bayangan segitiga PQR dan segitiga KLM akan saling ....</p>`,
+    options: ['tegak lurus', 'berpotongan', 'sejajar', 'berhimpit'],
+    answer: 2,
+    exp: 'Translasi tidak mengubah arah/kemiringan sisi, sehingga sisi-sisi yang bersesuaian tetap saling sejajar.'
+  },
+  {
+    id: 21, type: 'mcq',
+    text: `<p>Pada sebuah lingkaran terdapat tiga juring: <strong>Juring A = 80°</strong>, <strong>Juring B = 90°</strong>, dan <strong>Juring C = 40°</strong>.</p>
+           <p>Manakah pernyataan yang benar terkait luas ketiga juring tersebut?</p>`,
+    options: [
+      'Luas juring B dua kali dari luas juring C',
+      'Luas juring C setengah dari luas juring A',
+      'Luas juring A tiga kali dari luas juring B',
+      'Luas juring B dua kali dari luas juring A'
+    ],
+    answer: 1,
+    exp: 'Perbandingan luas juring sama dengan perbandingan sudut pusatnya. 40° adalah setengah dari 80°, sehingga Luas juring C = ½ × Luas juring A.'
+  },
+  {
+    id: 22, type: 'mcq',
+    text: `<p>Dua buah persegi panjang sebangun. Persegi panjang besar memiliki panjang <strong>24 cm</strong> dan luas <strong>288 cm²</strong>. Persegi panjang kecil memiliki panjang <strong>6 cm</strong>.</p>
+           <p>Berapakah <strong>keliling</strong> persegi panjang yang lebih kecil?</p>`,
+    options: ['9 cm', '18 cm', '24 cm', '72 cm'],
+    answer: 1,
+    exp: 'Lebar besar = 288 / 24 = 12 cm. Skala = 6 / 24 = ¼. Maka lebar kecil = 12 × ¼ = 3 cm. Keliling kecil = 2 × (6 + 3) = 18 cm.'
+  },
+  {
+    id: 23, type: 'mcma',
+    text: `<p>Pak Dodi memiliki tangki minyak goreng <strong>Jenis B</strong> berukuran <strong>10 dm × 2 m × 0,8 m</strong> (penuh). Sebanyak <strong>250 botol</strong> berukuran 2 liter sudah diisi. Sisanya dikemas ke dalam <strong>jeriken 5 liter</strong>.</p>
+           <p><em>Pilih semua pernyataan yang benar!</em></p>`,
+    options: [
+      'Total kemasan botol dan jeriken yang terisi adalah 470.',
+      'Banyak kemasan jeriken yang terisi adalah 220.',
+      'Jumlah kemasan botol lebih banyak daripada jeriken.',
+      'Tersisa minyak 2 liter di dalam tangki.'
+    ],
+    answer: [0, 1, 2],
+    exp: 'Volume B = 10 dm × 20 dm × 8 dm = 1.600 liter.<br>Terpakai botol = 250 × 2 = 500 liter. Sisa = 1.100 liter.<br>Banyak jeriken = 1.100 / 5 = 220 jeriken (sisa 0).<br>Total = 250 + 220 = 470; botol (250) > jeriken (220).'
+  },
+  {
+    id: 24, type: 'matrix',
+    text: `<p>Tangki <strong>Jenis A</strong> bervolume <strong>900 liter</strong> dan <strong>Jenis B</strong> bervolume <strong>1.600 liter</strong>. Pak Angga membawa jeriken <strong>25 liter</strong> dan Bu Susi membawa jeriken <strong>30 liter</strong>. Keduanya membeli habis seluruh minyak tanpa sisa.</p>
+           <p>Tentukan <strong>Mungkin</strong> atau <strong>Tidak Mungkin</strong>!</p>`,
+    cols: ['Mungkin', 'Tidak Mungkin'],
+    rows: [
+      { text: 'Bu Susi membawa pulang 30 jeriken jenis A.', ans: 0 },
+      { text: 'Pak Angga membawa pulang 20 jeriken jenis A.', ans: 1 },
+      { text: 'Bu Susi membawa pulang 20 jeriken jenis B.', ans: 0 }
+    ],
+    exp: '• 30 × 30 = 900 L (habis tanpa sisa → Mungkin).<br>• 20 × 25 = 500 L, sisa 400 L tidak habis dibagi 30 (Tidak Mungkin).<br>• 20 × 30 = 600 L, sisa 1.000 L habis dibagi 25 = 40 jeriken (Mungkin).'
+  },
+  {
+    id: 25, type: 'mcq',
+    text: `<p>Data produksi karet Indonesia (juta ton) tahun 2018–2024 berturut-turut: <strong>3,70; 3,55; 3,30; 3,15; 2,90; 2,75; 2,60</strong>.</p>
+           <p>Manakah deskripsi diagram garis yang paling tepat menyajikan data tersebut?</p>`,
+    options: [
+      'Garis naik secara konsisten dari 2,60 ke 3,70',
+      'Garis turun secara konsisten dari 3,70 ke 2,60',
+      'Garis naik turun tajam antara 2,80 dan 2,90',
+      'Garis mendatar di angka 3,00'
+    ],
+    answer: 1,
+    exp: 'Nilai produksi menurun setiap tahun dari 3,70 (2018) menjadi 2,60 (2024), sehingga diagram garis turun secara konsisten.'
+  },
+  {
+    id: 26, type: 'mcq',
+    text: `<p>Data durasi bermain game online Tory selama 12 minggu (dalam jam):<br>
+           <strong>22, 20, 18, 20, 14, 16, 14, 14, 12, 10, 14, 12</strong>.</p>
+           <p>Tory paling sering menghabiskan waktu bermain game setiap minggunya (modus) selama ....</p>`,
+    options: ['12 jam', '14 jam', '20 jam', '22 jam'],
+    answer: 1,
+    exp: 'Frekuensi: 14 muncul 4 kali, 12 muncul 2 kali, 20 muncul 2 kali. Modus = 14 jam.'
+  },
+  {
+    id: 27, type: 'mcma',
+    text: `<p>Dengan data yang sama (4 mgg pertama: 22,20,18,20 | 4 mgg kedua: 14,16,14,14 | 4 mgg ketiga: 12,10,14,12; batas dokter 7 jam/minggu):</p>
+           <p><em>Pilih semua pernyataan yang benar mengenai penurunan rata-rata jam bermain!</em></p>`,
+    options: [
+      'Fase pertama (4 mgg I → II) berkurang 5,5 jam.',
+      'Fase kedua (4 mgg II → III) berkurang 2,5 jam.',
+      'Fase akhir (4 mgg III → batas 7 jam) berkurang 5 jam.',
+      'Fase penyembuhan (4 mgg I → III) berkurang 8 jam.'
+    ],
+    answer: [0, 1, 2, 3],
+    exp: 'Rata-rata I = 20 jam, II = 14,5 jam, III = 12 jam.<br>• I → II: 20 − 14,5 = 5,5 jam (Benar).<br>• II → III: 14,5 − 12 = 2,5 jam (Benar).<br>• III → 7: 12 − 7 = 5 jam (Benar).<br>• I → III: 20 − 12 = 8 jam (Benar).'
+  },
+  {
+    id: 28, type: 'mcq',
+    text: `<p>Satu paket berisi <strong>24 kotak misteri</strong>: 10 figur <strong>Saka</strong> dan 14 figur <strong>Kirana</strong>. Riana mengambil 4 kotak dan mendapat <strong>2 Saka</strong> serta <strong>2 Kirana</strong>. Kemudian Santi mengambil 1 kotak secara acak.</p>
+           <p>Berapakah peluang Santi mendapatkan figur Saka?</p>`,
+    options: ['8/20 (= 2/5)', '10/24', '8/24', '10/20'],
+    answer: 0,
+    exp: 'Sisa Saka = 10 − 2 = 8. Sisa total kotak = 24 − 4 = 20. Peluang = 8/20 = 2/5.'
+  },
+  {
+    id: 29, type: 'mcq',
+    text: `<p>Mesin tetas menetaskan telur puyuh selama <strong>18 hari</strong>. Rincian usia telur saat ini:</p>
+           <div class="q-visual"><table><tr><th>Usia Telur</th><th>2 hari</th><th>4 hari</th><th>6 hari</th><th>8 hari</th></tr>
+           <tr><td><strong>Banyak Telur</strong></td><td>25</td><td>30</td><td>27</td><td>18</td></tr></table></div>
+           <p>Jika dipilih 1 telur secara acak, berapakah peluang telur tersebut akan menetas tepat dalam <strong>10 hari ke depan</strong>?</p>`,
+    options: ['9/50', '1/10', '3/20', '1/5'],
+    answer: 0,
+    exp: 'Menetas dalam 10 hari berarti usia saat ini = 18 − 10 = 8 hari (18 telur). Total telur = 25+30+27+18 = 100. Peluang = 18/100 = 9/50.'
+  },
+  {
+    id: 30, type: 'mcma',
+    text: `<p>Guru menyiapkan kertas berkode A, B, dan C. Jumlah A < B. Guru mengambil <strong>3 kertas berkode sama</strong> sehingga tersisa <strong>28 lembar</strong> dan jumlah B > C. Peluang terambilnya kode C sekarang adalah <strong>2/7</strong>.</p>
+           <p><em>Berdasarkan informasi tersebut, pilih semua kemungkinan jumlah kertas kode B mula-mula!</em></p>`,
+    options: ['10 lembar', '11 lembar', '12 lembar', '14 lembar'],
+    answer: [1, 2, 3],
+    exp: 'Sisa C = (2/7) × 28 = 8 lembar. Jadi sisa A + B = 20 lembar. Karena B > C (8), maka B minimal 9. Dengan kemungkinan 3 kertas yang diambil adalah A, B, atau C, nilai B mula-mula yang valid antara lain 11, 12, dan 14 lembar.'
+  }
+];
+
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+let checked = new Array(questions.length).fill(false);
+let flags = new Array(questions.length).fill(false);
+let timerSec = 75 * 60;
+let timerInt = null;
+
+function startExam() {
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('examScreen').style.display = 'block';
+  renderQ();
+  timerInt = setInterval(() => {
+    timerSec--;
+    if (timerSec <= 0) { clearInterval(timerInt); finishExam(); }
+    const h = String(Math.floor(timerSec/3600)).padStart(2,'0');
+    const m = String(Math.floor((timerSec%3600)/60)).padStart(2,'0');
+    const s = String(timerSec%60).padStart(2,'0');
+    const el = document.getElementById('timerDisplay');
+    el.textContent = `${h}:${m}:${s}`;
+    if (timerSec < 300) el.classList.add('warning');
+  }, 1000);
+}
+
+function isQuestionCorrect(idx) {
+  const q = questions[idx];
+  const a = answers[idx];
+  if (a === null) return false;
+  if (q.type === 'mcq') return a === q.answer;
+  if (q.type === 'mcma') {
+    if (!Array.isArray(a) || a.length !== q.answer.length) return false;
+    return [...a].sort().every((v, i) => v === [...q.answer].sort()[i]);
+  }
+  if (q.type === 'matrix') {
+    if (!Array.isArray(a)) return false;
+    return q.rows.every((r, i) => a[i] === r.ans);
+  }
+  return false;
+}
+
+function renderQ() {
+  const q = questions[current];
+  const typeLabel = q.type === 'mcq' ? 'Pilihan Ganda' : (q.type === 'mcma' ? 'Jawaban Lebih Dari Satu' : 'Benar / Salah');
+  const typeClass = q.type === 'mcq' ? '' : (q.type === 'mcma' ? 'mcma' : 'matrix');
+  let html = `<div class="q-card">
+    <div class="q-meta">
+      <div class="q-num">Soal Nomor ${q.id} dari ${questions.length}</div>
+      <div class="q-type ${typeClass}">${typeLabel}</div>
+    </div>
+    <div class="q-text">${q.text}</div>`;
+
+  if (q.type === 'mcq') {
+    const letters = ['A','B','C','D'];
+    html += `<div class="options-list">`;
+    q.options.forEach((opt, i) => {
+      let cls = answers[current] === i ? 'selected' : '';
+      if (checked[current]) {
+        if (i === q.answer) cls = 'correct';
+        else if (answers[current] === i) cls = 'wrong';
+      }
+      html += `<label class="opt-item ${cls}" onclick="selectMCQ(${i})">
+        <input type="radio" name="q${q.id}" ${answers[current]===i?'checked':''}>
+        <span class="opt-label">${letters[i]}.</span>
+        <span>${opt}</span>
+      </label>`;
+    });
+    html += `</div>`;
+  } else if (q.type === 'mcma') {
+    const letters = ['A','B','C','D'];
+    const curArr = Array.isArray(answers[current]) ? answers[current] : [];
+    html += `<div class="options-list">`;
+    q.options.forEach((opt, i) => {
+      const sel = curArr.includes(i);
+      let cls = sel ? 'selected' : '';
+      if (checked[current]) {
+        if (q.answer.includes(i)) cls = 'correct';
+        else if (sel) cls = 'wrong';
+      }
+      html += `<label class="opt-item ${cls}">
+        <input type="checkbox" ${sel?'checked':''} onchange="toggleMCMA(${i})">
+        <span class="opt-label">${letters[i]}.</span>
+        <span>${opt}</span>
+      </label>`;
+    });
+    html += `</div>`;
+  } else if (q.type === 'matrix') {
+    const curArr = Array.isArray(answers[current]) ? answers[current] : new Array(q.rows.length).fill(null);
+    html += `<table class="matrix-table"><thead><tr><th>Pernyataan</th><th>${q.cols[0]}</th><th>${q.cols[1]}</th></tr></thead><tbody>`;
+    q.rows.forEach((r, ri) => {
+      let rcls = '';
+      if (checked[current]) rcls = curArr[ri] === r.ans ? 'row-correct' : 'row-wrong';
+      html += `<tr class="${rcls}">
+        <td>${r.text}</td>
+        <td><input type="radio" name="m_${q.id}_${ri}" ${curArr[ri]===0?'checked':''} onchange="selectMatrix(${ri}, 0)"></td>
+        <td><input type="radio" name="m_${q.id}_${ri}" ${curArr[ri]===1?'checked':''} onchange="selectMatrix(${ri}, 1)"></td>
+      </tr>`;
+    });
+    html += `</tbody></table>`;
+  }
+
+  if (checked[current]) {
+    const ok = isQuestionCorrect(current);
+    html += `<div class="feedback-box show ${ok?'correct':'wrong'}">
+      <strong class="fb-title">${ok ? '✓ Jawaban Kamu BENAR!' : '✗ Jawaban Kamu BELUM TEPAT'}</strong>
+      <div><strong>Pembahasan:</strong> ${q.exp}</div>
+    </div>`;
+  }
+
+  html += `</div>`;
+  document.getElementById('questionContainer').innerHTML = html;
+  document.getElementById('btnPrev').disabled = current === 0;
+  document.getElementById('btnNext').style.display = current === questions.length - 1 ? 'none' : 'inline-block';
+  document.getElementById('btnFinish').style.display = current === questions.length - 1 ? 'inline-block' : 'none';
+  document.getElementById('btnFlag').textContent = flags[current] ? 'Hapus Ragu' : 'Ragu-ragu';
+}
+
+function selectMCQ(i) { answers[current] = i; checked[current] = false; renderQ(); }
+function toggleMCMA(i) {
+  let arr = Array.isArray(answers[current]) ? [...answers[current]] : [];
+  if (arr.includes(i)) arr = arr.filter(x => x !== i); else arr.push(i);
+  answers[current] = arr.length ? arr : null;
+  checked[current] = false;
+  renderQ();
+}
+function selectMatrix(ri, val) {
+  let arr = Array.isArray(answers[current]) ? [...answers[current]] : new Array(questions[current].rows.length).fill(null);
+  arr[ri] = val;
+  answers[current] = arr;
+  checked[current] = false;
+  renderQ();
+}
+function checkCurrentAnswer() {
+  if (answers[current] === null) { alert('Silakan pilih jawaban terlebih dahulu.'); return; }
+  checked[current] = true;
+  renderQ();
+}
+function toggleFlag() { flags[current] = !flags[current]; renderQ(); }
+function nextQ() { if (current < questions.length - 1) { current++; renderQ(); window.scrollTo(0,0); } }
+function prevQ() { if (current > 0) { current--; renderQ(); window.scrollTo(0,0); } }
+
+function toggleGrid() {
+  const modal = document.getElementById('gridModal');
+  modal.classList.toggle('open');
+  if (modal.classList.contains('open')) {
+    const g = document.getElementById('numGrid');
+    g.innerHTML = '';
+    questions.forEach((q, i) => {
+      const b = document.createElement('button');
+      b.className = 'num-btn';
+      b.textContent = q.id;
+      if (i === current) b.classList.add('current');
+      if (checked[i]) b.classList.add(isQuestionCorrect(i) ? 'is-correct' : 'is-wrong');
+      else if (flags[i]) b.classList.add('flagged');
+      else if (answers[i] !== null) b.classList.add('answered');
+      b.onclick = () => { current = i; toggleGrid(); renderQ(); window.scrollTo(0,0); };
+      g.appendChild(b);
+    });
+  }
+}
+
+function finishExam() {
+  clearInterval(timerInt);
+  let correctCount = 0;
+  questions.forEach((_, i) => {
+    checked[i] = true;
+    if (isQuestionCorrect(i)) correctCount++;
+  });
+  const score = Math.round((correctCount / questions.length) * 100);
+  document.getElementById('examScreen').style.display = 'none';
+  document.getElementById('resultScreen').style.display = 'block';
+  document.getElementById('finalScore').textContent = score;
+  document.getElementById('resultSummary').textContent = `Kamu menjawab benar ${correctCount} dari ${questions.length} soal.`;
+}
+
+function reviewExam() {
+  document.getElementById('resultScreen').style.display = 'none';
+  document.getElementById('examScreen').style.display = 'block';
+  current = 0;
+  renderQ();
+}
+</script>
+</body>
+</html>
