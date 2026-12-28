@@ -1,2 +1,2 @@
-# portal-tka-sd
-Portal TKA SD
+# portal-tka
+Portal TKA
