@@ -1,902 +1,1791 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Simulasi TKA Matematika SMP - Paket 2 (Versi Variasi)</title>
-<style>
-  :root {
-    --primary: #1a56a4;
-    --primary-dark: #0f3a75;
-    --accent: #f59e0b;
-    --success: #16a34a;
-    --danger: #dc2626;
-    --bg: #f1f5f9;
-    --card: #ffffff;
-    --text: #1e293b;
-    --muted: #64748b;
-    --border: #cbd5e1;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.5;
-    padding-bottom: 80px;
-  }
-  /* Header */
-  header {
-    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-    color: #fff;
-    padding: 12px 20px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .brand { display: flex; align-items: center; gap: 10px; }
-  .brand-badge {
-    background: rgba(255,255,255,0.2);
-    padding: 6px 10px;
-    border-radius: 8px;
-    font-weight: 800;
-    font-size: 14px;
-    letter-spacing: 0.5px;
-  }
-  .brand h1 { font-size: 16px; font-weight: 700; }
-  .brand p { font-size: 11px; opacity: 0.85; }
-  .header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .timer-box {
-    background: rgba(0,0,0,0.25);
-    padding: 6px 14px;
-    border-radius: 999px;
-    font-weight: 700;
-    font-size: 14px;
-    font-variant-numeric: tabular-nums;
-  }
-  .timer-box.warning { background: var(--danger); animation: pulse 1s infinite; }
-  @keyframes pulse { 50% { opacity: 0.7; } }
-  .btn-nav-toggle {
-    background: #fff;
-    color: var(--primary-dark);
-    border: none;
-    padding: 6px 12px;
-    border-radius: 8px;
-    font-weight: 700;
-    font-size: 13px;
-    cursor: pointer;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi TKA SMP | Matematika (Paket 2)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #eef2f6;
+      color: #1e293b;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Font size modes controlled via wrapper class */
+    .font-sm-mode { font-size: 0.875rem; line-height: 1.5; }
+    .font-md-mode { font-size: 1rem; line-height: 1.6; }
+    .font-lg-mode { font-size: 1.15rem; line-height: 1.7; }
 
-  /* Container */
-  .container {
-    max-width: 900px;
-    margin: 20px auto;
-    padding: 0 14px;
-  }
-
-  /* Start Screen */
-  .start-card {
-    background: var(--card);
-    border-radius: 16px;
-    padding: 32px 24px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
-    text-align: center;
-  }
-  .start-card h2 { color: var(--primary-dark); font-size: 24px; margin-bottom: 10px; }
-  .start-info {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 12px;
-    margin: 24px 0;
-  }
-  .info-pill {
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
-    padding: 14px;
-    border-radius: 12px;
-  }
-  .info-pill strong { display: block; font-size: 20px; color: var(--primary-dark); }
-  .info-pill span { font-size: 12px; color: var(--muted); }
-  .btn-primary {
-    background: var(--primary);
-    color: #fff;
-    border: none;
-    padding: 12px 28px;
-    border-radius: 10px;
-    font-size: 16px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: 0.2s;
-  }
-  .btn-primary:hover { background: var(--primary-dark); }
-
-  /* Question Card */
-  .q-card {
-    background: var(--card);
-    border-radius: 14px;
-    padding: 20px;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
-    margin-bottom: 16px;
-  }
-  .q-meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #e2e8f0;
-    padding-bottom: 10px;
-    margin-bottom: 16px;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .q-num {
-    font-size: 16px;
-    font-weight: 800;
-    color: var(--primary-dark);
-  }
-  .q-type {
-    font-size: 11px;
-    font-weight: 700;
-    padding: 3px 10px;
-    border-radius: 999px;
-    background: #e0f2fe;
-    color: #0369a1;
-  }
-  .q-type.mcma { background: #fef3c7; color: #b45309; }
-  .q-type.matrix { background: #ede9fe; color: #6d28d9; }
-  .q-text { font-size: 15px; margin-bottom: 16px; }
-  .q-text p { margin-bottom: 10px; }
-  .q-visual {
-    margin: 14px 0;
-    padding: 12px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    overflow-x: auto;
-    text-align: center;
-  }
-  .q-visual table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 14px;
-    background: #fff;
-  }
-  .q-visual th, .q-visual td {
-    border: 1px solid #cbd5e1;
-    padding: 8px 10px;
-    text-align: center;
-  }
-  .q-visual th { background: #1e3a8a; color: #fff; }
-  .math-expr {
-    font-family: 'Cambria Math', 'Times New Roman', serif;
-    font-size: 18px;
-    background: #f8fafc;
-    border-left: 4px solid var(--primary);
-    padding: 10px 16px;
-    margin: 12px 0;
-    display: inline-block;
-  }
-  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; }
-  .frac .num { border-bottom: 1.5px solid #000; padding: 0 4px; font-size: 0.9em; }
-  .frac .den { padding: 0 4px; font-size: 0.9em; }
-
-  /* Options */
-  .options-list { display: flex; flex-direction: column; gap: 10px; }
-  .opt-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 14px;
-    border: 2px solid #e2e8f0;
-    border-radius: 10px;
-    cursor: pointer;
-    transition: 0.15s;
-    background: #fff;
-  }
-  .opt-item:hover { border-color: #93c5fd; background: #f8fafc; }
-  .opt-item.selected { border-color: var(--primary); background: #eff6ff; }
-  .opt-item.correct { border-color: var(--success); background: #f0fdf4; }
-  .opt-item.wrong { border-color: var(--danger); background: #fef2f2; }
-  .opt-item input { width: 18px; height: 18px; accent-color: var(--primary); flex-shrink: 0; }
-  .opt-label { font-weight: 700; min-width: 22px; color: var(--primary-dark); }
-
-  /* Matrix Table */
-  .matrix-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 8px;
-    font-size: 14px;
-  }
-  .matrix-table th, .matrix-table td {
-    border: 1px solid #cbd5e1;
-    padding: 10px;
-    text-align: center;
-  }
-  .matrix-table th { background: #f1f5f9; color: var(--primary-dark); font-weight: 700; }
-  .matrix-table td:first-child { text-align: left; }
-  .matrix-table tr.row-correct { background: #f0fdf4; }
-  .matrix-table tr.row-wrong { background: #fef2f2; }
-  .matrix-table input[type="radio"] { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
-
-  /* Feedback Box */
-  .feedback-box {
-    margin-top: 16px;
-    padding: 14px 16px;
-    border-radius: 10px;
-    font-size: 14px;
-    display: none;
-  }
-  .feedback-box.show { display: block; }
-  .feedback-box.correct { background: #f0fdf4; border: 1.5px solid #86efac; color: #166534; }
-  .feedback-box.wrong { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; }
-  .feedback-box strong.fb-title { display: block; font-size: 15px; margin-bottom: 4px; }
-
-  /* Action Bar */
-  .action-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-top: 16px;
-    flex-wrap: wrap;
-  }
-  .btn {
-    padding: 10px 18px;
-    border-radius: 8px;
-    font-weight: 700;
-    font-size: 14px;
-    border: none;
-    cursor: pointer;
-    transition: 0.15s;
-  }
-  .btn-prev { background: #e2e8f0; color: #334155; }
-  .btn-check { background: var(--success); color: #fff; }
-  .btn-flag { background: var(--accent); color: #fff; }
-  .btn-next { background: var(--primary); color: #fff; }
-  .btn-finish { background: var(--danger); color: #fff; }
-
-  /* Modal Grid */
-  .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.5);
-    display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px;
-  }
-  .modal-backdrop.open { display: flex; }
-  .modal {
-    background: #fff; border-radius: 16px; max-width: 520px; width: 100%;
-    padding: 20px; max-height: 85vh; overflow-y: auto;
-  }
-  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-  .num-grid {
-    display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
-  }
-  @media (max-width: 480px) { .num-grid { grid-template-columns: repeat(5, 1fr); } }
-  .num-btn {
-    padding: 10px 0; border: 2px solid #cbd5e1; border-radius: 8px;
-    background: #fff; font-weight: 700; cursor: pointer; font-size: 14px;
-  }
-  .num-btn.current { border-color: var(--primary); box-shadow: 0 0 0 2px #93c5fd; }
-  .num-btn.answered { background: #1e293b; color: #fff; border-color: #1e293b; }
-  .num-btn.flagged { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .num-btn.is-correct { background: var(--success); color: #fff; border-color: var(--success); }
-  .num-btn.is-wrong { background: var(--danger); color: #fff; border-color: var(--danger); }
-
-  /* Result Screen */
-  .result-card {
-    background: #fff; border-radius: 16px; padding: 28px 20px;
-    text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-  }
-  .score-circle {
-    width: 120px; height: 120px; border-radius: 50%;
-    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-    color: #fff; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; margin: 16px auto;
-    font-size: 36px; font-weight: 800;
-  }
-  .score-circle span { font-size: 12px; font-weight: 400; }
-  .voucher-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; text-align: left;
-  }
-  .voucher-card {
-    background: #fff; border: 2px dashed #9f1239; border-radius: 8px; overflow: hidden;
-  }
-  .voucher-head { background: #881337; color: #fff; padding: 6px 10px; font-weight: 800; font-size: 13px; }
-  .voucher-body { padding: 8px 10px; font-size: 13px; }
-  .voucher-body strong { display: block; font-size: 15px; color: #9f1239; }
-</style>
+    /* ANBK Header gradient */
+    .anbk-header {
+      background: linear-gradient(90deg, #1b5e96 0%, #2b7bb9 60%, #3a89c9 100%);
+    }
+    /* Custom fraction styling */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.1;
+    }
+    .frac .num {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 4px 2px;
+    }
+    .frac .den {
+      padding: 2px 4px 0;
+    }
+    /* Ticket notch effect for vouchers */
+    .voucher-card {
+      position: relative;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    /* Smooth transition for modals */
+    .modal-backdrop {
+      background-color: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+    }
+  </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col">
 
-<header>
-  <div class="brand">
-    <div class="brand-badge">TKA SMP</div>
-    <div>
-      <h1>Matematika – Paket 2 (Variasi Baru)</h1>
-      <p>Simulasi Interaktif • 30 Soal • Umpan Balik Langsung</p>
-    </div>
-  </div>
-  <div class="header-controls">
-    <div class="timer-box" id="timerDisplay">01:15:00</div>
-    <button class="btn-nav-toggle" onclick="toggleGrid()">Daftar Soal</button>
-  </div>
-</header>
+  <!-- ==================== 1. HALAMAN AWAL (SETUP) ==================== -->
+  <div id="setupScreen" class="min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="anbk-header text-white shadow-md px-4 sm:px-8 py-4">
+      <div class="max-w-5xl mx-auto flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <!-- Logo Tut Wuri Handayani Stylized SVG -->
+          <div class="w-12 h-12 rounded-full bg-white/15 border border-white/30 flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 64 64" class="w-9 h-9" fill="none">
+              <circle cx="32" cy="32" r="28" stroke="#ffffff" stroke-width="2.5" fill="#1b5e96"/>
+              <path d="M32 10 L38 22 L51 24 L41 33 L44 46 L32 39 L20 46 L23 33 L13 24 L26 22 Z" fill="#facc15" opacity="0.95"/>
+              <circle cx="32" cy="32" r="7" fill="#1b5e96"/>
+              <path d="M22 49 Q32 55 42 49" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-wide leading-tight">PUSMENDIK</h1>
+            <p class="text-xs sm:text-sm text-blue-100 font-medium">SIMULASI TKA • MATEMATIKA SMP</p>
+          </div>
+        </div>
+        <span class="hidden sm:inline-flex items-center gap-2 bg-white/15 px-3 py-1.5 rounded-full text-xs font-semibold">
+          Paket 2 • 30 Soal
+        </span>
+      </div>
+    </header>
 
-<div class="container">
-  <!-- Start Screen -->
-  <div id="startScreen" class="start-card">
-    <h2>Selamat Datang di Simulasi TKA Matematika SMP</h2>
-    <p style="color:var(--muted); max-width:600px; margin:0 auto;">
-      Struktur, tipe soal, dan tingkat kesulitan disesuaikan persis dengan <strong>TKA SMP MTK Tipe 2</strong> (30 soal), namun menggunakan <strong>angka dan variasi baru</strong> untuk latihan maksimal.
-    </p>
-    <div class="start-info">
-      <div class="info-pill"><strong>30</strong><span>Jumlah Soal</span></div>
-      <div class="info-pill"><strong>115 Menit</strong><span>Durasi Waktu</span></div>
-      <div class="info-pill"><strong>Langsung</strong><span>Cek Benar/Salah & Pembahasan</span></div>
-    </div>
-    <button class="btn-primary" onclick="startExam()">Mulai Simulasi Sekarang</button>
+    <!-- Main Setup Card -->
+    <main class="flex-1 flex items-center justify-center p-4 sm:p-6">
+      <div class="w-full max-w-xl bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+        <div class="bg-blue-50 border-b border-blue-100 px-6 py-5">
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-800">Konfirmasi Data Peserta</h2>
+          <p class="text-sm text-slate-600 mt-1">Atur nama peserta dan batas waktu pengerjaan sebelum memulai simulasi TKA SMP Matematika (Paket 2).</p>
+        </div>
+        <div class="p-6 sm:p-8 space-y-5">
+          <!-- Input Nama -->
+          <div>
+            <label for="inputNama" class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Peserta</label>
+            <input id="inputNama" type="text" placeholder="Masukkan nama lengkap..." value="Peserta TKA"
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-slate-800 font-medium" />
+          </div>
+
+          <!-- Input Batas Waktu -->
+          <div>
+            <label for="inputWaktu" class="block text-sm font-semibold text-slate-700 mb-1.5">Batas Waktu (dalam Menit)</label>
+            <div class="flex items-center gap-3">
+              <input id="inputWaktu" type="number" min="1" max="300" value="75"
+                class="w-32 px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-slate-800 font-bold text-center text-lg" />
+              <span class="text-sm text-slate-600 font-medium">Menit (Default: 75 menit)</span>
+            </div>
+            <!-- Quick Preset Buttons -->
+            <div class="flex flex-wrap gap-2 mt-3">
+              <button type="button" onclick="setWaktu(30)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-700 border border-slate-200 transition">30 Menit</button>
+              <button type="button" onclick="setWaktu(45)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-700 border border-slate-200 transition">45 Menit</button>
+              <button type="button" onclick="setWaktu(60)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-700 border border-slate-200 transition">60 Menit</button>
+              <button type="button" onclick="setWaktu(75)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-100 text-blue-700 border border-blue-200 transition">75 Menit</button>
+              <button type="button" onclick="setWaktu(90)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-700 border border-slate-200 transition">90 Menit</button>
+            </div>
+          </div>
+
+          <!-- Ringkasan Info -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 text-sm text-slate-600 space-y-1.5">
+            <div class="flex justify-between">
+              <span>Mata Uji</span>
+              <span class="font-semibold text-slate-800">Matematika - SMP Sederajat (Paket 2)</span>
+            </div>
+            <div class="flex justify-between">
+              <span>Jumlah Soal</span>
+              <span class="font-semibold text-slate-800">30 Soal (PG, PG Kompleks, Matriks)</span>
+            </div>
+            <div class="flex justify-between">
+              <span>Fitur Ilustrasi</span>
+              <span class="font-semibold text-emerald-600">Aktif (SVG &amp; Kartu Visual)</span>
+            </div>
+          </div>
+
+          <!-- Error Box -->
+          <div id="setupError" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-2.5 rounded-xl text-sm font-medium"></div>
+
+          <!-- Start Button -->
+          <button type="button" onclick="mulaiUjian()"
+            class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2">
+            <span>MULAI UJIAN</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </main>
   </div>
 
-  <!-- Exam Screen -->
-  <div id="examScreen" style="display:none;">
-    <div id="questionContainer"></div>
-    <div class="action-bar">
-      <button class="btn btn-prev" id="btnPrev" onclick="prevQ()">← Sebelumnya</button>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-flag" id="btnFlag" onclick="toggleFlag()">Ragu-ragu</button>
-        <button class="btn btn-check" onclick="checkCurrentAnswer()">Cek Jawaban</button>
-        <button class="btn btn-next" id="btnNext" onclick="nextQ()">Berikutnya →</button>
-        <button class="btn btn-finish" id="btnFinish" onclick="finishExam()" style="display:none;">Selesai & Nilai</button>
+  <!-- ==================== 2. HALAMAN UJIAN (EXAM) ==================== -->
+  <div id="examScreen" class="hidden min-h-screen flex flex-col">
+    <!-- ANBK Top Header -->
+    <header class="anbk-header text-white shadow-md px-3 sm:px-6 py-3 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <div class="w-10 h-10 rounded-full bg-white/15 border border-white/30 flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 64 64" class="w-7 h-7" fill="none">
+              <circle cx="32" cy="32" r="28" stroke="#ffffff" stroke-width="2.5" fill="#1b5e96"/>
+              <path d="M32 10 L38 22 L51 24 L41 33 L44 46 L32 39 L20 46 L23 33 L13 24 L26 22 Z" fill="#facc15" opacity="0.95"/>
+              <circle cx="32" cy="32" r="7" fill="#1b5e96"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-sm sm:text-base font-bold leading-tight">PUSMENDIK</div>
+            <div class="text-[11px] sm:text-xs text-blue-100 leading-tight">APLIKASI ANBK</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="hidden sm:flex items-center gap-2 text-sm font-medium bg-white/10 px-3 py-1.5 rounded-lg">
+            <span id="headerNama">Peserta TKA</span>
+            <span class="w-7 h-7 rounded bg-white/20 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg>
+            </span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Exam Workspace Container -->
+    <main class="flex-1 w-full max-w-6xl mx-auto p-3 sm:p-6">
+      <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden flex flex-col">
+        <!-- Toolbar Atas Soal -->
+        <div class="px-4 sm:px-6 pt-4 pb-3 border-b border-slate-200 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-800">
+              Soal nomor <span id="currentNumDisplay" class="text-blue-700">1</span>
+            </h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openInfoModal()"
+                class="px-3 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold tracking-wide transition shadow-sm">
+                INFORMASI SOAL
+              </button>
+              <div class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-slate-800 text-xs font-semibold flex items-center gap-1.5">
+                <span>Sisa Waktu :</span>
+                <span id="timerDisplay" class="font-mono font-bold text-slate-900">01:15:00</span>
+              </div>
+              <button type="button" onclick="openDaftarSoal()"
+                class="px-3 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
+                <span>Daftar Soal</span>
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M3 4h6v6H3V4zm8 0h6v6h-6V4zM3 12h6v6H3v-6zm8 0h6v6h-6v-6z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <div class="flex items-center gap-2 text-slate-600">
+              <span class="text-xs sm:text-sm">Ukuran font soal:</span>
+              <button type="button" onclick="setFontSize('sm')" id="fontBtnSm" class="px-1.5 py-0.5 rounded font-bold text-xs hover:bg-slate-100 text-slate-500">A</button>
+              <button type="button" onclick="setFontSize('md')" id="fontBtnMd" class="px-1.5 py-0.5 rounded font-bold text-sm bg-blue-50 text-blue-700 border border-blue-200">A</button>
+              <button type="button" onclick="setFontSize('lg')" id="fontBtnLg" class="px-1.5 py-0.5 rounded font-bold text-base hover:bg-slate-100 text-slate-500">A</button>
+            </div>
+            <div class="text-xs sm:text-sm font-medium text-slate-600">
+              Matematika - SMP Sederajat (Paket 2)
+            </div>
+          </div>
+        </div>
+
+        <!-- Question Body Area -->
+        <div id="questionArea" class="p-4 sm:p-7 min-h-[380px] font-md-mode">
+          <!-- Dynamically injected -->
+        </div>
+
+        <!-- Navigation Buttons Footer -->
+        <div class="px-4 sm:px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <button type="button" id="btnPrev" onclick="prevQuestion()"
+            class="px-4 sm:px-6 py-2.5 rounded-full bg-rose-400 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm shadow transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+            <span>Soal sebelumnya</span>
+          </button>
+
+          <button type="button" id="btnRagu" onclick="toggleRagu()"
+            class="px-5 sm:px-7 py-2.5 rounded-full bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-sm shadow transition flex items-center gap-2">
+            <span id="raguCheckbox" class="w-4 h-4 rounded border-2 border-white bg-white/40 flex items-center justify-center text-xs"></span>
+            <span>Ragu-ragu</span>
+          </button>
+
+          <button type="button" id="btnNext" onclick="nextQuestion()"
+            class="px-4 sm:px-6 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow transition flex items-center gap-1.5">
+            <span id="btnNextText">Soal berikutnya</span>
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== 3. HALAMAN HASIL & PEMBAHASAN ==================== -->
+  <div id="resultScreen" class="hidden min-h-screen flex flex-col">
+    <header class="anbk-header text-white shadow-md px-4 sm:px-8 py-4">
+      <div class="max-w-6xl mx-auto flex items-center justify-between">
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold">Hasil Simulasi TKA SMP Matematika</h1>
+          <p class="text-xs sm:text-sm text-blue-100">Paket 2 • Peserta: <span id="resultNama" class="font-semibold"></span></p>
+        </div>
+        <button type="button" onclick="restartExam()"
+          class="px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white font-semibold text-sm transition">
+          Ulangi Ujian
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 space-y-6">
+      <!-- Score Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm text-center">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Skor Total</div>
+          <div id="scoreTotal" class="text-4xl font-extrabold text-blue-600 mt-1">0</div>
+          <div class="text-xs text-slate-400 mt-1">Skala 0 – 100</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm text-center">
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-600">Benar</div>
+          <div id="scoreCorrect" class="text-4xl font-extrabold text-emerald-600 mt-1">0</div>
+          <div class="text-xs text-slate-400 mt-1">Dari 30 soal</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm text-center">
+          <div class="text-xs font-bold uppercase tracking-wider text-rose-600">Salah / Kosong</div>
+          <div id="scoreWrong" class="text-4xl font-extrabold text-rose-600 mt-1">0</div>
+          <div class="text-xs text-slate-400 mt-1">Perlu dipelajari ulang</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm text-center">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Status Selesai</div>
+          <div id="finishReason" class="text-lg font-bold text-slate-800 mt-3">Selesai</div>
+          <div id="timeUsed" class="text-xs text-slate-400 mt-1"></div>
+        </div>
+      </div>
+
+      <!-- Review Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-bold text-slate-800 text-base">Tabel Review Jawaban &amp; Kunci Jawaban (No. 1–30)</h3>
+          <span class="text-xs text-slate-500">Benar penuh = 1 poin</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="px-4 py-3 text-center w-14">No</th>
+                <th class="px-4 py-3">Tipe Soal</th>
+                <th class="px-4 py-3">Jawaban Anda</th>
+                <th class="px-4 py-3">Kunci Jawaban</th>
+                <th class="px-4 py-3 text-center w-28">Status</th>
+              </tr>
+            </thead>
+            <tbody id="reviewTableBody" class="divide-y divide-slate-200">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Daftar Soal Modal -->
+  <div id="daftarSoalModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 bg-blue-700 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base">Daftar Soal (1–30)</h3>
+        <button type="button" onclick="closeDaftarSoal()" class="p-1 rounded-lg hover:bg-white/20 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto">
+        <!-- Legend -->
+        <div class="flex flex-wrap gap-3 text-xs font-medium text-slate-600 mb-4 pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-blue-600 inline-block"></span> Sudah dijawab</div>
+          <div class="flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-amber-400 inline-block"></span> Ragu-ragu</div>
+          <div class="flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-white border border-slate-400 inline-block"></span> Belum dijawab</div>
+        </div>
+        <!-- Grid 1-30 -->
+        <div id="daftarSoalGrid" class="grid grid-cols-5 sm:grid-cols-6 gap-2.5"></div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
+        <span id="progressSummary" class="text-xs font-semibold text-slate-600"></span>
+        <button type="button" onclick="closeDaftarSoal(); openFinishModal();"
+          class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition">
+          Selesai &amp; Kumpulkan
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- Result Screen -->
-  <div id="resultScreen" style="display:none;" class="result-card">
-    <h2>Hasil Simulasi Selesai!</h2>
-    <div class="score-circle">
-      <div id="finalScore">0</div>
-      <span>dari 100</span>
+  <!-- Info Soal Modal -->
+  <div id="infoModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 bg-blue-700 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base">Informasi Soal</h3>
+        <button type="button" onclick="closeInfoModal()" class="p-1 rounded-lg hover:bg-white/20">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 text-sm text-slate-700 space-y-2.5">
+        <p><strong>Mata Pelajaran:</strong> Matematika SMP (Paket 2)</p>
+        <p><strong>Total Soal:</strong> 30 soal</p>
+        <p><strong>Tipe Soal:</strong></p>
+        <ul class="list-disc list-inside space-y-1 text-slate-600">
+          <li><strong>Pilihan Ganda:</strong> Pilih 1 jawaban yang paling tepat.</li>
+          <li><strong>Pilihan Ganda Kompleks:</strong> Centang semua jawaban yang benar (lebih dari satu).</li>
+          <li><strong>Matriks Tabel:</strong> Tentukan pilihan (Benar/Salah, Fungsi/Bukan Fungsi, Mungkin/Tidak Mungkin, dll.) pada setiap baris.</li>
+        </ul>
+        <p class="pt-2 text-xs text-slate-500">Gunakan tombol <strong>Ragu-ragu</strong> untuk menandai soal yang ingin diperiksa kembali nanti.</p>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 text-right">
+        <button type="button" onclick="closeInfoModal()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Tutup</button>
+      </div>
     </div>
-    <p id="resultSummary" style="margin-bottom:20px; font-weight:600;"></p>
-    <button class="btn-primary" onclick="reviewExam()">Lihat Pembahasan / Ulangi Soal</button>
-    <button class="btn btn-prev" onclick="location.reload()" style="margin-left:8px;">Ulangi dari Awal</button>
   </div>
-</div>
 
-<!-- Modal Daftar Soal -->
-<div class="modal-backdrop" id="gridModal" onclick="if(event.target===this) toggleGrid()">
-  <div class="modal">
-    <div class="modal-header">
-      <h3>Daftar Soal (1–30)</h3>
-      <button class="btn btn-prev" onclick="toggleGrid()" style="padding:4px 10px;">Tutup</button>
+  <!-- Confirm Finish Modal -->
+  <div id="finishModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 bg-emerald-600 text-white">
+        <h3 class="font-bold text-base">Konfirmasi Selesai Ujian</h3>
+      </div>
+      <div class="p-5 text-sm text-slate-700 space-y-3">
+        <p>Apakah Anda yakin ingin mengakhiri simulasi dan melihat hasil skor beserta pembahasan?</p>
+        <div id="finishStats" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1"></div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button type="button" onclick="closeFinishModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">Kembali ke Soal</button>
+        <button type="button" onclick="submitExam('Selesai oleh Peserta')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Ya, Selesai</button>
+      </div>
     </div>
-    <div class="num-grid" id="numGrid"></div>
-    <p style="font-size:12px; color:var(--muted); margin-top:12px;">
-      Hijau = Benar • Merah = Salah • Kuning = Ragu-ragu • Gelap = Sudah dijawab
-    </p>
   </div>
-</div>
 
-<script>
-const VOUCHERS_HTML = `
-<div class="voucher-grid">
-  <div class="voucher-card"><div class="voucher-head">Voucher A</div><div class="voucher-body"><strong>Cashback 20%</strong>s/d Rp80.000<br><small>Semua Kategori</small></div></div>
-  <div class="voucher-card"><div class="voucher-head">Voucher B</div><div class="voucher-body"><strong>Cashback 5%</strong>s/d Rp250.000<br><small>Semua Kategori</small></div></div>
-  <div class="voucher-card"><div class="voucher-head">Voucher C</div><div class="voucher-body"><strong>Cashback 10%</strong>s/d Rp20.000<br><small>Semua Kategori</small></div></div>
-  <div class="voucher-card"><div class="voucher-head">Voucher D</div><div class="voucher-body"><strong>Cashback 35%</strong>s/d Rp25.000<br><small>Semua Kategori</small></div></div>
-</div>`;
+  <!-- ==================== JAVASCRIPT & BANK SOAL ==================== -->
+  <script>
+    // ---------- SHARED VISUAL COMPONENTS (SVG & HTML) ----------
+    const voucherHTML = `
+      <div class="my-4 bg-white border border-slate-200 rounded-xl p-3 sm:p-4 max-w-xl shadow-sm">
+        <div class="inline-block bg-[#801233] text-white font-extrabold italic px-4 py-1 rounded-r-full text-sm sm:text-base tracking-wide mb-3 -ml-3 sm:-ml-4">
+          VOUCHER CASHBACK
+        </div>
+        <div class="space-y-2.5">
+          ${[
+            { id:'A', title:'Cashback 25% s/d 100RB', extra:'<span class="text-[11px] text-slate-500">🕒 Pk. 21:00-00:00 WIB</span>', badge:'Mall' },
+            { id:'B', title:'Cashback 5% s/d 200RB', extra:'<span class="text-[11px] text-slate-500">Berlaku Hingga: 24.09.2023</span>', badge:'Mall' },
+            { id:'C', title:'<span class="inline-flex items-center gap-1 mr-1"><span class="text-[9px] leading-none font-bold text-rose-600 border border-rose-500 px-1 rounded">CASH<br>BACK</span><span class="text-[11px] font-extrabold italic bg-sky-500 text-white px-1 rounded">Xtra</span></span> Cashback 10% s/d 20 RB', extra:'<span class="text-[11px] text-slate-500">Berlaku Hingga: 24.09.2023</span>', badge:'Mall' },
+            { id:'D', title:'Cashback 40% s/d 20RB', extra:'<span class="text-[11px] text-slate-500">🕒 Pk. 21:00-00:00 WIB</span>', badge:'Mall' }
+          ].map(v => `
+            <div class="voucher-card flex rounded-lg overflow-hidden bg-white">
+              <div class="w-24 sm:w-28 bg-[#801233] text-white flex flex-col items-center justify-center p-2 shrink-0 border-r-2 border-dashed border-white/60">
+                <span class="text-xs font-semibold leading-tight">Voucher</span>
+                <span class="text-xl font-extrabold leading-tight">${v.id}</span>
+                <span class="text-[9px] opacity-90 mt-1">Semua Kategori</span>
+              </div>
+              <div class="flex-1 flex items-center justify-between px-3 py-2 gap-2">
+                <div>
+                  <span class="inline-block bg-rose-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">${v.badge}</span>
+                  <div class="font-bold text-slate-900 text-xs sm:text-sm leading-snug mt-0.5">${v.title}</div>
+                  <div class="mt-0.5">${v.extra}</div>
+                </div>
+                <span class="shrink-0 border border-orange-500 text-orange-600 font-semibold text-xs px-2.5 py-0.5 rounded-full">Pakai</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
 
-const questions = [
-  {
-    id: 1, type: 'mcq',
-    text: `<p>Hasil dari operasi bilangan berpangkat berikut adalah ....</p>
-           <div class="math-expr"><span class="frac"><span class="num">(5<sup>4</sup> × 5<sup>-6</sup>)</span><span class="den">5<sup>3</sup></span></span></div>`,
-    options: ['5<sup>-5</sup>', '5<sup>-1</sup>', '5<sup>1</sup>', '5<sup>5</sup>'],
-    answer: 0,
-    exp: '5^(4 + (-6)) / 5^3 = 5^(-2) / 5^3 = 5^(-2 - 3) = 5^(-5).'
-  },
-  {
-    id: 2, type: 'mcma',
-    text: `<p>Rina sering menggunakan voucher cashback saat berbelanja online. Berikut daftar voucher yang dimilikinya:</p>
-           <div class="q-visual">${VOUCHERS_HTML}</div>
-           <p>Rina akan membeli hadiah untuk dua orang temannya secara terpisah (2 kali transaksi) dengan harga masing-masing <strong>Rp60.000,00</strong>. Setiap voucher hanya dapat dipakai satu kali. Jika Rina menginginkan cashback <strong>lebih dari Rp10.000,00</strong> per transaksi, voucher mana sajakah yang harus ia pilih?</p>
-           <p><em>Pilih semua jawaban yang benar (lebih dari satu).</em></p>`,
-    options: ['Voucher A', 'Voucher B', 'Voucher C', 'Voucher D'],
-    answer: [0, 3],
-    exp: 'Belanja Rp60.000:<br>• Voucher A: 20% × 60.000 = Rp12.000 (> Rp10.000, Benar)<br>• Voucher B: 5% × 60.000 = Rp3.000<br>• Voucher C: 10% × 60.000 = Rp6.000<br>• Voucher D: 35% × 60.000 = Rp21.000 (> Rp10.000, Benar).'
-  },
-  {
-    id: 3, type: 'matrix',
-    text: `<p>Menggunakan daftar voucher yang sama (A: 20% s/d 80rb, B: 5% s/d 250rb, D: 35% s/d 25rb), tentukan <strong>Benar</strong> atau <strong>Salah</strong> pernyataan berikut berkaitan dengan voucher yang menghasilkan <strong>cashback terbesar</strong>!</p>`,
-    cols: ['Benar', 'Salah'],
-    rows: [
-      { text: 'Total belanja Rp60.000 menggunakan Voucher D', ans: 0 },
-      { text: 'Total belanja Rp200.000 menggunakan Voucher B', ans: 1 },
-      { text: 'Total belanja Rp3.000.000 menggunakan Voucher A', ans: 1 }
-    ],
-    exp: '• Rp60.000: A=12rb, B=3rb, D=21rb → Terbesar D (Benar).<br>• Rp200.000: A=40rb, B=10rb, D=25rb → Terbesar A, bukan B (Salah).<br>• Rp3.000.000: A=max 80rb, B=5%×3jt=150rb, D=max 25rb → Terbesar B, bukan A (Salah).'
-  },
-  {
-    id: 4, type: 'mcq',
-    text: `<p>Tim peneliti menguji kandungan vitamin C dari empat jenis buah berdasarkan berat dan kandungan airnya:</p>
-           <div class="q-visual"><table><tr><th>Buah</th><th>Berat (gr)</th><th>Kandungan Air (mL)</th></tr>
-           <tr><td>Buah A</td><td>124,6</td><td>102,4</td></tr>
-           <tr><td>Buah B</td><td>142,35</td><td>135</td></tr>
-           <tr><td>Buah C</td><td>142,8</td><td>160</td></tr>
-           <tr><td>Buah D</td><td>118,95</td><td>120,5</td></tr></table></div>
-           <p>Buah yang akan diteliti pertama adalah buah yang memiliki <strong>berat terbesar dan kandungan air paling banyak</strong>. Buah tersebut adalah ....</p>`,
-    options: ['Buah A', 'Buah B', 'Buah C', 'Buah D'],
-    answer: 2,
-    exp: 'Berat terbesar adalah Buah C (142,8 gr > 142,35 gr) dan kandungan air terbanyak adalah Buah C (160 mL).'
-  },
-  {
-    id: 5, type: 'mcq',
-    text: `<p>Menurut rekomendasi penyimpanan makanan di lemari pendingin:</p>
-           <div class="q-visual"><table><tr><th>Jenis Makanan</th><th>Rekomendasi Suhu</th></tr>
-           <tr><td>Daging Merah</td><td>≤ -18 °C</td></tr>
-           <tr><td>Makanan Laut</td><td>= -18 °C</td></tr>
-           <tr><td>Daging Unggas (Ayam, Bebek)</td><td>= -21 °C</td></tr>
-           <tr><td>Buah & Sayur</td><td>≤ 4 °C</td></tr></table></div>
-           <p>Berapa suhu lemari pendingin yang direkomendasikan untuk menyimpan daging ayam?</p>`,
-    options: ['18 derajat di bawah 0 °C', '18 derajat di atas 0 °C', '21 derajat di bawah 0 °C', '21 derajat di atas 0 °C'],
-    answer: 2,
-    exp: 'Daging ayam termasuk daging unggas. Rekomendasi suhunya -21 °C, artinya 21 derajat di bawah 0 °C.'
-  },
-  {
-    id: 6, type: 'matrix',
-    text: `<p>Diketahui bentuk aljabar berikut ini:</p>
-           <div class="math-expr">4xy − y<sup>2</sup> + 5x<sup>2</sup>y + xy<sup>2</sup> − 7</div>
-           <p>Tentukan <strong>Benar</strong> atau <strong>Salah</strong> pada setiap pernyataan berikut!</p>`,
-    cols: ['Benar', 'Salah'],
-    rows: [
-      { text: 'Terdapat 2 variabel yaitu x dan y.', ans: 0 },
-      { text: 'Konstanta pada bentuk aljabar tersebut adalah 7.', ans: 1 },
-      { text: 'Bilangan 4, -1, 5, dan 1 merupakan koefisien.', ans: 0 }
-    ],
-    exp: '• Variabelnya hanya x dan y (Benar).<br>• Konstantanya adalah -7, bukan 7 (Salah).<br>• Koefisien berturut-turut: 4, -1, 5, dan 1 (Benar).'
-  },
-  {
-    id: 7, type: 'matrix',
-    text: `<p>Diketahui himpunan A = {2, 4, 6, 8} dan himpunan B = {p, q, r, s}. Berikut tiga relasi dari A ke B:</p>
-           <div class="q-visual" style="text-align:left; font-size:13px;">
-             <strong>Diagram 1:</strong> (2→p), (6→r), (8→s) — elemen 4 tidak punya pasangan.<br>
-             <strong>Diagram 2:</strong> (2→r), (4→q), (6→r), (6→s), (8→p) — elemen 6 bercabang dua.<br>
-             <strong>Diagram 3:</strong> (2→p), (4→r), (6→s), (8→p).
-           </div>
-           <p>Tentukan apakah setiap diagram merupakan <strong>Fungsi</strong> atau <strong>Bukan Fungsi</strong>!</p>`,
-    cols: ['Fungsi', 'Bukan Fungsi'],
-    rows: [
-      { text: 'Diagram 1', ans: 1 },
-      { text: 'Diagram 2', ans: 1 },
-      { text: 'Diagram 3', ans: 0 }
-    ],
-    exp: 'Syarat fungsi: setiap anggota domain A harus punya tepat 1 pasangan.<br>• Diagram 1: 4 tidak punya pasangan (Bukan Fungsi).<br>• Diagram 2: 6 punya 2 pasangan (Bukan Fungsi).<br>• Diagram 3: semua anggota A punya tepat 1 pasangan (Fungsi).'
-  },
-  {
-    id: 8, type: 'matrix',
-    text: `<p>Biaya pemasangan awal PDAM adalah <strong>Rp750.000,00</strong>. Tarif pemakaian air adalah <strong>Rp2.500,00 per m³</strong>. Grafik linear melewati titik (0, 750.000), (10, 775.000), (20, 800.000), dan (30, 825.000).</p>
-           <p>Seseorang menghabiskan biaya total <strong>Rp875.000,00</strong> dalam 1 bulan dengan pemasangan baru. Tentukan <strong>Benar</strong> atau <strong>Salah</strong>!</p>`,
-    cols: ['Benar', 'Salah'],
-    rows: [
-      { text: 'Jumlah pemakaian air mencapai 50 m³.', ans: 0 },
-      { text: 'Biaya tanpa pemasangan baru adalah Rp125.000,00.', ans: 0 },
-      { text: 'Tarif dapat mencapai Rp1.000.000 jika pemakaian air kurang dari 90 m³ dengan pemasangan baru.', ans: 1 }
-    ],
-    exp: '• Biaya air = 875.000 - 750.000 = Rp125.000. Volume = 125.000 / 2.500 = 50 m³ (Benar).<br>• Tanpa pasang baru = Rp125.000 (Benar).<br>• Untuk Rp1.000.000: butuh biaya air Rp250.000 = 100 m³, tidak kurang dari 90 m³ (Salah).'
-  },
-  {
-    id: 9, type: 'matrix',
-    text: `<p>Peta pekarangan Ayunda terbagi menjadi 4 kuadran: <strong>Lokasi 1 (Kuadran I: +,+)</strong>, <strong>Lokasi 2 (Kuadran II: −,+)</strong>, <strong>Lokasi 3 (Kuadran III: −,−)</strong>, dan <strong>Lokasi 4 (Kuadran IV: +,−)</strong>.</p>
-           <p>Ayunda <strong>hanya</strong> akan menanam pohon mangga di <strong>Lokasi 1, 3, dan 4</strong> pada area yang masih kosong. Lahan yang sudah terisi di Lokasi 3 adalah pada rentang x ∈ [-9, -4] dan y ∈ [-9, -2]. Di Lokasi 4 lahan kosong berada di x ∈ [8, 10] dan y ∈ [-10, -1].</p>
-           <p>Tentukan apakah koordinat berikut <strong>Bisa ditanami</strong> atau <strong>Tidak bisa ditanami</strong>!</p>`,
-    cols: ['Bisa ditanami', 'Tidak bisa ditanami'],
-    rows: [
-      { text: '(9, -3)', ans: 0 },
-      { text: '(-3, 8)', ans: 1 },
-      { text: '(-8, -7)', ans: 1 }
-    ],
-    exp: '• (9, -3) ada di Lokasi 4 dan kosong → Bisa ditanami.<br>• (-3, 8) ada di Lokasi 2 (tidak boleh) → Tidak bisa.<br>• (-8, -7) ada di Lokasi 3 tetapi sudah terisi tanaman → Tidak bisa.'
-  },
-  {
-    id: 10, type: 'mcq',
-    text: `<p>Diketahui pertidaksamaan sebagai berikut:</p>
-           <div class="math-expr">4x + 19 ≤ 7 − 2x</div>
-           <p>Manakah deskripsi garis bilangan yang menunjukkan himpunan penyelesaiannya?</p>`,
-    options: [
-      'Titik penuh (bulat hitam) di -2, panah/arsiran ke kiri',
-      'Titik kosong (bulat putih) di -2, panah/arsiran ke kiri',
-      'Titik penuh (bulat hitam) di -2, panah/arsiran ke kanan',
-      'Titik kosong (bulat putih) di 2, panah/arsiran ke kiri'
-    ],
-    answer: 0,
-    exp: '4x + 2x ≤ 7 - 19 ⇒ 6x ≤ -12 ⇒ x ≤ -2. Tanda ≤ berarti titik penuh di -2 mengarah ke kiri.'
-  },
-  {
-    id: 11, type: 'mcq',
-    text: `<p>Di sebuah bazar dijual dua jenis paket kue:</p>
-           <div class="q-visual">
-             <strong>Paket 1:</strong> 3 kotak kue putu mayang + 2 kotak kue pancong = Rp56.000<br>
-             <strong>Paket 2:</strong> 2 kotak kue putu mayang + 3 kotak kue pancong = Rp54.000
-           </div>
-           <p>Berapa harga <strong>2 kotak kue putu mayang dan 1 kotak kue pancong</strong>?</p>`,
-    options: ['Rp30.000,00', 'Rp34.000,00', 'Rp36.000,00', 'Rp40.000,00'],
-    answer: 1,
-    exp: '3p + 2q = 56.000 dan 2p + 3q = 54.000. Didapat p = 12.000 dan q = 10.000. Maka 2p + q = 24.000 + 10.000 = Rp34.000.'
-  },
-  {
-    id: 12, type: 'mcq',
-    text: `<p>Rino membeli <strong>5 buku tulis</strong> dan <strong>2 pulpen</strong>.<br>
-           Tiko membeli <strong>dua kali lipat</strong> dari masing-masing jumlah buku dan pulpen Rino.<br>
-           Bayu membeli <strong>tiga kali lipat</strong> dari masing-masing jumlah buku dan pulpen Rino.</p>
-           <p>Jika harga 1 buku tulis = <em>x</em> dan 1 pulpen = <em>y</em>, kalimat matematika total harga ketiganya adalah ....</p>`,
-    options: ['30x + 12y', '25x + 10y', '15x + 6y', '5x + 2y'],
-    answer: 0,
-    exp: 'Rino: 5x + 2y, Tiko: 10x + 4y, Bayu: 15x + 6y. Total = (5+10+15)x + (2+4+6)y = 30x + 12y.'
-  },
-  {
-    id: 13, type: 'mcq',
-    text: `<p>Paket kuota internet "Nusantara Mobile" ditulis dalam pasangan (kuota GB, harga Rp):</p>
-           <div class="math-expr">{(5, 16.000), (10, 26.000), (20, 46.000), (25, 56.000)}</div>
-           <p>Rumus fungsi <em>f(x)</em> yang menyatakan harga paket kuota internet adalah ....</p>`,
-    options: ['f(x) = 2.000x + 6.000', 'f(x) = 2.000x + 4.000', 'f(x) = 1.800x + 7.000', 'f(x) = 1.600x + 8.000'],
-    answer: 0,
-    exp: 'Gradien m = (26.000 - 16.000)/(10 - 5) = 2.000. Substitusi (5, 16.000): 16.000 = 2.000(5) + c ⇒ c = 6.000. Jadi f(x) = 2.000x + 6.000.'
-  },
-  {
-    id: 14, type: 'mcq',
-    text: `<p>Desain pagar batu bata mengikuti pola berikut:</p>
-           <div class="q-visual">
-             Tingkat 1: 1 segitiga + 2 persegi panjang = 3 batu bata<br>
-             Tingkat 2: 2 segitiga + 3 persegi panjang = 5 batu bata<br>
-             Tingkat 3: 3 segitiga + 4 persegi panjang = 7 batu bata
-           </div>
-           <p>Berapa jumlah total batu bata pada <strong>tingkat ke-12</strong>?</p>`,
-    options: ['12 batu bata', '13 batu bata', '24 batu bata', '25 batu bata'],
-    answer: 3,
-    exp: 'Pada tingkat ke-n: segitiga = n, persegi panjang = n + 1. Total = 2n + 1. Untuk n = 12 ⇒ 2(12) + 1 = 25 batu bata.'
-  },
-  {
-    id: 15, type: 'matrix',
-    text: `<p>Dengan pola pagar yang sama (tingkat ke-n memiliki <em>n</em> segitiga dan <em>n+1</em> persegi panjang), akan dibangun <strong>2 pagar identik setinggi 8 tingkat</strong>. Persediaan saat ini: <strong>60 segitiga</strong> dan <strong>70 persegi panjang</strong>.</p>
-           <p>Tentukan <strong>Benar</strong> atau <strong>Salah</strong> pernyataan berikut!</p>`,
-    cols: ['Benar', 'Salah'],
-    rows: [
-      { text: 'Diperlukan tambahan 12 batu bata segitiga.', ans: 0 },
-      { text: 'Diperlukan tambahan 20 batu bata persegi panjang.', ans: 1 },
-      { text: 'Total tambahan kedua jenis batu bata adalah 30 buah.', ans: 0 }
-    ],
-    exp: '1 pagar (8 tingkat): Segitiga = 1+2+...+8 = 36; Persegi panjang = 2+3+...+9 = 44.<br>2 pagar: Segitiga = 72 (kurang 72-60 = 12 → Benar); Persegi panjang = 88 (kurang 88-70 = 18, bukan 20 → Salah). Total kurang = 12 + 18 = 30 (Benar).'
-  },
-  {
-    id: 16, type: 'mcq',
-    text: `<p>Garis lurus AB dipotong oleh sinar PQ di titik Q sehingga membentuk dua sudut berpelurus: <strong>∠AQP = 68°</strong> dan <strong>∠PQB = (5x + 12)°</strong>.</p>
-           <p>Nilai <em>x</em> yang tepat adalah ....</p>`,
-    options: ['16°', '20°', '24°', '30°'],
-    answer: 1,
-    exp: '68 + (5x + 12) = 180 ⇒ 5x + 80 = 180 ⇒ 5x = 100 ⇒ x = 20°.'
-  },
-  {
-    id: 17, type: 'mcq',
-    text: `<p>Pada jaring-jaring prisma segitiga (alas segitiga ② di tengah, sisi tegak ① menempel di kanan, sisi tegak ③ di kiri bawah, sisi tegak ④ di kiri atas, dan tutup segitiga ABC menempel pada sisi tegak ① di rusuk AB):</p>
-           <p>Jika jaring-jaring dilipat membentuk prisma, rusuk <strong>AC</strong> pada sisi tutup akan berhimpit dengan salah satu rusuk pada sisi tegak nomor ....</p>`,
-    options: ['1', '2', '3', '4'],
-    answer: 2,
-    exp: 'Ketika sisi tutup ABC dilipat dari sisi tegak ①, rusuk AB menempel pada ①, sehingga rusuk AC (sisi bawah) akan bertemu/berhimpit dengan sisi tegak nomor 3.'
-  },
-  {
-    id: 18, type: 'mcq',
-    text: `<p>Dua garis sejajar <em>p</em> dan <em>q</em> dipotong oleh garis transversal yang sama. Jika sudut sehadap pada garis <em>q</em> bernilai <strong>54°</strong>, maka sudut sehadap <em>b°</em> pada garis <em>p</em> bernilai ....</p>`,
-    options: ['54', '68', '112', '126'],
-    answer: 0,
-    exp: 'Dua sudut sehadap yang dibentuk oleh garis transversal yang memotong dua garis sejajar selalu sama besar: b = 54.'
-  },
-  {
-    id: 19, type: 'mcq',
-    text: `<p>Sebuah tangga memiliki panjang alas <strong>160 cm</strong> dan terdiri dari <strong>6 anak tangga</strong> dengan tinggi masing-masing <strong>20 cm</strong>. Pak Anton akan memasang pegangan pagar tangga (sisi miring) di <strong>kedua sisi</strong> (kiri dan kanan).</p>
-           <p>Tersedia 4 pilihan bahan di toko: kayu jati (6 m), kayu meranti (3,5 m), besi (4,5 m), dan aluminium (4,2 m). Bahan mana yang cukup dan memiliki <strong>sisa paling sedikit</strong>?</p>`,
-    options: ['Pagar kayu jati (6 m)', 'Pagar kayu meranti (3,5 m)', 'Pagar besi (4,5 m)', 'Pagar aluminium (4,2 m)'],
-    answer: 3,
-    exp: 'Tinggi total = 6 × 20 = 120 cm. Alas = 160 cm. Panjang 1 sisi miring = √(160² + 120²) = 200 cm = 2 m. Untuk 2 sisi butuh 2 × 2 m = 4 m. Yang cukup dengan sisa paling sedikit adalah aluminium 4,2 m (sisa 0,2 m).'
-  },
-  {
-    id: 20, type: 'mcq',
-    text: `<p>Diketahui segitiga PQR dengan P(-6, 9), Q(0, 7), R(-3, 4) dan segitiga KLM kongruen dengan K(0, 7), L(6, 5), M(3, 2). Jika segitiga PQR ditranslasikan oleh <strong>T = (−3, −2)</strong>, maka bayangan segitiga PQR dan segitiga KLM akan saling ....</p>`,
-    options: ['tegak lurus', 'berpotongan', 'sejajar', 'berhimpit'],
-    answer: 2,
-    exp: 'Translasi tidak mengubah arah/kemiringan sisi, sehingga sisi-sisi yang bersesuaian tetap saling sejajar.'
-  },
-  {
-    id: 21, type: 'mcq',
-    text: `<p>Pada sebuah lingkaran terdapat tiga juring: <strong>Juring A = 80°</strong>, <strong>Juring B = 90°</strong>, dan <strong>Juring C = 40°</strong>.</p>
-           <p>Manakah pernyataan yang benar terkait luas ketiga juring tersebut?</p>`,
-    options: [
-      'Luas juring B dua kali dari luas juring C',
-      'Luas juring C setengah dari luas juring A',
-      'Luas juring A tiga kali dari luas juring B',
-      'Luas juring B dua kali dari luas juring A'
-    ],
-    answer: 1,
-    exp: 'Perbandingan luas juring sama dengan perbandingan sudut pusatnya. 40° adalah setengah dari 80°, sehingga Luas juring C = ½ × Luas juring A.'
-  },
-  {
-    id: 22, type: 'mcq',
-    text: `<p>Dua buah persegi panjang sebangun. Persegi panjang besar memiliki panjang <strong>24 cm</strong> dan luas <strong>288 cm²</strong>. Persegi panjang kecil memiliki panjang <strong>6 cm</strong>.</p>
-           <p>Berapakah <strong>keliling</strong> persegi panjang yang lebih kecil?</p>`,
-    options: ['9 cm', '18 cm', '24 cm', '72 cm'],
-    answer: 1,
-    exp: 'Lebar besar = 288 / 24 = 12 cm. Skala = 6 / 24 = ¼. Maka lebar kecil = 12 × ¼ = 3 cm. Keliling kecil = 2 × (6 + 3) = 18 cm.'
-  },
-  {
-    id: 23, type: 'mcma',
-    text: `<p>Pak Dodi memiliki tangki minyak goreng <strong>Jenis B</strong> berukuran <strong>10 dm × 2 m × 0,8 m</strong> (penuh). Sebanyak <strong>250 botol</strong> berukuran 2 liter sudah diisi. Sisanya dikemas ke dalam <strong>jeriken 5 liter</strong>.</p>
-           <p><em>Pilih semua pernyataan yang benar!</em></p>`,
-    options: [
-      'Total kemasan botol dan jeriken yang terisi adalah 470.',
-      'Banyak kemasan jeriken yang terisi adalah 220.',
-      'Jumlah kemasan botol lebih banyak daripada jeriken.',
-      'Tersisa minyak 2 liter di dalam tangki.'
-    ],
-    answer: [0, 1, 2],
-    exp: 'Volume B = 10 dm × 20 dm × 8 dm = 1.600 liter.<br>Terpakai botol = 250 × 2 = 500 liter. Sisa = 1.100 liter.<br>Banyak jeriken = 1.100 / 5 = 220 jeriken (sisa 0).<br>Total = 250 + 220 = 470; botol (250) > jeriken (220).'
-  },
-  {
-    id: 24, type: 'matrix',
-    text: `<p>Tangki <strong>Jenis A</strong> bervolume <strong>900 liter</strong> dan <strong>Jenis B</strong> bervolume <strong>1.600 liter</strong>. Pak Angga membawa jeriken <strong>25 liter</strong> dan Bu Susi membawa jeriken <strong>30 liter</strong>. Keduanya membeli habis seluruh minyak tanpa sisa.</p>
-           <p>Tentukan <strong>Mungkin</strong> atau <strong>Tidak Mungkin</strong>!</p>`,
-    cols: ['Mungkin', 'Tidak Mungkin'],
-    rows: [
-      { text: 'Bu Susi membawa pulang 30 jeriken jenis A.', ans: 0 },
-      { text: 'Pak Angga membawa pulang 20 jeriken jenis A.', ans: 1 },
-      { text: 'Bu Susi membawa pulang 20 jeriken jenis B.', ans: 0 }
-    ],
-    exp: '• 30 × 30 = 900 L (habis tanpa sisa → Mungkin).<br>• 20 × 25 = 500 L, sisa 400 L tidak habis dibagi 30 (Tidak Mungkin).<br>• 20 × 30 = 600 L, sisa 1.000 L habis dibagi 25 = 40 jeriken (Mungkin).'
-  },
-  {
-    id: 25, type: 'mcq',
-    text: `<p>Data produksi karet Indonesia (juta ton) tahun 2018–2024 berturut-turut: <strong>3,70; 3,55; 3,30; 3,15; 2,90; 2,75; 2,60</strong>.</p>
-           <p>Manakah deskripsi diagram garis yang paling tepat menyajikan data tersebut?</p>`,
-    options: [
-      'Garis naik secara konsisten dari 2,60 ke 3,70',
-      'Garis turun secara konsisten dari 3,70 ke 2,60',
-      'Garis naik turun tajam antara 2,80 dan 2,90',
-      'Garis mendatar di angka 3,00'
-    ],
-    answer: 1,
-    exp: 'Nilai produksi menurun setiap tahun dari 3,70 (2018) menjadi 2,60 (2024), sehingga diagram garis turun secara konsisten.'
-  },
-  {
-    id: 26, type: 'mcq',
-    text: `<p>Data durasi bermain game online Tory selama 12 minggu (dalam jam):<br>
-           <strong>22, 20, 18, 20, 14, 16, 14, 14, 12, 10, 14, 12</strong>.</p>
-           <p>Tory paling sering menghabiskan waktu bermain game setiap minggunya (modus) selama ....</p>`,
-    options: ['12 jam', '14 jam', '20 jam', '22 jam'],
-    answer: 1,
-    exp: 'Frekuensi: 14 muncul 4 kali, 12 muncul 2 kali, 20 muncul 2 kali. Modus = 14 jam.'
-  },
-  {
-    id: 27, type: 'mcma',
-    text: `<p>Dengan data yang sama (4 mgg pertama: 22,20,18,20 | 4 mgg kedua: 14,16,14,14 | 4 mgg ketiga: 12,10,14,12; batas dokter 7 jam/minggu):</p>
-           <p><em>Pilih semua pernyataan yang benar mengenai penurunan rata-rata jam bermain!</em></p>`,
-    options: [
-      'Fase pertama (4 mgg I → II) berkurang 5,5 jam.',
-      'Fase kedua (4 mgg II → III) berkurang 2,5 jam.',
-      'Fase akhir (4 mgg III → batas 7 jam) berkurang 5 jam.',
-      'Fase penyembuhan (4 mgg I → III) berkurang 8 jam.'
-    ],
-    answer: [0, 1, 2, 3],
-    exp: 'Rata-rata I = 20 jam, II = 14,5 jam, III = 12 jam.<br>• I → II: 20 − 14,5 = 5,5 jam (Benar).<br>• II → III: 14,5 − 12 = 2,5 jam (Benar).<br>• III → 7: 12 − 7 = 5 jam (Benar).<br>• I → III: 20 − 12 = 8 jam (Benar).'
-  },
-  {
-    id: 28, type: 'mcq',
-    text: `<p>Satu paket berisi <strong>24 kotak misteri</strong>: 10 figur <strong>Saka</strong> dan 14 figur <strong>Kirana</strong>. Riana mengambil 4 kotak dan mendapat <strong>2 Saka</strong> serta <strong>2 Kirana</strong>. Kemudian Santi mengambil 1 kotak secara acak.</p>
-           <p>Berapakah peluang Santi mendapatkan figur Saka?</p>`,
-    options: ['8/20 (= 2/5)', '10/24', '8/24', '10/20'],
-    answer: 0,
-    exp: 'Sisa Saka = 10 − 2 = 8. Sisa total kotak = 24 − 4 = 20. Peluang = 8/20 = 2/5.'
-  },
-  {
-    id: 29, type: 'mcq',
-    text: `<p>Mesin tetas menetaskan telur puyuh selama <strong>18 hari</strong>. Rincian usia telur saat ini:</p>
-           <div class="q-visual"><table><tr><th>Usia Telur</th><th>2 hari</th><th>4 hari</th><th>6 hari</th><th>8 hari</th></tr>
-           <tr><td><strong>Banyak Telur</strong></td><td>25</td><td>30</td><td>27</td><td>18</td></tr></table></div>
-           <p>Jika dipilih 1 telur secara acak, berapakah peluang telur tersebut akan menetas tepat dalam <strong>10 hari ke depan</strong>?</p>`,
-    options: ['9/50', '1/10', '3/20', '1/5'],
-    answer: 0,
-    exp: 'Menetas dalam 10 hari berarti usia saat ini = 18 − 10 = 8 hari (18 telur). Total telur = 25+30+27+18 = 100. Peluang = 18/100 = 9/50.'
-  },
-  {
-    id: 30, type: 'mcma',
-    text: `<p>Guru menyiapkan kertas berkode A, B, dan C. Jumlah A < B. Guru mengambil <strong>3 kertas berkode sama</strong> sehingga tersisa <strong>28 lembar</strong> dan jumlah B > C. Peluang terambilnya kode C sekarang adalah <strong>2/7</strong>.</p>
-           <p><em>Berdasarkan informasi tersebut, pilih semua kemungkinan jumlah kertas kode B mula-mula!</em></p>`,
-    options: ['10 lembar', '11 lembar', '12 lembar', '14 lembar'],
-    answer: [1, 2, 3],
-    exp: 'Sisa C = (2/7) × 28 = 8 lembar. Jadi sisa A + B = 20 lembar. Karena B > C (8), maka B minimal 9. Dengan kemungkinan 3 kertas yang diambil adalah A, B, atau C, nilai B mula-mula yang valid antara lain 11, 12, dan 14 lembar.'
-  }
-];
+    const checkoutRowHTML = (voucherLabel, totalText) => `
+      <div class="border border-slate-200 rounded-lg overflow-hidden bg-white max-w-md shadow-sm">
+        <div class="flex items-center justify-between px-3 py-2 border-b border-slate-100 text-xs sm:text-sm">
+          <div class="flex items-center gap-1.5 font-semibold text-slate-700">
+            <span class="text-orange-500">🎟️</span> Voucher
+          </div>
+          <span class="px-2.5 py-0.5 border border-teal-500 text-teal-600 bg-teal-50 rounded text-xs font-bold">${voucherLabel}</span>
+        </div>
+        <div class="flex items-center justify-between pl-3 text-xs sm:text-sm">
+          <div class="flex items-center gap-2 text-slate-600 py-2">
+            <span class="w-4 h-4 border border-slate-400 rounded-sm inline-block"></span>
+            <span>Semua</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-medium text-slate-700">Total <strong class="text-orange-600">${totalText}</strong></span>
+            <span class="bg-orange-500 text-white font-bold px-3 py-2.5 text-xs">Checkout (1)</span>
+          </div>
+        </div>
+      </div>
+    `;
 
-let current = 0;
-let answers = new Array(questions.length).fill(null);
-let checked = new Array(questions.length).fill(false);
-let flags = new Array(questions.length).fill(false);
-let timerSec = 75 * 60;
-let timerInt = null;
+    const batuBataSVG = `
+      <svg viewBox="0 0 380 310" class="w-full max-w-sm mx-auto my-3 rounded-xl border border-amber-200 bg-[#fefcd7] shadow-sm">
+        <text x="190" y="28" text-anchor="middle" font-size="15" font-weight="800" fill="#1e293b">Susunan Batu Bata</text>
+        <text x="190" y="48" text-anchor="middle" font-size="15" font-weight="800" fill="#1e293b">Persegi Panjang dan Segitiga</text>
+        <!-- Tingkat 1 -->
+        <polygon points="170,68 135,120 205,120" fill="#d4d4d8" stroke="#1e293b" stroke-width="2"/>
+        <rect x="115" y="120" width="50" height="22" fill="#d4d4d8" stroke="#1e293b" stroke-width="2"/>
+        <rect x="175" y="120" width="50" height="22" fill="#d4d4d8" stroke="#1e293b" stroke-width="2"/>
+        <line x1="255" y1="68" x2="255" y2="142" stroke="#1e293b" stroke-width="1.5"/>
+        <line x1="250" y1="68" x2="260" y2="68" stroke="#1e293b" stroke-width="1.5"/>
+        <line x1="250" y1="142" x2="260" y2="142" stroke="#1e293b" stroke-width="1.5"/>
+        <text x="270" y="110" font-size="12" font-weight="700" fill="#1e293b">Tingkat 1</text>
+        <!-- Tingkat 2 -->
+        <polygon points="135,142 100,194 170,194" fill="#d4d4d8" stroke="#1e293b" stroke-width="2"/>
+        <polygon points="205,142 170,194 240,194" fill="#d4d4d8" stroke="#1e293b" stroke-width="2"/>
+        <rect x="82" y="194" width="50" height="22" fill="#d4d4d8" stroke="#1e293b" stroke-width="2"/>
+        <rect x="145" y="194" width="50" height="22" fill="#d4d4d8" stroke="#1e293b" stroke-width="2"/>
+        <rect x="208" y="194" width="50" height="22" fill="#d4d4d8" stroke="#1e293b" stroke-width="2"/>
+        <line x1="285" y1="142" x2="285" y2="216" stroke="#1e293b" stroke-width="1.5"/>
+        <line x1="280" y1="142" x2="290" y2="142" stroke="#1e293b" stroke-width="1.5"/>
+        <line x1="280" y1="216" x2="290" y2="216" stroke="#1e293b" stroke-width="1.5"/>
+        <text x="298" y="184" font-size="12" font-weight="700" fill="#1e293b">Tingkat 2</text>
+        <!-- Tingkat 3 -->
+        <polygon points="102,216 67,268 137,268" fill="#d4d4d8" stroke="#1e293b" stroke-width="2"/>
+        <polygon points="172,216 137,268 207,268" fill="#d4d4d8" stroke="#1e293b" stroke-width="2"/>
+        <polygon points="242,216 207,268 277,268" fill="#d4d4d8" stroke="#1e293b" stroke-width="2"/>
+        <rect x="50" y="268" width="50" height="22" fill="#d4d4d8" stroke="#1e293b" stroke-width="2"/>
+        <rect x="114" y="268" width="50" height="22" fill="#d4d4d8" stroke="#1e293b" stroke-width="2"/>
+        <rect x="178" y="268" width="50" height="22" fill="#d4d4d8" stroke="#1e293b" stroke-width="2"/>
+        <rect x="242" y="268" width="50" height="22" fill="#d4d4d8" stroke="#1e293b" stroke-width="2"/>
+        <line x1="305" y1="216" x2="305" y2="290" stroke="#1e293b" stroke-width="1.5"/>
+        <line x1="300" y1="216" x2="310" y2="216" stroke="#1e293b" stroke-width="1.5"/>
+        <line x1="300" y1="290" x2="310" y2="290" stroke="#1e293b" stroke-width="1.5"/>
+        <text x="315" y="257" font-size="12" font-weight="700" fill="#1e293b">Tingkat 3</text>
+      </svg>
+    `;
 
-function startExam() {
-  document.getElementById('startScreen').style.display = 'none';
-  document.getElementById('examScreen').style.display = 'block';
-  renderQ();
-  timerInt = setInterval(() => {
-    timerSec--;
-    if (timerSec <= 0) { clearInterval(timerInt); finishExam(); }
-    const h = String(Math.floor(timerSec/3600)).padStart(2,'0');
-    const m = String(Math.floor((timerSec%3600)/60)).padStart(2,'0');
-    const s = String(timerSec%60).padStart(2,'0');
-    const el = document.getElementById('timerDisplay');
-    el.textContent = `${h}:${m}:${s}`;
-    if (timerSec < 300) el.classList.add('warning');
-  }, 1000);
-}
+    const tangkiMinyakSVG = `
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-lg mx-auto my-3">
+        <!-- Tangki A -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+          <div class="font-bold text-slate-800 text-sm mb-2">Jenis A</div>
+          <svg viewBox="0 0 180 140" class="w-40 mx-auto">
+            <rect x="35" y="28" width="110" height="82" rx="10" fill="#1f2937" stroke="#0f172a" stroke-width="2"/>
+            <ellipse cx="90" cy="28" rx="14" ry="6" fill="#dc2626"/>
+            <line x1="35" y1="55" x2="145" y2="55" stroke="#94a3b8" stroke-width="2"/>
+            <line x1="35" y1="82" x2="145" y2="82" stroke="#94a3b8" stroke-width="2"/>
+            <line x1="65" y1="28" x2="65" y2="110" stroke="#94a3b8" stroke-width="2"/>
+            <line x1="115" y1="28" x2="115" y2="110" stroke="#94a3b8" stroke-width="2"/>
+            <rect x="70" y="45" width="40" height="32" fill="#cbd5e1" rx="2"/>
+            <rect x="32" y="110" width="116" height="12" rx="2" fill="#94a3b8"/>
+            <circle cx="90" cy="96" r="5" fill="#facc15"/>
+          </svg>
+          <div class="text-xs font-bold text-slate-700 mt-1">Ukuran tangki</div>
+          <div class="text-xs font-semibold text-blue-700">6 dm × 2 m × 0,8 m</div>
+        </div>
+        <!-- Tangki B -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+          <div class="font-bold text-slate-800 text-sm mb-2">Jenis B</div>
+          <svg viewBox="0 0 180 140" class="w-40 mx-auto">
+            <rect x="28" y="20" width="124" height="90" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+            <ellipse cx="90" cy="20" rx="14" ry="6" fill="#dc2626"/>
+            <line x1="28" y1="50" x2="152" y2="50" stroke="#94a3b8" stroke-width="2"/>
+            <line x1="28" y1="80" x2="152" y2="80" stroke="#94a3b8" stroke-width="2"/>
+            <line x1="60" y1="20" x2="60" y2="110" stroke="#94a3b8" stroke-width="2"/>
+            <line x1="120" y1="20" x2="120" y2="110" stroke="#94a3b8" stroke-width="2"/>
+            <rect x="68" y="38" width="44" height="34" fill="#cbd5e1" rx="2"/>
+            <rect x="25" y="110" width="130" height="12" rx="2" fill="#94a3b8"/>
+            <circle cx="90" cy="96" r="5" fill="#dc2626"/>
+          </svg>
+          <div class="text-xs font-bold text-slate-700 mt-1">Ukuran tangki</div>
+          <div class="text-xs font-semibold text-blue-700">8 dm × 2,2 m × 1 m</div>
+        </div>
+      </div>
+    `;
 
-function isQuestionCorrect(idx) {
-  const q = questions[idx];
-  const a = answers[idx];
-  if (a === null) return false;
-  if (q.type === 'mcq') return a === q.answer;
-  if (q.type === 'mcma') {
-    if (!Array.isArray(a) || a.length !== q.answer.length) return false;
-    return [...a].sort().every((v, i) => v === [...q.answer].sort()[i]);
-  }
-  if (q.type === 'matrix') {
-    if (!Array.isArray(a)) return false;
-    return q.rows.every((r, i) => a[i] === r.ans);
-  }
-  return false;
-}
+    const toryBarChartSVG = (() => {
+      const data = [22, 20, 18, 20, 14, 16, 14, 14, 12, 10, 14, 12];
+      const labels = ['M1','M2','M3','M4','M5','M6','M7','M8','M9','M10','M11','M12'];
+      let bars = '';
+      data.forEach((v, i) => {
+        const x = 48 + i * 38;
+        const h = (v / 25) * 140;
+        const y = 175 - h;
+        bars += `
+          <rect x="${x}" y="${y}" width="24" height="${h}" fill="#4ade80" stroke="#16a34a" stroke-width="1"/>
+          <text x="${x + 12}" y="${y - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b">${v}</text>
+          <text x="${x + 12}" y="192" text-anchor="middle" font-size="9" font-weight="600" fill="#475569">${labels[i]}</text>
+        `;
+      });
+      return `
+        <svg viewBox="0 0 520 215" class="w-full max-w-2xl mx-auto my-3 rounded-xl border-2 border-blue-900 bg-[#fef3c7] shadow-sm">
+          <text x="260" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="#334155">DURASI TORY BERMAIN GAME ONLINE SETIAP MINGGU</text>
+          <line x1="40" y1="35" x2="40" y2="175" stroke="#475569" stroke-width="1.5"/>
+          <line x1="40" y1="175" x2="505" y2="175" stroke="#475569" stroke-width="1.5"/>
+          ${[0,5,10,15,20,25].map(t => {
+            const ty = 175 - (t/25)*140;
+            return `<text x="33" y="${ty+3}" text-anchor="end" font-size="9" fill="#475569">${t}</text>
+                    <line x1="40" y1="${ty}" x2="505" y2="${ty}" stroke="#d97706" stroke-width="0.4" opacity="0.35"/>`;
+          }).join('')}
+          ${bars}
+          <text x="272" y="208" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">Minggu (M1 s.d. M12)</text>
+          <text x="14" y="108" transform="rotate(-90 14 108)" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">Durasi (jam)</text>
+        </svg>
+      `;
+    })();
 
-function renderQ() {
-  const q = questions[current];
-  const typeLabel = q.type === 'mcq' ? 'Pilihan Ganda' : (q.type === 'mcma' ? 'Jawaban Lebih Dari Satu' : 'Benar / Salah');
-  const typeClass = q.type === 'mcq' ? '' : (q.type === 'mcma' ? 'mcma' : 'matrix');
-  let html = `<div class="q-card">
-    <div class="q-meta">
-      <div class="q-num">Soal Nomor ${q.id} dari ${questions.length}</div>
-      <div class="q-type ${typeClass}">${typeLabel}</div>
-    </div>
-    <div class="q-text">${q.text}</div>`;
+    // Helper: Number line SVG for Q10
+    function numberLineSVG(nums, point, filled, dir) {
+      const startX = 28, endX = 282, step = (endX - startX) / (nums.length - 1);
+      const pIdx = nums.indexOf(point);
+      const px = startX + pIdx * step;
+      const shadeX = dir === 'left' ? `<rect x="${startX - 10}" y="20" width="${px - (startX - 10)}" height="12" fill="#22d3ee" opacity="0.65"/>`
+                                    : `<rect x="${px}" y="20" width="${(endX + 10) - px}" height="12" fill="#22d3ee" opacity="0.65"/>`;
+      return `
+        <svg viewBox="0 0 310 52" class="w-full max-w-[300px] h-auto">
+          ${shadeX}
+          <line x1="15" y1="26" x2="295" y2="26" stroke="#0f172a" stroke-width="2.2"/>
+          <polyline points="22,19 14,26 22,33" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+          <polyline points="288,19 296,26 288,33" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+          ${nums.map((n, i) => {
+            const x = startX + i * step;
+            return `<line x1="${x}" y1="21" x2="${x}" y2="31" stroke="#0f172a" stroke-width="1.8"/>
+                    <text x="${x}" y="46" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">${n}</text>`;
+          }).join('')}
+          <circle cx="${px}" cy="26" r="5.5" fill="${filled ? '#0f172a' : '#ffffff'}" stroke="#0f172a" stroke-width="2.5"/>
+        </svg>
+      `;
+    }
 
-  if (q.type === 'mcq') {
-    const letters = ['A','B','C','D'];
-    html += `<div class="options-list">`;
-    q.options.forEach((opt, i) => {
-      let cls = answers[current] === i ? 'selected' : '';
-      if (checked[current]) {
-        if (i === q.answer) cls = 'correct';
-        else if (answers[current] === i) cls = 'wrong';
+    // Helper: Line Chart SVG for Q25
+    function lineChartSVG(values, yMin, yMax) {
+      const years = [2018, 2019, 2020, 2021, 2022, 2023, 2024];
+      const mapX = i => 42 + i * 38;
+      const mapY = v => 115 - ((v - yMin) / (yMax - yMin)) * 90;
+      const pts = values.map((v, i) => `${mapX(i)},${mapY(v)}`).join(' ');
+      return `
+        <svg viewBox="0 0 300 138" class="w-full max-w-[290px] bg-white border border-slate-200 rounded-lg">
+          <text x="150" y="15" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">Data Produksi Karet &amp; Kelapa (2018–2024)</text>
+          <line x1="36" y1="25" x2="36" y2="115" stroke="#94a3b8" stroke-width="1"/>
+          <line x1="36" y1="115" x2="282" y2="115" stroke="#94a3b8" stroke-width="1"/>
+          <text x="32" y="29" text-anchor="end" font-size="8" fill="#475569">${yMax}</text>
+          <text x="32" y="72" text-anchor="end" font-size="8" fill="#475569">${((yMax+yMin)/2).toFixed(1)}</text>
+          <text x="32" y="116" text-anchor="end" font-size="8" fill="#475569">${yMin}</text>
+          <polyline points="${pts}" fill="none" stroke="#0369a1" stroke-width="2.2"/>
+          ${values.map((v, i) => `
+            <circle cx="${mapX(i)}" cy="${mapY(v)}" r="3.2" fill="#0369a1"/>
+            <text x="${mapX(i)}" y="128" text-anchor="middle" font-size="8" fill="#475569">${years[i]}</text>
+          `).join('')}
+        </svg>
+      `;
+    }
+
+    // ---------- FULL 30 QUESTIONS DATA ----------
+    const questions = [
+      // 1
+      {
+        num: 1,
+        type: 'pg',
+        text: `Hasil dari operasi bilangan berpangkat berikut adalah ....
+               <div class="my-4 text-lg font-serif">
+                 <span class="frac"><span class="num">(7<sup>3</sup> × 7<sup>−4</sup>)</span><span class="den">7<sup>2</sup></span></span>
+               </div>`,
+        options: [
+          { key: 'A', label: '7<sup>−9</sup>' },
+          { key: 'B', label: '7<sup>−6</sup>' },
+          { key: 'C', label: '7<sup>−3</sup>' },
+          { key: 'D', label: '7' }
+        ],
+        answer: 'C'
+      },
+      // 2
+      {
+        num: 2,
+        type: 'pgk',
+        text: `Rina lebih suka berbelanja online karena lebih mudah dan praktis. Ia sering menggunakan cashback yang disediakan oleh aplikasi belanja online. Cashback merupakan persentase pengembalian uang tunai atau virtual yang didapat saat pembeli memenuhi syarat tertentu. Berikut beberapa penawaran cashback yang ada di aplikasi belanja online Rina:
+               ${voucherHTML}
+               <div class="text-xs sm:text-sm bg-slate-50 border border-slate-200 p-3 rounded-lg mb-3">
+                 <strong>Keterangan:</strong> Cashback 25% s/d 100RB artinya uang yang dikembalikan sebanyak 25% dari total belanjaan dan tidak lebih dari Rp100.000,00.<br>
+                 • Contoh 1: Belanja Rp500.000 × 25% = Rp125.000 → kembali <strong>Rp100.000</strong> (batas maks).<br>
+                 • Contoh 2: Belanja Rp300.000 × 25% = Rp75.000 → kembali <strong>Rp75.000</strong>.
+               </div>
+               Rina akan membeli hadiah untuk dua orang temannya (2 kali transaksi terpisah). Setiap transaksi hanya boleh memakai satu voucher yang berbeda. Harga masing-masing hadiah adalah <strong>Rp50.000,00</strong>. Jika Rina menginginkan cashback <strong>lebih dari Rp10.000,00</strong>, voucher mana sajakah yang harus ia pilih?
+               <p class="text-xs font-bold text-blue-700 mt-1">Klik pada setiap pilihan jawaban yang benar! (Jawaban benar lebih dari satu)</p>`,
+        options: [
+          { key: 'A', label: 'voucher A' },
+          { key: 'B', label: 'voucher B' },
+          { key: 'C', label: 'voucher C' },
+          { key: 'D', label: 'voucher D' }
+        ],
+        answer: ['A', 'D']
+      },
+      // 3
+      {
+        num: 3,
+        type: 'matrix',
+        text: `Rina memiliki voucher A, B, dan D yang bisa ia gunakan untuk berbelanja online (lihat ketentuan voucher berikut):
+               ${voucherHTML}
+               Tentukan <strong>Benar</strong> atau <strong>Salah</strong> pernyataan berikut ini berkaitan dengan nominal transaksi Rina dan voucher yang seharusnya ia gunakan untuk mendapatkan cashback terbesar!`,
+        columns: ['Benar', 'Salah'],
+        rows: [
+          { label: checkoutRowHTML('Voucher D', 'Rp50.000,00'), answer: 'Benar' },
+          { label: checkoutRowHTML('Voucher B', 'Rp200.000,00'), answer: 'Salah' },
+          { label: checkoutRowHTML('Voucher A', 'Rp2.500.000,00'), answer: 'Salah' }
+        ]
+      },
+      // 4
+      {
+        num: 4,
+        type: 'pg',
+        text: `Buah merupakan salah satu sumber vitamin C. Tim peneliti akan menguji kandungan vitamin C suatu buah dengan ukuran dan kandungan air berikut:
+               <div class="overflow-x-auto my-3">
+                 <table class="w-full max-w-md border border-slate-300 text-sm text-center">
+                   <thead class="bg-blue-50 font-bold text-slate-800">
+                     <tr>
+                       <th class="border border-slate-300 px-3 py-2">Nama Buah</th>
+                       <th class="border border-slate-300 px-3 py-2">Berat (gr)</th>
+                       <th class="border border-slate-300 px-3 py-2">Kandungan air (mL)</th>
+                     </tr>
+                   </thead>
+                   <tbody>
+                     <tr><td class="border border-slate-300 py-1.5 font-semibold">Buah A</td><td class="border border-slate-300 py-1.5">118,4</td><td class="border border-slate-300 py-1.5">96,3</td></tr>
+                     <tr class="bg-slate-50"><td class="border border-slate-300 py-1.5 font-semibold">Buah B</td><td class="border border-slate-300 py-1.5">130,7</td><td class="border border-slate-300 py-1.5">150</td></tr>
+                     <tr><td class="border border-slate-300 py-1.5 font-semibold">Buah C</td><td class="border border-slate-300 py-1.5">130,55</td><td class="border border-slate-300 py-1.5">140</td></tr>
+                     <tr class="bg-slate-50"><td class="border border-slate-300 py-1.5 font-semibold">Buah D</td><td class="border border-slate-300 py-1.5">96,255</td><td class="border border-slate-300 py-1.5">118,15</td></tr>
+                   </tbody>
+                 </table>
+               </div>
+               Buah yang akan diteliti pertama adalah buah yang memiliki <strong>berat terbesar</strong> dan <strong>kandungan air paling banyak</strong>. Buah yang akan diteliti pertama adalah ....`,
+        options: [
+          { key: 'A', label: 'Buah A' },
+          { key: 'B', label: 'Buah B' },
+          { key: 'C', label: 'Buah C' },
+          { key: 'D', label: 'Buah D' }
+        ],
+        answer: 'B'
+      },
+      // 5
+      {
+        num: 5,
+        type: 'pg',
+        text: `Gambar di bawah ini menunjukkan berbagai suhu penyimpanan makanan di dalam lemari pendingin menurut Departemen Pertanian Amerika Serikat (FDA).
+               <div class="my-4 max-w-md mx-auto bg-[#fef0d4] border-2 border-amber-200 rounded-2xl p-4 shadow-sm space-y-3">
+                 <div class="text-center font-extrabold text-slate-900 text-base">Rekomendasi Suhu Menyimpan Makanan</div>
+                 <div class="flex items-center gap-3 bg-white/60 p-2.5 rounded-xl">
+                   <span class="text-3xl w-12 text-center">🥩</span>
+                   <div><div class="font-bold text-slate-900">Daging Merah</div><div class="text-xs text-slate-600">Rekomendasi suhu <strong class="text-base text-slate-900">≤ −18 °C</strong></div></div>
+                 </div>
+                 <div class="flex items-center gap-3 bg-white/60 p-2.5 rounded-xl">
+                   <span class="text-3xl w-12 text-center">🦞</span>
+                   <div><div class="font-bold text-slate-900">Makanan Laut</div><div class="text-xs text-slate-600">Rekomendasi suhu <strong class="text-base text-slate-900">= −18 °C</strong></div></div>
+                 </div>
+                 <div class="flex items-center gap-3 bg-white/60 p-2.5 rounded-xl">
+                   <span class="text-3xl w-12 text-center">🍗</span>
+                   <div><div class="font-bold text-slate-900">Daging Unggas</div><div class="text-xs text-slate-600">Rekomendasi suhu <strong class="text-base text-slate-900">= −19 °C</strong></div></div>
+                 </div>
+                 <div class="flex items-center gap-3 bg-white/60 p-2.5 rounded-xl">
+                   <span class="text-3xl w-12 text-center">🍉</span>
+                   <div><div class="font-bold text-slate-900">Buah &amp; Sayur</div><div class="text-xs text-slate-600">Rekomendasi suhu <strong class="text-base text-slate-900">≤ 4 °C</strong></div></div>
+                 </div>
+               </div>
+               <p class="text-xs text-slate-600 mb-2">Catatan: Daging unggas adalah daging yang berasal dari burung ternak seperti ayam, merpati, dan sebagainya.</p>
+               Berdasarkan saran FDA, berapa suhu lemari pendingin yang direkomendasikan untuk menyimpan daging ayam?`,
+        options: [
+          { key: 'A', label: '18 derajat di bawah 0 °C' },
+          { key: 'B', label: '18 derajat di atas 0 °C' },
+          { key: 'C', label: '19 derajat di bawah 0 °C' },
+          { key: 'D', label: '19 derajat di atas 0 °C' }
+        ],
+        answer: 'C'
+      },
+      // 6
+      {
+        num: 6,
+        type: 'matrix',
+        text: `Diketahui bentuk aljabar berikut ini:
+               <div class="my-4 text-center text-xl font-serif font-bold bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 max-w-md mx-auto">
+                 2ab − b<sup>2</sup> + 3a<sup>2</sup>b + ab<sup>2</sup> − 5
+               </div>
+               Tentukan <strong>Benar</strong> atau <strong>Salah</strong> pada setiap pernyataan berikut terkait bentuk aljabar tersebut!`,
+        columns: ['Benar', 'Salah'],
+        rows: [
+          { label: 'Terdapat 2 variabel yaitu a dan b.', answer: 'Benar' },
+          { label: 'Konstanta pada bentuk aljabar tersebut adalah 5.', answer: 'Salah' },
+          { label: 'Bilangan 2, -1, 3, dan 1 merupakan koefisien.', answer: 'Benar' }
+        ]
+      },
+      // 7
+      {
+        num: 7,
+        type: 'matrix',
+        text: `Perhatikan tiga diagram panah berikut ini!
+               <div class="grid grid-cols-1 md:grid-cols-3 gap-3 my-4">
+                 ${[
+                   { title: 'DIAGRAM 1', arrows: [[55,48,135,48],[55,86,135,86],[55,105,135,105]].slice(0,0).concat([[55,48,135,86],[55,86,135,48],[55,105,135,105]]) },
+                   { title: 'DIAGRAM 2', arrows: [[55,48,135,86],[55,67,135,67],[55,86,135,86],[55,86,135,105],[55,105,135,48]] },
+                   { title: 'DIAGRAM 3', arrows: [[55,48,135,48],[55,67,135,86],[55,86,135,105],[55,105,135,48]] }
+                 ].map(d => `
+                   <div class="border border-slate-300 rounded-xl p-2 bg-white text-center shadow-sm">
+                     <svg viewBox="0 0 190 140" class="w-full max-w-[180px] mx-auto">
+                       <defs><marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#0f172a"/></marker></defs>
+                       <text x="50" y="18" text-anchor="middle" font-size="11" font-weight="800">A</text>
+                       <text x="140" y="18" text-anchor="middle" font-size="11" font-weight="800">B</text>
+                       <ellipse cx="50" cy="76" rx="26" ry="50" fill="#fef3c7"/>
+                       <ellipse cx="140" cy="76" rx="26" ry="50" fill="#fef3c7"/>
+                       ${[5,9,13,17].map((v,i)=>`<text x="39" y="${51+i*19}" font-size="10" font-weight="700" text-anchor="end">${v}</text><circle cx="52" cy="${48+i*19}" r="2.8" fill="#0f172a"/>`).join('')}
+                       ${['p','q','r','s'].map((v,i)=>`<text x="148" y="${51+i*19}" font-size="10" font-weight="700">${v}</text><circle cx="138" cy="${48+i*19}" r="2.8" fill="#0f172a"/>`).join('')}
+                       ${d.arrows.map(a=>`<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arr)"/>`).join('')}
+                     </svg>
+                     <div class="inline-block bg-amber-300 text-slate-900 font-extrabold text-xs px-3 py-1 rounded-full mt-1">${d.title}</div>
+                   </div>
+                 `).join('')}
+               </div>
+               Apakah diagram 1, diagram 2, dan diagram 3 merupakan fungsi? Tentukan <strong>Fungsi</strong> atau <strong>Bukan Fungsi</strong>!`,
+        columns: ['Fungsi', 'Bukan Fungsi'],
+        rows: [
+          { label: 'Diagram 1', answer: 'Bukan Fungsi' },
+          { label: 'Diagram 2', answer: 'Bukan Fungsi' },
+          { label: 'Diagram 3', answer: 'Fungsi' }
+        ]
+      },
+      // 8
+      {
+        num: 8,
+        type: 'matrix',
+        text: `Pembayaran air PDAM setiap rumah berbeda-beda tergantung banyaknya pemakaian air. Biaya pemasangan awal adalah Rp800.000,00. Tarif pemakaian air dapat dilihat pada grafik berikut:
+               <div class="my-3">
+                 <svg viewBox="0 0 360 220" class="w-full max-w-md mx-auto bg-[#fff7ed] border border-orange-200 rounded-xl p-2">
+                   <line x1="70" y1="20" x2="70" y2="180" stroke="#0f172a" stroke-width="2"/>
+                   <line x1="70" y1="180" x2="335" y2="180" stroke="#0f172a" stroke-width="2"/>
+                   ${[800,820,840,860].map((v,i)=>`
+                     <line x1="70" y1="${130-i*32}" x2="320" y2="${130-i*32}" stroke="#94a3b8" stroke-width="1"/>
+                     <text x="64" y="${134-i*32}" text-anchor="end" font-size="9" font-weight="700">${v}.000</text>
+                   `).join('')}
+                   ${[10,20,30,40,50].map((v,i)=>`
+                     <line x1="${70+(i+1)*45}" y1="25" x2="${70+(i+1)*45}" y2="180" stroke="#94a3b8" stroke-width="1"/>
+                     <text x="${70+(i+1)*45}" y="196" text-anchor="middle" font-size="9" font-weight="700">${v}</text>
+                   `).join('')}
+                   <text x="62" y="193" text-anchor="end" font-size="9" font-weight="700">0</text>
+                   <line x1="70" y1="130" x2="230" y2="16" stroke="#0f172a" stroke-width="2.5"/>
+                   <text x="200" y="213" text-anchor="middle" font-size="10" font-weight="700">Banyak air (m³)</text>
+                   <text x="16" y="102" transform="rotate(-90 16 102)" text-anchor="middle" font-size="10" font-weight="700">Tarif Pemakaian Air (Rupiah)</text>
+                 </svg>
+               </div>
+               Seseorang menghabiskan biaya <strong>Rp920.000,00</strong> dalam 1 bulan pemakaian dengan pemasangan baru. Tentukan <strong>Benar</strong> atau <strong>Salah</strong> pernyataan berikut!`,
+        columns: ['Benar', 'Salah'],
+        rows: [
+          { label: 'Jumlah pemakaian air mencapai 60 m³.', answer: 'Benar' },
+          { label: 'Orang tersebut akan menghabiskan biaya sebesar Rp120.000,00 jika tanpa pemasangan baru.', answer: 'Benar' },
+          { label: 'Tarif dapat mencapai 1 juta jika pemakaian air kurang dari 90 m³ dengan pemasangan baru.', answer: 'Salah' }
+        ]
+      },
+      // 9
+      {
+        num: 9,
+        type: 'matrix',
+        text: `Ayunda berencana menanam pohon mangga di pekarangan rumahnya. Berikut adalah peta pekarangan rumah Ayunda:
+               <div class="my-3 flex flex-col sm:flex-row items-center justify-center gap-4">
+                 <svg viewBox="0 0 320 320" class="w-full max-w-[300px] border border-slate-400 rounded-lg">
+                   <!-- Quadrants -->
+                   <rect x="0" y="0" width="160" height="160" fill="#fef08a"/>
+                   <rect x="160" y="0" width="160" height="160" fill="#ffedd5"/>
+                   <rect x="0" y="160" width="160" height="160" fill="#d9f99d"/>
+                   <rect x="160" y="160" width="160" height="160" fill="#cffafe"/>
+                   <!-- Grid lines -->
+                   ${Array.from({length:21},(_,i)=>{
+                     const p = i*16;
+                     return `<line x1="${p}" y1="0" x2="${p}" y2="320" stroke="#64748b" stroke-width="0.4"/>
+                             <line x1="0" y1="${p}" x2="320" y2="${p}" stroke="#64748b" stroke-width="0.4"/>`;
+                   }).join('')}
+                   <!-- Axes -->
+                   <line x1="160" y1="0" x2="160" y2="320" stroke="#1d4ed8" stroke-width="2"/>
+                   <line x1="0" y1="160" x2="320" y2="160" stroke="#1d4ed8" stroke-width="2"/>
+                   <!-- Beds Q1 (Lokasi 1) -->
+                   <rect x="176" y="32" width="54" height="22" rx="10" fill="#84cc16" stroke="#854d0e" stroke-width="2"/>
+                   <rect x="240" y="32" width="54" height="22" rx="10" fill="#84cc16" stroke="#854d0e" stroke-width="2"/>
+                   <rect x="176" y="64" width="54" height="22" rx="10" fill="#84cc16" stroke="#854d0e" stroke-width="2"/>
+                   <rect x="240" y="64" width="54" height="22" rx="10" fill="#84cc16" stroke="#854d0e" stroke-width="2"/>
+                   <rect x="176" y="96" width="54" height="22" rx="10" fill="#84cc16" stroke="#854d0e" stroke-width="2"/>
+                   <rect x="240" y="96" width="54" height="22" rx="10" fill="#84cc16" stroke="#854d0e" stroke-width="2"/>
+                   <!-- Beds Q2 (Lokasi 2) -->
+                   <rect x="16" y="16" width="90" height="18" fill="#57534e" stroke="#f59e0b" stroke-width="1.5"/>
+                   <rect x="16" y="44" width="90" height="18" fill="#57534e" stroke="#f59e0b" stroke-width="1.5"/>
+                   <rect x="16" y="72" width="90" height="18" fill="#57534e" stroke="#f59e0b" stroke-width="1.5"/>
+                   <rect x="16" y="100" width="90" height="18" fill="#57534e" stroke="#f59e0b" stroke-width="1.5"/>
+                   <!-- Beds Q3 (Lokasi 3) covers (-9,-9) -->
+                   <rect x="10" y="192" width="24" height="48" fill="#4d7c0f" stroke="#9a3412" stroke-width="1.5"/>
+                   <rect x="46" y="192" width="24" height="48" fill="#4d7c0f" stroke="#9a3412" stroke-width="1.5"/>
+                   <rect x="82" y="192" width="24" height="48" fill="#4d7c0f" stroke="#9a3412" stroke-width="1.5"/>
+                   <rect x="10" y="256" width="24" height="48" fill="#4d7c0f" stroke="#9a3412" stroke-width="1.5"/>
+                   <rect x="46" y="256" width="24" height="48" fill="#4d7c0f" stroke="#9a3412" stroke-width="1.5"/>
+                   <rect x="82" y="256" width="24" height="48" fill="#4d7c0f" stroke="#9a3412" stroke-width="1.5"/>
+                   <!-- Beds Q4 (Lokasi 4) (9,-2) is empty -->
+                   <rect x="184" y="192" width="42" height="42" rx="4" fill="#65a30d"/>
+                   <rect x="238" y="192" width="42" height="42" rx="4" fill="#65a30d"/>
+                   <rect x="184" y="250" width="42" height="42" rx="4" fill="#65a30d"/>
+                   <rect x="238" y="250" width="42" height="42" rx="4" fill="#65a30d"/>
+                   <!-- Sample markers -->
+                   <text x="155" y="156" text-anchor="end" font-size="9" font-weight="700" fill="#1e3a8a">0</text>
+                   <text x="314" y="155" text-anchor="end" font-size="10" font-weight="800" fill="#1d4ed8">X</text>
+                   <text x="154" y="14" text-anchor="end" font-size="10" font-weight="800" fill="#1d4ed8">Y</text>
+                   <text x="304" y="196" text-anchor="middle" font-size="8" font-weight="800" fill="#dc2626">•(9,-2)</text>
+                   <text x="128" y="20" text-anchor="middle" font-size="8" font-weight="800" fill="#dc2626">•(-2,9)</text>
+                   <text x="24" y="308" text-anchor="middle" font-size="8" font-weight="800" fill="#fef08a">•(-9,-9)</text>
+                 </svg>
+                 <div class="text-xs font-bold space-y-2">
+                   <div class="px-3 py-1.5 rounded-full bg-[#ffedd5] border border-orange-200">Lokasi 1 (Kuadran I)</div>
+                   <div class="px-3 py-1.5 rounded-full bg-[#fef08a] border border-yellow-300">Lokasi 2 (Kuadran II)</div>
+                   <div class="px-3 py-1.5 rounded-full bg-[#d9f99d] border border-lime-300">Lokasi 3 (Kuadran III)</div>
+                   <div class="px-3 py-1.5 rounded-full bg-[#cffafe] border border-cyan-300">Lokasi 4 (Kuadran IV)</div>
+                 </div>
+               </div>
+               Ayunda hanya akan menanam pohon mangga di <strong>lokasi 1, 3, dan 4</strong> pada lahan yang <strong>masih kosong</strong>. Tentukan status setiap koordinat berikut!`,
+        columns: ['Bisa ditanami pohon mangga', 'Tidak bisa ditanami pohon mangga'],
+        rows: [
+          { label: '(9, -2)', answer: 'Bisa ditanami pohon mangga' },
+          { label: '(-2, 9)', answer: 'Tidak bisa ditanami pohon mangga' },
+          { label: '(-9, -9)', answer: 'Tidak bisa ditanami pohon mangga' }
+        ]
+      },
+      // 10
+      {
+        num: 10,
+        type: 'pg',
+        text: `Diketahui pertidaksamaan sebagai berikut:
+               <div class="my-4 text-center text-xl font-serif font-bold bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 max-w-xs mx-auto">
+                 3x + 17 ≤ 7 − 2x
+               </div>
+               Manakah garis bilangan yang menunjukkan himpunan penyelesaian dari pertidaksamaan tersebut?`,
+        options: [
+          { key: 'A', label: numberLineSVG([-5,-4,-3,-2,-1,0,1,2,3,4,5], -2, true, 'left') },
+          { key: 'B', label: numberLineSVG([-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5], -10, false, 'left') },
+          { key: 'C', label: numberLineSVG([-5,-4,-3,-2,-1,0,1,2,3,4,5], -2, false, 'left') },
+          { key: 'D', label: numberLineSVG([-5,-4,-3,-2,-1,0,1,2,3,4,5], -2, true, 'right') }
+        ],
+        answer: 'A'
+      },
+      // 11
+      {
+        num: 11,
+        type: 'pg',
+        text: `Berikut merupakan harga jajanan tradisional kue putu mayang (kotak hijau) dan kue pancong (kotak merah) yang dijual di sebuah bazar makanan:
+               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-md mx-auto my-3">
+                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+                   <svg viewBox="0 0 120 125" class="w-28 mx-auto">
+                     <rect x="20" y="90" width="80" height="18" rx="3" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5"/>
+                     <rect x="20" y="70" width="80" height="18" rx="3" fill="#166534" stroke="#14532d" stroke-width="1.5"/>
+                     <rect x="20" y="50" width="80" height="18" rx="3" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5"/>
+                     <rect x="20" y="30" width="80" height="18" rx="3" fill="#166534" stroke="#14532d" stroke-width="1.5"/>
+                     <rect x="20" y="10" width="80" height="18" rx="3" fill="#166534" stroke="#14532d" stroke-width="1.5"/>
+                   </svg>
+                   <div class="text-xs text-slate-500 mt-1">3 hijau + 2 merah</div>
+                   <div class="font-extrabold text-slate-900 text-sm">Rp58.000,00</div>
+                 </div>
+                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+                   <svg viewBox="0 0 120 125" class="w-28 mx-auto">
+                     <rect x="20" y="90" width="80" height="18" rx="3" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5"/>
+                     <rect x="20" y="70" width="80" height="18" rx="3" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5"/>
+                     <rect x="20" y="50" width="80" height="18" rx="3" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5"/>
+                     <rect x="20" y="30" width="80" height="18" rx="3" fill="#166534" stroke="#14532d" stroke-width="1.5"/>
+                     <rect x="20" y="10" width="80" height="18" rx="3" fill="#166534" stroke="#14532d" stroke-width="1.5"/>
+                   </svg>
+                   <div class="text-xs text-slate-500 mt-1">2 hijau + 3 merah</div>
+                   <div class="font-extrabold text-slate-900 text-sm">Rp62.000,00</div>
+                 </div>
+               </div>
+               <div class="text-xs text-center text-slate-600 mb-3">
+                 🟩 Kotak Hijau = <strong>Kue Putu Mayang</strong> &nbsp;|&nbsp; 🟥 Kotak Merah = <strong>Kue Pancong</strong>
+               </div>
+               Berapa harga <strong>3 kotak kue putu mayang</strong> dan <strong>1 kotak kue pancong</strong>?`,
+        options: [
+          { key: 'A', label: 'Rp10.000,00.' },
+          { key: 'B', label: 'Rp14.000,00.' },
+          { key: 'C', label: 'Rp44.000,00.' },
+          { key: 'D', label: 'Rp52.000,00.' }
+        ],
+        answer: 'C'
+      },
+      // 12
+      {
+        num: 12,
+        type: 'pg',
+        text: `Rino, Tiko, dan Bayu pergi ke toko buku untuk membeli buku tulis dan pulpen keperluan sekolah:
+               <div class="space-y-2.5 my-3 max-w-lg mx-auto">
+                 <div class="flex items-center gap-3 border-2 border-slate-800 rounded-xl p-3 bg-white">
+                   <div class="w-16 text-center shrink-0"><div class="text-3xl">👦</div><div class="font-bold text-xs">Rino</div></div>
+                   <div class="text-blue-600 font-bold text-xl">➜</div>
+                   <div class="flex-1 flex justify-around text-center text-xs font-bold">
+                     <div><div class="text-2xl">📓</div>Buku Tulis: 4 buah</div>
+                     <div><div class="text-2xl">🖊️</div>Pulpen: 3 buah</div>
+                   </div>
+                 </div>
+                 <div class="flex items-center gap-3 border-2 border-slate-800 rounded-xl p-3 bg-white">
+                   <div class="w-16 text-center shrink-0"><div class="text-3xl">🧑</div><div class="font-bold text-xs">Tiko</div></div>
+                   <div class="text-blue-600 font-bold text-xl">➜</div>
+                   <div class="flex-1 text-center font-bold text-xs sm:text-sm">Dua kali lipat dari masing-masing jumlah buku dan pulpen yang dibeli oleh Rino.</div>
+                 </div>
+                 <div class="flex items-center gap-3 border-2 border-slate-800 rounded-xl p-3 bg-white">
+                   <div class="w-16 text-center shrink-0"><div class="text-3xl">🤓</div><div class="font-bold text-xs">Bayu</div></div>
+                   <div class="text-blue-600 font-bold text-xl">➜</div>
+                   <div class="flex-1 text-center font-bold text-xs sm:text-sm">Tiga kali lipat dari masing-masing jumlah buku dan pulpen yang dibeli oleh Rino.</div>
+                 </div>
+               </div>
+               Apabila harga 1 buku tulis disimbolkan dengan “x” dan harga 1 pulpen disimbolkan dengan “y”, bagaimana kalimat matematika yang menyatakan <strong>total harga</strong> yang harus dibayar oleh ketiga anak tersebut?`,
+        options: [
+          { key: 'A', label: '24x + 18y' },
+          { key: 'B', label: '20x + 15y' },
+          { key: 'C', label: '12x + 9y' },
+          { key: 'D', label: '4x + 3y' }
+        ],
+        answer: 'A'
+      },
+      // 13
+      {
+        num: 13,
+        type: 'pg',
+        text: `Naura menggunakan operator seluler “Nusantara Mobile”. Ia menuliskan pilihan paket kuota dan harganya dalam bentuk himpunan pasangan berurutan sebagai berikut:
+               <div class="my-4 max-w-lg mx-auto bg-amber-50 border-4 border-teal-400 rounded-2xl p-4 text-center shadow-sm">
+                 <div class="font-bold text-orange-600 text-sm sm:text-base mb-1">Paket Kuota Internet Nusantara Mobile</div>
+                 <div class="font-mono font-extrabold text-slate-900 text-sm sm:text-base">
+                   {(5, 14.000), (10, 23.000), (20, 41.000), (25, 50.000)}
+                 </div>
+               </div>
+               Catatan ditulis dalam bentuk (kuota dalam GB, harga dalam rupiah). Jika x adalah paket kuota internet dalam GB, rumus fungsi f(x) yang menyatakan harga paket kuota internet adalah ....`,
+        options: [
+          { key: 'A', label: 'f(x) = 2.000x + 4.000' },
+          { key: 'B', label: 'f(x) = 2.000x + 1.000' },
+          { key: 'C', label: 'f(x) = 1.800x + 9.000' },
+          { key: 'D', label: 'f(x) = 1.800x + 5.000' }
+        ],
+        answer: 'D'
+      },
+      // 14
+      {
+        num: 14,
+        type: 'pg',
+        text: `Suatu kompleks X memiliki kebiasaan membuat pagar rumah dengan susunan batu bata berbentuk segitiga dan persegi panjang seperti gambar di bawah:
+               ${batuBataSVG}
+               Jika ingin dibuat pagar dengan 10 tingkat susunan batu bata, berapakah <strong>jumlah total batu bata</strong> (segitiga maupun persegi panjang) yang ada pada <strong>tingkat ke-10</strong> dari pagar tersebut?`,
+        options: [
+          { key: 'A', label: '10 batu bata' },
+          { key: 'B', label: '11 batu bata' },
+          { key: 'C', label: '20 batu bata' },
+          { key: 'D', label: '21 batu bata' }
+        ],
+        answer: 'D'
+      },
+      // 15
+      {
+        num: 15,
+        type: 'matrix',
+        text: `Perhatikan kembali pola susunan batu bata berikut:
+               ${batuBataSVG}
+               <strong>Dua pagar yang sama persis</strong> dengan masing-masing memiliki <strong>9 tingkat</strong> akan dibangun. Tetapi hanya ada persediaan sebanyak <strong>60 batu bata segitiga</strong> dan <strong>80 batu bata persegi panjang</strong>. Tentukan <strong>Benar</strong> atau <strong>Salah</strong> pada setiap pernyataan berikut!`,
+        columns: ['Benar', 'Salah'],
+        rows: [
+          { label: 'Diperlukan tambahan 15 batu-bata segitiga.', answer: 'Salah' },
+          { label: 'Diperlukan tambahan 28 batu-bata persegi-panjang.', answer: 'Benar' },
+          { label: 'Diperlukan tambahan total sebanyak 43 batu-bata baik segitiga maupun persegi-panjang.', answer: 'Salah' }
+        ]
+      },
+      // 16
+      {
+        num: 16,
+        type: 'pg',
+        text: `Garis AB dan garis PQ berpotongan di titik Q seperti gambar berikut:
+               <div class="my-3">
+                 <svg viewBox="0 0 320 175" class="w-full max-w-xs mx-auto bg-white border border-slate-200 rounded-xl">
+                   <defs><marker id="ar2" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#0f172a"/></marker></defs>
+                   <line x1="25" y1="135" x2="295" y2="135" stroke="#0f172a" stroke-width="3"/>
+                   <polyline points="35,128 24,135 35,142" fill="none" stroke="#0f172a" stroke-width="2.5"/>
+                   <polyline points="285,128 296,135 285,142" fill="none" stroke="#0f172a" stroke-width="2.5"/>
+                   <line x1="150" y1="135" x2="108" y2="28" stroke="#0f172a" stroke-width="3"/>
+                   <polyline points="103,40 107,26 119,35" fill="none" stroke="#0f172a" stroke-width="2.5"/>
+                   <text x="24" y="158" font-size="15" font-weight="800">A</text>
+                   <text x="148" y="160" font-size="15" font-weight="800">Q</text>
+                   <text x="288" y="158" font-size="15" font-weight="800">B</text>
+                   <text x="90" y="26" font-size="15" font-weight="800">P</text>
+                   <text x="98" y="122" font-size="14" font-weight="700">72°</text>
+                   <text x="158" y="122" font-size="14" font-weight="700">(4x + 12)°</text>
+                 </svg>
+               </div>
+               Nilai x yang tepat adalah ....`,
+        options: [
+          { key: 'A', label: '15°' },
+          { key: 'B', label: '24°' },
+          { key: 'C', label: '69°' },
+          { key: 'D', label: '96°' }
+        ],
+        answer: 'B'
+      },
+      // 17
+      {
+        num: 17,
+        type: 'pg',
+        text: `Perhatikan gambar jaring-jaring prisma segitiga berikut:
+               <div class="my-3">
+                 <svg viewBox="0 0 280 260" class="w-full max-w-[260px] mx-auto bg-white border border-slate-200 rounded-xl">
+                   <!-- 4 green -->
+                   <polygon points="48,25 135,10 155,95 68,112" fill="#00a859" stroke="#0f172a" stroke-width="1.8"/>
+                   <text x="102" y="65" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">④</text>
+                   <!-- 2 tan triangle -->
+                   <polygon points="68,112 155,95 115,152" fill="#c9a96e" stroke="#0f172a" stroke-width="1.8"/>
+                   <text x="115" y="125" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">②</text>
+                   <!-- 3 blue -->
+                   <polygon points="68,112 115,152 60,235 12,195" fill="#004a99" stroke="#0f172a" stroke-width="1.8"/>
+                   <text x="65" y="178" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">③</text>
+                   <!-- 1 pink -->
+                   <polygon points="155,95 238,155 198,210 115,152" fill="#f9a8d4" stroke="#0f172a" stroke-width="1.8"/>
+                   <text x="176" y="158" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">①</text>
+                   <!-- Orange triangle ABC -->
+                   <polygon points="198,210 238,155 248,242" fill="#f97316" stroke="#0f172a" stroke-width="1.8"/>
+                   <text x="186" y="218" font-size="12" font-weight="800">A</text>
+                   <text x="242" y="153" font-size="12" font-weight="800">B</text>
+                   <text x="252" y="250" font-size="12" font-weight="800">C</text>
+                 </svg>
+               </div>
+               Sisi tutup pada prisma tersebut adalah sisi ABC. Rusuk AC pada sisi tutup akan berhimpit dengan salah satu rusuk pada sisi tegak prisma nomor ....`,
+        options: [
+          { key: 'A', label: '1' },
+          { key: 'B', label: '2' },
+          { key: 'C', label: '3' },
+          { key: 'D', label: '4' }
+        ],
+        answer: 'C'
+      },
+      // 18
+      {
+        num: 18,
+        type: 'pg',
+        text: `Perhatikan gambar berikut ini! Garis p sejajar dengan garis q.
+               <div class="my-3">
+                 <svg viewBox="0 0 320 175" class="w-full max-w-xs mx-auto bg-white border border-slate-200 rounded-xl">
+                   <!-- Parallel lines p and q -->
+                   <line x1="15" y1="125" x2="245" y2="15" stroke="#0f172a" stroke-width="2.2"/>
+                   <line x1="55" y1="165" x2="295" y2="50" stroke="#0f172a" stroke-width="2.2"/>
+                   <text x="28" y="106" font-size="13" font-weight="800">p</text>
+                   <text x="68" y="148" font-size="13" font-weight="800">q</text>
+                   <!-- Parallel arrows -->
+                   <polyline points="75,92 85,91 81,100" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+                   <polyline points="130,124 140,123 136,132" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+                   <!-- Triangle edges -->
+                   <line x1="28" y1="45" x2="292" y2="75" stroke="#0f172a" stroke-width="2"/>
+                   <line x1="28" y1="45" x2="95" y2="168" stroke="#0f172a" stroke-width="2"/>
+                   <line x1="95" y1="168" x2="292" y2="75" stroke="#0f172a" stroke-width="2"/>
+                   <!-- Angle Labels -->
+                   <text x="48" y="72" font-size="12" font-weight="700">68°</text>
+                   <text x="116" y="70" font-size="12" font-weight="700">b°</text>
+                   <text x="242" y="65" font-size="12" font-weight="700">46°</text>
+                 </svg>
+               </div>
+               Berdasarkan gambar tersebut, berapa nilai b?`,
+        options: [
+          { key: 'A', label: '46' },
+          { key: 'B', label: '68' },
+          { key: 'C', label: '112' },
+          { key: 'D', label: '134' }
+        ],
+        answer: 'A'
+      },
+      // 19
+      {
+        num: 19,
+        type: 'pg',
+        text: `Pak Anton baru saja membangun rumah dan akan memasang pagar tangga di kedua sisi (garis putus-putus). Setiap anak tangga memiliki tinggi yang sama yaitu <strong>25 cm</strong>. Terdapat <strong>8 anak tangga</strong> dengan panjang alas mendatar <strong>150 cm</strong>.
+               <div class="my-3">
+                 <svg viewBox="0 0 320 190" class="w-full max-w-sm mx-auto bg-slate-50 border border-slate-200 rounded-xl">
+                   <!-- Steps -->
+                   <polyline points="40,40 70,40 70,55 100,55 100,70 130,70 130,85 160,85 160,100 190,100 190,115 220,115 220,130 250,130 250,145 280,145 280,160"
+                             fill="none" stroke="#b45309" stroke-width="2"/>
+                   <line x1="40" y1="40" x2="40" y2="140" stroke="#78350f" stroke-width="1.5"/>
+                   <line x1="40" y1="140" x2="280" y2="160" stroke="#78350f" stroke-width="1.5"/>
+                   <!-- Dashed railing -->
+                   <line x1="45" y1="18" x2="265" y2="128" stroke="#0f172a" stroke-width="4" stroke-dasharray="10,6"/>
+                   <line x1="95" y1="10" x2="295" y2="112" stroke="#0f172a" stroke-width="4" stroke-dasharray="10,6"/>
+                   <!-- Vertical yellow posts -->
+                   <line x1="45" y1="18" x2="45" y2="40" stroke="#facc15" stroke-width="4"/>
+                   <line x1="265" y1="128" x2="265" y2="145" stroke="#facc15" stroke-width="4"/>
+                   <text x="145" y="176" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">150 cm (8 anak tangga × 25 cm tinggi)</text>
+                 </svg>
+               </div>
+               Tersedia 4 jenis bahan pagar tangga: kayu jati (6 m), kayu meranti (4 m), besi (5,5 m), dan aluminium (4,5 m). Jenis bahan apa yang harus dipilih Pak Anton agar cukup untuk membuat kedua sisi pagar tangga dan memiliki sisa paling sedikit?`,
+        options: [
+          { key: 'A', label: 'Pagar kayu jati' },
+          { key: 'B', label: 'Pagar kayu meranti' },
+          { key: 'C', label: 'Pagar besi' },
+          { key: 'D', label: 'Pagar alumunium' }
+        ],
+        answer: 'C'
+      },
+      // 20
+      {
+        num: 20,
+        type: 'pg',
+        text: `Perhatikan dua segitiga kongruen pada koordinat kartesius berikut:
+               <div class="my-3">
+                 <svg viewBox="0 0 320 200" class="w-full max-w-md mx-auto bg-white border border-slate-300 rounded-xl">
+                   <!-- Grid -->
+                   ${Array.from({length:17},(_,i)=>`<line x1="${i*20}" y1="0" x2="${i*20}" y2="200" stroke="#e2e8f0" stroke-width="1"/>`).join('')}
+                   ${Array.from({length:11},(_,i)=>`<line x1="0" y1="${i*20}" x2="320" y2="${i*20}" stroke="#e2e8f0" stroke-width="1"/>`).join('')}
+                   <!-- Axes (origin at 160,160) -->
+                   <line x1="160" y1="0" x2="160" y2="200" stroke="#475569" stroke-width="1.5"/>
+                   <line x1="0" y1="160" x2="320" y2="160" stroke="#475569" stroke-width="1.5"/>
+                   <!-- Triangle PQR: P(-6,9)->(40, -20? scaled 16px/unit origin 160,180) -->
+                   <polygon points="40,18 160,54 100,108" fill="#d97706" fill-opacity="0.18" stroke="#9a3412" stroke-width="2"/>
+                   <polygon points="160,54 280,90 220,144" fill="#d97706" fill-opacity="0.18" stroke="#9a3412" stroke-width="2"/>
+                   <circle cx="40" cy="18" r="3.5" fill="#2563eb"/><text x="30" y="16" font-size="10" font-weight="700" fill="#1e3a8a">P(-6,9)</text>
+                   <circle cx="160" cy="54" r="4" fill="#2563eb"/><text x="160" y="45" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">Q=K(0,7)</text>
+                   <circle cx="100" cy="108" r="3.5" fill="#2563eb"/><text x="90" y="122" font-size="10" font-weight="700" fill="#1e3a8a">R(-3,4)</text>
+                   <circle cx="280" cy="90" r="3.5" fill="#2563eb"/><text x="275" y="82" text-anchor="end" font-size="10" font-weight="700" fill="#1e3a8a">L(6,5)</text>
+                   <circle cx="220" cy="144" r="3.5" fill="#2563eb"/><text x="225" y="156" font-size="10" font-weight="700" fill="#1e3a8a">M(3,2)</text>
+                 </svg>
+               </div>
+               Diketahui titik Q = titik K. Segitiga PQR akan ditranslasikan oleh <strong>T = (−4, −2)</strong>. Bayangan segitiga PQR dan segitiga KLM akan saling ....`,
+        options: [
+          { key: 'A', label: 'tegak lurus' },
+          { key: 'B', label: 'berpotongan' },
+          { key: 'C', label: 'sejajar' },
+          { key: 'D', label: 'berhimpit' }
+        ],
+        answer: 'C'
+      },
+      // 21
+      {
+        num: 21,
+        type: 'pg',
+        text: `Perhatikan gambar juring pada lingkaran di bawah ini! (Diameter = 14 cm)
+               <div class="my-3">
+                 <svg viewBox="0 0 220 220" class="w-48 h-48 mx-auto">
+                   <circle cx="110" cy="110" r="95" fill="#fff" stroke="#0f172a" stroke-width="3"/>
+                   <!-- Sector B: 90 deg (top right) -->
+                   <path d="M110,110 L110,15 A95,95 0 0,1 205,110 Z" fill="#2563eb"/>
+                   <text x="155" y="75" font-size="22" font-weight="800" fill="#0f172a">B</text>
+                   <!-- Sector A: 70 deg (top left from 180 to 250) -->
+                   <path d="M110,110 L15,110 A95,95 0 0,1 77.5,20.7 Z" fill="#c09662"/>
+                   <text x="62" y="72" font-size="22" font-weight="800" fill="#0f172a">A</text>
+                   <text x="86" y="102" font-size="11" font-weight="700">70°</text>
+                   <!-- Sector C: 35 deg (bottom left from 180 to 145? down left) -->
+                   <path d="M110,110 L21,142 A95,95 0 0,0 55,187 Z" fill="#cbd5b1"/>
+                   <text x="60" y="156" font-size="20" font-weight="800" fill="#0f172a">C</text>
+                   <text x="82" y="128" font-size="11" font-weight="700">35°</text>
+                   <!-- Right angle mark -->
+                   <polyline points="110,98 122,98 122,110" fill="none" stroke="#0f172a" stroke-width="2"/>
+                   <!-- Diameter line -->
+                   <line x1="115" y1="20" x2="115" y2="200" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="4,3"/>
+                   <text x="122" y="130" font-size="11" font-weight="800">14 cm</text>
+                   <circle cx="110" cy="110" r="3" fill="#0f172a"/>
+                 </svg>
+               </div>
+               Manakah pernyataan yang benar di bawah ini terkait luas juring A, B, dan C?`,
+        options: [
+          { key: 'A', label: 'Luas juring B dua kali dari luas juring C' },
+          { key: 'B', label: 'Luas juring C setengah dari luas juring A' },
+          { key: 'C', label: 'Luas juring A tiga kali dari luas juring B' },
+          { key: 'D', label: 'Luas juring B dua kali dari luas juring A' }
+        ],
+        answer: 'B'
+      },
+      // 22
+      {
+        num: 22,
+        type: 'pg',
+        text: `Perhatikan dua persegi panjang sebangun berikut:
+               <div class="my-3 flex items-end justify-center gap-8">
+                 <div class="flex items-center gap-2">
+                   <div class="text-xs font-bold [writing-mode:vertical-rl] rotate-180">20 cm</div>
+                   <div class="w-24 h-32 bg-amber-500 border border-slate-700 rounded-sm shadow flex items-center justify-center text-white text-xs font-bold">L = 320 cm²</div>
+                 </div>
+                 <div class="flex items-center gap-2">
+                   <div class="text-xs font-bold [writing-mode:vertical-rl] rotate-180">5 cm</div>
+                   <div class="w-10 h-12 bg-amber-500 border border-slate-700 rounded-sm shadow"></div>
+                 </div>
+               </div>
+               Diketahui luas persegi panjang yang lebih besar adalah 320 cm² dan kedua persegi panjang tersebut sebangun. Berapakah <strong>keliling</strong> persegi panjang yang lebih kecil?`,
+        options: [
+          { key: 'A', label: '9 cm' },
+          { key: 'B', label: '18 cm' },
+          { key: 'C', label: '20 cm' },
+          { key: 'D', label: '72 cm' }
+        ],
+        answer: 'B'
+      },
+      // 23
+      {
+        num: 23,
+        type: 'pgk',
+        text: `Pak Dodi adalah pemasok minyak goreng curah di Pasar Maju. Terdapat dua jenis minyak goreng curah yang dijual Pak Dodi yakni jenis A dan jenis B:
+               ${tangkiMinyakSVG}
+               Minyak <strong>jenis B</strong> pada tangki yang berisi penuh akan dikemas di botol dan di jeriken. Sebanyak <strong>300 botol</strong> berukuran 2 liter sudah diisi minyak curah jenis B dari tangki tersebut. Sisa minyak akan dikemas ke dalam <strong>jeriken berukuran 5 liter</strong>. Bagaimana perbandingan banyak kemasan botol dan jeriken?
+               <p class="text-xs font-bold text-blue-700 mt-1">Pilihlah semua jawaban benar! (Jawaban benar lebih dari satu)</p>`,
+        options: [
+          { key: 'A', label: 'Jumlah kemasan botol lebih banyak dari pada jeriken.' },
+          { key: 'B', label: 'Total kemasan botol dan jeriken yang terisi adalah 532.' },
+          { key: 'C', label: 'Sisa minyak di tangki cukup untuk mengisi 1 kemasan botol.' },
+          { key: 'D', label: 'Banyak kemasan jeriken yang terisi minyak adalah 332.' }
+        ],
+        answer: ['A', 'B']
+      },
+      // 24
+      {
+        num: 24,
+        type: 'matrix',
+        text: `Perhatikan kembali ukuran tangki minyak Pak Dodi:
+               ${tangkiMinyakSVG}
+               Pak Angga membawa jeriken berukuran <strong>25 liter</strong>, sedangkan Bu Susi membawa jeriken berukuran <strong>30 liter</strong>. Mereka membeli seluruh minyak (1 tangki A dan 1 tangki B) tanpa sisa, seluruh jeriken berisi penuh, dan masing-masing mendapatkan kedua jenis minyak. Tentukan <strong>Mungkin</strong> atau <strong>Tidak Mungkin</strong> setiap pernyataan berikut!`,
+        columns: ['Mungkin', 'Tidak Mungkin'],
+        rows: [
+          { label: 'Bu Susi membawa pulang sebanyak 32 jeriken minyak jenis A dan 22 jeriken minyak jenis B.', answer: 'Tidak Mungkin' },
+          { label: 'Pak Angga membawa pulang minyak 24 jeriken minyak jenis A dan 44 jeriken minyak jenis B.', answer: 'Mungkin' },
+          { label: 'Bu Susi membawa pulang 21 jeriken minyak jenis A dan Pak Angga membawa 40 jeriken minyak jenis B.', answer: 'Tidak Mungkin' }
+        ]
+      },
+      // 25
+      {
+        num: 25,
+        type: 'pg',
+        text: `Berikut adalah data produksi karet dan kelapa di Indonesia tahun 2018–2024 (dalam juta ton):
+               <div class="overflow-x-auto my-3">
+                 <table class="w-full max-w-md mx-auto border border-amber-300 text-xs sm:text-sm text-center">
+                   <thead class="bg-amber-300 font-bold text-slate-900">
+                     <tr><th class="border border-amber-400 px-3 py-1.5">Tahun</th><th class="border border-amber-400 px-3 py-1.5">Karet</th><th class="border border-amber-400 px-3 py-1.5">Kelapa</th></tr>
+                   </thead>
+                   <tbody class="bg-amber-50">
+                     <tr><td class="border border-amber-200 py-1">2018</td><td class="border border-amber-200 py-1">3.68</td><td class="border border-amber-200 py-1">2.83</td></tr>
+                     <tr><td class="border border-amber-200 py-1">2019</td><td class="border border-amber-200 py-1">3.50</td><td class="border border-amber-200 py-1">2.83</td></tr>
+                     <tr><td class="border border-amber-200 py-1">2020</td><td class="border border-amber-200 py-1">3.30</td><td class="border border-amber-200 py-1">2.81</td></tr>
+                     <tr><td class="border border-amber-200 py-1">2021</td><td class="border border-amber-200 py-1">3.12</td><td class="border border-amber-200 py-1">2.85</td></tr>
+                     <tr><td class="border border-amber-200 py-1">2022</td><td class="border border-amber-200 py-1">2.95</td><td class="border border-amber-200 py-1">2.86</td></tr>
+                     <tr><td class="border border-amber-200 py-1">2023</td><td class="border border-amber-200 py-1">2.75</td><td class="border border-amber-200 py-1">2.90</td></tr>
+                     <tr><td class="border border-amber-200 py-1">2024</td><td class="border border-amber-200 py-1">2.60</td><td class="border border-amber-200 py-1">2.89</td></tr>
+                   </tbody>
+                 </table>
+               </div>
+               Berdasarkan data di atas, diagram garis manakah yang menunjukkan penyajian data dari salah satu hasil produksi karet atau kelapa di Indonesia?`,
+        options: [
+          { key: 'A', label: lineChartSVG([6.51, 6.33, 6.11, 5.97, 5.81, 5.65, 5.49], 5.4, 6.6) },
+          { key: 'B', label: lineChartSVG([6.51, 5.49, 5.65, 5.81, 5.97, 6.11, 6.33], 5.4, 6.6) },
+          { key: 'C', label: lineChartSVG([2.83, 2.89, 2.90, 2.86, 2.85, 2.81, 2.83], 2.8, 2.91) },
+          { key: 'D', label: lineChartSVG([3.68, 3.50, 3.30, 3.12, 2.95, 2.75, 2.60], 0, 4) }
+        ],
+        answer: 'D'
+      },
+      // 26
+      {
+        num: 26,
+        type: 'pg',
+        text: `Selama 12 minggu, waktu bermain game online Tory terus dipantau oleh kedua orang tuanya dan dilaporkan ke dokter:
+               ${toryBarChartSVG}
+               Dalam 12 minggu terakhir, Tory <strong>paling sering</strong> menghabiskan waktu untuk bermain game online setiap minggunya yaitu selama ....`,
+        options: [
+          { key: 'A', label: '10 jam' },
+          { key: 'B', label: '14 jam' },
+          { key: 'C', label: '20 jam' },
+          { key: 'D', label: '22 jam' }
+        ],
+        answer: 'B'
+      },
+      // 27
+      {
+        num: 27,
+        type: 'pgk',
+        text: `Dokter menetapkan batas waktu maksimal bermain adalah <strong>7 jam/minggu</strong> dan memantau rata-rata durasi setiap 4 minggu sebagai berikut:
+               ${toryBarChartSVG}
+               <div class="flex flex-wrap items-center justify-center gap-2 my-3 text-xs font-bold">
+                 <span class="bg-lime-100 border border-lime-500 px-2.5 py-2 rounded">4 Minggu Pertama</span>
+                 <span class="text-amber-500">➜ Fase 1 ➜</span>
+                 <span class="bg-lime-100 border border-lime-500 px-2.5 py-2 rounded">4 Minggu Kedua</span>
+                 <span class="text-amber-500">➜ Fase 2 ➜</span>
+                 <span class="bg-lime-100 border border-lime-500 px-2.5 py-2 rounded">4 Minggu Ketiga</span>
+                 <span class="text-amber-500">➜ Fase Akhir ➜</span>
+                 <span class="bg-lime-100 border border-lime-500 px-2.5 py-2 rounded">Batas (7 jam)</span>
+               </div>
+               Apakah yang terjadi pada Tory selama fase penyembuhan?
+               <p class="text-xs font-bold text-blue-700 mt-1">Pilihlah semua jawaban yang benar! (Jawaban benar lebih dari satu)</p>`,
+        options: [
+          { key: 'A', label: 'Fase pertama berkurang 5,5 jam.' },
+          { key: 'B', label: 'Fase kedua berkurang 2,25 jam.' },
+          { key: 'C', label: 'Fase akhir berkurang 5,25 jam.' },
+          { key: 'D', label: 'Fase penyembuhan berkurang 8 jam.' }
+        ],
+        answer: ['A', 'D']
+      },
+      // 28
+      {
+        num: 28,
+        type: 'pg',
+        text: `Suatu paket terdiri dari 20 kotak misteri berisi figur karakter <strong>Saka</strong> dan <strong>Kirana</strong>:
+               <div class="flex justify-center gap-8 my-4">
+                 <div class="text-center bg-emerald-50 border border-emerald-200 rounded-xl px-6 py-3">
+                   <div class="font-extrabold text-slate-800">Saka</div>
+                   <div class="text-5xl my-1">🧚‍♂️</div>
+                   <div class="font-bold text-emerald-700 text-sm">8 buah</div>
+                 </div>
+                 <div class="text-center bg-lime-50 border border-lime-200 rounded-xl px-6 py-3">
+                   <div class="font-extrabold text-slate-800">Kirana</div>
+                   <div class="text-5xl my-1">🧚‍♀️</div>
+                   <div class="font-bold text-lime-700 text-sm">12 buah</div>
+                 </div>
+               </div>
+               Riana mengambil 3 kotak misteri secara acak dan ternyata ia mendapatkan <strong>1 buah Saka</strong> dan <strong>2 buah Kirana</strong>. Kemudian, Santi akan mengambil 1 kotak misteri. Berapakah peluang Santi mendapatkan Saka?`,
+        options: [
+          { key: 'A', label: '<span class="frac"><span class="num">7</span><span class="den">20</span></span>' },
+          { key: 'B', label: '<span class="frac"><span class="num">8</span><span class="den">20</span></span>' },
+          { key: 'C', label: '<span class="frac"><span class="num">8</span><span class="den">17</span></span>' },
+          { key: 'D', label: '<span class="frac"><span class="num">7</span><span class="den">17</span></span>' }
+        ],
+        answer: 'D'
+      },
+      // 29
+      {
+        num: 29,
+        type: 'pg',
+        text: `Penetasan telur puyuh berlangsung selama <strong>18 hari</strong> terhitung dari awal masuknya telur ke dalam mesin tetas. Berikut rincian usia telur di mesin tetas saat ini:
+               <div class="overflow-x-auto my-3">
+                 <table class="w-full max-w-sm mx-auto border border-slate-300 text-sm text-center">
+                   <thead class="bg-blue-50 font-bold text-slate-800">
+                     <tr><th class="border border-slate-300 px-3 py-1.5">Usia Telur di Dalam Mesin</th><th class="border border-slate-300 px-3 py-1.5">Banyak Telur</th></tr>
+                   </thead>
+                   <tbody>
+                     <tr><td class="border border-slate-300 py-1.5">2 hari</td><td class="border border-slate-300 py-1.5 font-semibold">20</td></tr>
+                     <tr class="bg-slate-50"><td class="border border-slate-300 py-1.5">4 hari</td><td class="border border-slate-300 py-1.5 font-semibold">35</td></tr>
+                     <tr><td class="border border-slate-300 py-1.5">6 hari</td><td class="border border-slate-300 py-1.5 font-semibold">30</td></tr>
+                     <tr class="bg-slate-50"><td class="border border-slate-300 py-1.5">8 hari</td><td class="border border-slate-300 py-1.5 font-semibold">15</td></tr>
+                   </tbody>
+                 </table>
+               </div>
+               Jika satu telur dipilih secara acak, berapakah peluang telur tersebut akan <strong>menetas dalam 10 hari ke depan</strong>?`,
+        options: [
+          { key: 'A', label: '<span class="frac"><span class="num">3</span><span class="den">20</span></span>' },
+          { key: 'B', label: '<span class="frac"><span class="num">1</span><span class="den">15</span></span>' },
+          { key: 'C', label: '<span class="frac"><span class="num">1</span><span class="den">10</span></span>' },
+          { key: 'D', label: '<span class="frac"><span class="num">1</span><span class="den">8</span></span>' }
+        ],
+        answer: 'A'
+      },
+      // 30
+      {
+        num: 30,
+        type: 'pgk',
+        text: `Seorang guru menyiapkan sejumlah kertas soal ujian yang digulung dan dimasukkan ke dalam sebuah kotak. Setiap kertas berisi kode soal <strong>A, B, atau C</strong>.
+               <div class="my-3 flex justify-center">
+                 <div class="flex items-center gap-4 bg-emerald-800 text-white px-6 py-4 rounded-2xl border-4 border-amber-700 shadow-md">
+                   <div class="text-center"><div class="italic font-serif text-lg">Ujian</div><div class="italic font-serif text-lg">Matematika</div></div>
+                   <div class="bg-white text-slate-900 rounded-xl px-3 py-1.5 text-xs font-extrabold">Kode Soal A, B atau C</div>
+                 </div>
+               </div>
+               Diketahui jumlah kertas kode A lebih sedikit daripada kode B (<strong>A &lt; B</strong>). Guru kemudian mengambil <strong>3 kertas dengan kode yang sama</strong> dari dalam kotak. Setelah pengambilan, jumlah seluruh kertas tersisa menjadi <strong>28 lembar</strong> dan jumlah kode B lebih banyak daripada kode C (<strong>B &gt; C</strong>). Jika diambil satu kertas secara acak dari kotak tersebut, peluang terambilnya kode C adalah <strong>2/7</strong>.<br>
+               Berapakah kemungkinan jumlah kertas soal ujian kode B mula-mula?
+               <p class="text-xs font-bold text-blue-700 mt-1">Pilihlah semua jawaban benar! (Jawaban benar lebih dari satu)</p>`,
+        options: [
+          { key: 'A', label: '10 lembar' },
+          { key: 'B', label: '11 lembar' },
+          { key: 'C', label: '12 lembar' },
+          { key: 'D', label: '14 lembar' }
+        ],
+        answer: ['B', 'C', 'D']
       }
-      html += `<label class="opt-item ${cls}" onclick="selectMCQ(${i})">
-        <input type="radio" name="q${q.id}" ${answers[current]===i?'checked':''}>
-        <span class="opt-label">${letters[i]}.</span>
-        <span>${opt}</span>
-      </label>`;
-    });
-    html += `</div>`;
-  } else if (q.type === 'mcma') {
-    const letters = ['A','B','C','D'];
-    const curArr = Array.isArray(answers[current]) ? answers[current] : [];
-    html += `<div class="options-list">`;
-    q.options.forEach((opt, i) => {
-      const sel = curArr.includes(i);
-      let cls = sel ? 'selected' : '';
-      if (checked[current]) {
-        if (q.answer.includes(i)) cls = 'correct';
-        else if (sel) cls = 'wrong';
+    ];
+
+    // ---------- STATE ----------
+    let currentIndex = 0;
+    let userAnswers = {}; // { [index]: 'A' | ['A','D'] | {0:'Benar',1:'Salah'} }
+    let raguStatus = {};  // { [index]: boolean }
+    let timerInterval = null;
+    let totalSeconds = 75 * 60;
+    let remainingSeconds = 75 * 60;
+    let pesertaNama = 'Peserta TKA';
+
+    // ---------- SETUP ----------
+    function setWaktu(menit) {
+      document.getElementById('inputWaktu').value = menit;
+    }
+
+    function mulaiUjian() {
+      const nama = document.getElementById('inputNama').value.trim();
+      const menit = parseInt(document.getElementById('inputWaktu').value, 10);
+      const err = document.getElementById('setupError');
+
+      if (!nama) {
+        err.textContent = 'Mohon masukkan nama peserta terlebih dahulu.';
+        err.classList.remove('hidden');
+        return;
       }
-      html += `<label class="opt-item ${cls}">
-        <input type="checkbox" ${sel?'checked':''} onchange="toggleMCMA(${i})">
-        <span class="opt-label">${letters[i]}.</span>
-        <span>${opt}</span>
-      </label>`;
-    });
-    html += `</div>`;
-  } else if (q.type === 'matrix') {
-    const curArr = Array.isArray(answers[current]) ? answers[current] : new Array(q.rows.length).fill(null);
-    html += `<table class="matrix-table"><thead><tr><th>Pernyataan</th><th>${q.cols[0]}</th><th>${q.cols[1]}</th></tr></thead><tbody>`;
-    q.rows.forEach((r, ri) => {
-      let rcls = '';
-      if (checked[current]) rcls = curArr[ri] === r.ans ? 'row-correct' : 'row-wrong';
-      html += `<tr class="${rcls}">
-        <td>${r.text}</td>
-        <td><input type="radio" name="m_${q.id}_${ri}" ${curArr[ri]===0?'checked':''} onchange="selectMatrix(${ri}, 0)"></td>
-        <td><input type="radio" name="m_${q.id}_${ri}" ${curArr[ri]===1?'checked':''} onchange="selectMatrix(${ri}, 1)"></td>
-      </tr>`;
-    });
-    html += `</tbody></table>`;
-  }
+      if (isNaN(menit) || menit < 1) {
+        err.textContent = 'Batas waktu minimal adalah 1 menit.';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      pesertaNama = nama;
+      totalSeconds = menit * 60;
+      remainingSeconds = totalSeconds;
+      currentIndex = 0;
+      userAnswers = {};
+      raguStatus = {};
 
-  if (checked[current]) {
-    const ok = isQuestionCorrect(current);
-    html += `<div class="feedback-box show ${ok?'correct':'wrong'}">
-      <strong class="fb-title">${ok ? '✓ Jawaban Kamu BENAR!' : '✗ Jawaban Kamu BELUM TEPAT'}</strong>
-      <div><strong>Pembahasan:</strong> ${q.exp}</div>
-    </div>`;
-  }
+      document.getElementById('headerNama').textContent = pesertaNama;
+      document.getElementById('setupScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('examScreen').classList.remove('hidden');
 
-  html += `</div>`;
-  document.getElementById('questionContainer').innerHTML = html;
-  document.getElementById('btnPrev').disabled = current === 0;
-  document.getElementById('btnNext').style.display = current === questions.length - 1 ? 'none' : 'inline-block';
-  document.getElementById('btnFinish').style.display = current === questions.length - 1 ? 'inline-block' : 'none';
-  document.getElementById('btnFlag').textContent = flags[current] ? 'Hapus Ragu' : 'Ragu-ragu';
-}
+      renderQuestion();
+      startTimer();
+    }
 
-function selectMCQ(i) { answers[current] = i; checked[current] = false; renderQ(); }
-function toggleMCMA(i) {
-  let arr = Array.isArray(answers[current]) ? [...answers[current]] : [];
-  if (arr.includes(i)) arr = arr.filter(x => x !== i); else arr.push(i);
-  answers[current] = arr.length ? arr : null;
-  checked[current] = false;
-  renderQ();
-}
-function selectMatrix(ri, val) {
-  let arr = Array.isArray(answers[current]) ? [...answers[current]] : new Array(questions[current].rows.length).fill(null);
-  arr[ri] = val;
-  answers[current] = arr;
-  checked[current] = false;
-  renderQ();
-}
-function checkCurrentAnswer() {
-  if (answers[current] === null) { alert('Silakan pilih jawaban terlebih dahulu.'); return; }
-  checked[current] = true;
-  renderQ();
-}
-function toggleFlag() { flags[current] = !flags[current]; renderQ(); }
-function nextQ() { if (current < questions.length - 1) { current++; renderQ(); window.scrollTo(0,0); } }
-function prevQ() { if (current > 0) { current--; renderQ(); window.scrollTo(0,0); } }
+    // ---------- TIMER ----------
+    function formatTime(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+    }
 
-function toggleGrid() {
-  const modal = document.getElementById('gridModal');
-  modal.classList.toggle('open');
-  if (modal.classList.contains('open')) {
-    const g = document.getElementById('numGrid');
-    g.innerHTML = '';
-    questions.forEach((q, i) => {
-      const b = document.createElement('button');
-      b.className = 'num-btn';
-      b.textContent = q.id;
-      if (i === current) b.classList.add('current');
-      if (checked[i]) b.classList.add(isQuestionCorrect(i) ? 'is-correct' : 'is-wrong');
-      else if (flags[i]) b.classList.add('flagged');
-      else if (answers[i] !== null) b.classList.add('answered');
-      b.onclick = () => { current = i; toggleGrid(); renderQ(); window.scrollTo(0,0); };
-      g.appendChild(b);
-    });
-  }
-}
+    function startTimer() {
+      clearInterval(timerInterval);
+      document.getElementById('timerDisplay').textContent = formatTime(remainingSeconds);
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        const el = document.getElementById('timerDisplay');
+        el.textContent = formatTime(Math.max(0, remainingSeconds));
+        if (remainingSeconds <= 300) el.classList.add('text-rose-600');
+        else el.classList.remove('text-rose-600');
 
-function finishExam() {
-  clearInterval(timerInt);
-  let correctCount = 0;
-  questions.forEach((_, i) => {
-    checked[i] = true;
-    if (isQuestionCorrect(i)) correctCount++;
-  });
-  const score = Math.round((correctCount / questions.length) * 100);
-  document.getElementById('examScreen').style.display = 'none';
-  document.getElementById('resultScreen').style.display = 'block';
-  document.getElementById('finalScore').textContent = score;
-  document.getElementById('resultSummary').textContent = `Kamu menjawab benar ${correctCount} dari ${questions.length} soal.`;
-}
+        if (remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          submitExam('Waktu Habis (Auto-Submit)');
+        }
+      }, 1000);
+    }
 
-function reviewExam() {
-  document.getElementById('resultScreen').style.display = 'none';
-  document.getElementById('examScreen').style.display = 'block';
-  current = 0;
-  renderQ();
-}
-</script>
+    // ---------- FONT SIZE ----------
+    function setFontSize(size) {
+      const area = document.getElementById('questionArea');
+      area.classList.remove('font-sm-mode', 'font-md-mode', 'font-lg-mode');
+      area.classList.add(`font-${size}-mode`);
+
+      ['Sm', 'Md', 'Lg'].forEach(s => {
+        const btn = document.getElementById(`fontBtn${s}`);
+        btn.classList.remove('bg-blue-50', 'text-blue-700', 'border', 'border-blue-200');
+        btn.classList.add('text-slate-500');
+      });
+      const active = document.getElementById(`fontBtn${size.charAt(0).toUpperCase() + size.slice(1)}`);
+      active.classList.add('bg-blue-50', 'text-blue-700', 'border', 'border-blue-200');
+      active.classList.remove('text-slate-500');
+    }
+
+    // ---------- RENDER QUESTION ----------
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      document.getElementById('currentNumDisplay').textContent = q.num;
+
+      const area = document.getElementById('questionArea');
+      let inputHTML = '';
+
+      if (q.type === 'pg') {
+        const selected = userAnswers[currentIndex] || '';
+        inputHTML = `<div class="mt-5 space-y-2.5">
+          ${q.options.map(opt => {
+            const checked = selected === opt.key;
+            return `
+              <label class="flex items-start gap-3 p-3 rounded-xl border ${checked ? 'border-blue-500 bg-blue-50/70' : 'border-slate-200 hover:bg-slate-50'} cursor-pointer transition">
+                <input type="radio" name="q_${q.num}" value="${opt.key}" ${checked ? 'checked' : ''}
+                  onchange="savePG('${opt.key}')"
+                  class="mt-1 w-4 h-4 text-blue-600 focus:ring-blue-500 shrink-0" />
+                <div class="flex-1 flex items-center gap-2">
+                  <span class="font-bold text-slate-700">${opt.key}.</span>
+                  <div class="text-slate-800">${opt.label}</div>
+                </div>
+              </label>
+            `;
+          }).join('')}
+        </div>`;
+      } else if (q.type === 'pgk') {
+        const selectedArr = userAnswers[currentIndex] || [];
+        inputHTML = `<div class="mt-5 space-y-2.5">
+          ${q.options.map(opt => {
+            const checked = selectedArr.includes(opt.key);
+            return `
+              <label class="flex items-start gap-3 p-3 rounded-xl border ${checked ? 'border-blue-500 bg-blue-50/70' : 'border-slate-200 hover:bg-slate-50'} cursor-pointer transition">
+                <input type="checkbox" value="${opt.key}" ${checked ? 'checked' : ''}
+                  onchange="savePGK('${opt.key}', this.checked)"
+                  class="mt-1 w-4 h-4 rounded text-blue-600 focus:ring-blue-500 shrink-0" />
+                <div class="flex-1 flex items-center gap-2">
+                  <span class="font-bold text-slate-700">${opt.key}.</span>
+                  <div class="text-slate-800">${opt.label}</div>
+                </div>
+              </label>
+            `;
+          }).join('')}
+        </div>`;
+      } else if (q.type === 'matrix') {
+        const ansObj = userAnswers[currentIndex] || {};
+        inputHTML = `
+          <div class="mt-5 overflow-x-auto">
+            <table class="w-full border-collapse border border-slate-300 rounded-xl overflow-hidden text-sm">
+              <thead>
+                <tr class="bg-blue-50 text-slate-800">
+                  <th class="border border-slate-300 px-4 py-3 text-left font-bold">Pernyataan</th>
+                  ${q.columns.map(col => `<th class="border border-slate-300 px-3 py-3 text-center font-bold w-28 sm:w-36">${col}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody>
+                ${q.rows.map((r, rIdx) => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="border border-slate-300 px-4 py-3">${r.label}</td>
+                    ${q.columns.map(col => {
+                      const isChecked = ansObj[rIdx] === col;
+                      return `
+                        <td class="border border-slate-300 text-center align-middle">
+                          <label class="flex items-center justify-center w-full h-full py-3 cursor-pointer">
+                            <input type="radio" name="mat_${q.num}_${rIdx}" value="${col}" ${isChecked ? 'checked' : ''}
+                              onchange="saveMatrix(${rIdx}, '${col}')"
+                              class="w-4 h-4 text-blue-600 focus:ring-blue-500" />
+                          </label>
+                        </td>
+                      `;
+                    }).join('')}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      area.innerHTML = `
+        <div class="text-slate-800 leading-relaxed">${q.text}</div>
+        ${inputHTML}
+      `;
+
+      // Update footer nav buttons
+      document.getElementById('btnPrev').disabled = currentIndex === 0;
+      document.getElementById('btnNextText').textContent = (currentIndex === questions.length - 1) ? 'Selesai Ujian' : 'Soal berikutnya';
+      const raguCheck = document.getElementById('raguCheckbox');
+      if (raguStatus[currentIndex]) {
+        raguCheck.innerHTML = '✓';
+        raguCheck.classList.add('bg-white', 'text-amber-600', 'font-bold');
+      } else {
+        raguCheck.innerHTML = '';
+        raguCheck.classList.remove('bg-white', 'text-amber-600', 'font-bold');
+      }
+    }
+
+    // ---------- SAVE ANSWERS ----------
+    function savePG(val) {
+      userAnswers[currentIndex] = val;
+      renderQuestion();
+    }
+    function savePGK(val, checked) {
+      let arr = userAnswers[currentIndex] ? [...userAnswers[currentIndex]] : [];
+      if (checked && !arr.includes(val)) arr.push(val);
+      if (!checked) arr = arr.filter(x => x !== val);
+      arr.sort();
+      userAnswers[currentIndex] = arr;
+      renderQuestion();
+    }
+    function saveMatrix(rowIdx, val) {
+      if (!userAnswers[currentIndex]) userAnswers[currentIndex] = {};
+      userAnswers[currentIndex][rowIdx] = val;
+    }
+
+    function isAnswered(idx) {
+      const q = questions[idx];
+      const a = userAnswers[idx];
+      if (!a) return false;
+      if (q.type === 'pg') return typeof a === 'string' && a.length > 0;
+      if (q.type === 'pgk') return Array.isArray(a) && a.length > 0;
+      if (q.type === 'matrix') return Object.keys(a).length === q.rows.length;
+      return false;
+    }
+
+    // ---------- NAVIGATION ----------
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    }
+    function nextQuestion() {
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        openFinishModal();
+      }
+    }
+    function toggleRagu() {
+      raguStatus[currentIndex] = !raguStatus[currentIndex];
+      renderQuestion();
+    }
+
+    // ---------- MODALS ----------
+    function openDaftarSoal() {
+      const grid = document.getElementById('daftarSoalGrid');
+      let answeredCount = 0;
+      let raguCount = 0;
+      grid.innerHTML = questions.map((q, idx) => {
+        const ans = isAnswered(idx);
+        const ragu = !!raguStatus[idx];
+        if (ans) answeredCount++;
+        if (ragu) raguCount++;
+        let cls = 'bg-white border-2 border-slate-300 text-slate-800 hover:border-blue-400';
+        if (ragu) cls = 'bg-amber-400 border-2 border-amber-500 text-slate-900';
+        else if (ans) cls = 'bg-blue-600 border-2 border-blue-700 text-white';
+        const ring = idx === currentIndex ? 'ring-2 ring-offset-2 ring-blue-500' : '';
+        return `
+          <button type="button" onclick="jumpTo(${idx})"
+            class="h-11 rounded-xl font-bold text-sm transition ${cls} ${ring}">
+            ${q.num}
+          </button>
+        `;
+      }).join('');
+      document.getElementById('progressSummary').textContent = `Terjawab: ${answeredCount}/30 • Ragu-ragu: ${raguCount}`;
+      document.getElementById('daftarSoalModal').classList.remove('hidden');
+    }
+    function closeDaftarSoal() {
+      document.getElementById('daftarSoalModal').classList.add('hidden');
+    }
+    function jumpTo(idx) {
+      currentIndex = idx;
+      renderQuestion();
+      closeDaftarSoal();
+    }
+
+    function openInfoModal() { document.getElementById('infoModal').classList.remove('hidden'); }
+    function closeInfoModal() { document.getElementById('infoModal').classList.add('hidden'); }
+
+    function openFinishModal() {
+      let answered = 0, ragu = 0;
+      questions.forEach((_, idx) => {
+        if (isAnswered(idx)) answered++;
+        if (raguStatus[idx]) ragu++;
+      });
+      document.getElementById('finishStats').innerHTML = `
+        <div>• Soal sudah dijawab: <strong>${answered} dari 30</strong></div>
+        <div>• Soal belum dijawab: <strong>${30 - answered}</strong></div>
+        <div>• Ditandai ragu-ragu: <strong>${ragu}</strong></div>
+      `;
+      document.getElementById('finishModal').classList.remove('hidden');
+    }
+    function closeFinishModal() { document.getElementById('finishModal').classList.add('hidden'); }
+
+    // ---------- SCORING & RESULTS ----------
+    function evaluateQuestion(q, idx) {
+      const a = userAnswers[idx];
+      if (q.type === 'pg') {
+        return {
+          correct: a === q.answer,
+          userStr: a || '-',
+          keyStr: q.answer
+        };
+      }
+      if (q.type === 'pgk') {
+        const sortedUser = Array.isArray(a) ? [...a].sort() : [];
+        const sortedKey = [...q.answer].sort();
+        const isCorrect = JSON.stringify(sortedUser) === JSON.stringify(sortedKey);
+        return {
+          correct: isCorrect,
+          userStr: sortedUser.length ? sortedUser.join(', ') : '-',
+          keyStr: sortedKey.join(', ')
+        };
+      }
+      if (q.type === 'matrix') {
+        const ansObj = a || {};
+        let allMatch = true;
+        const userParts = [];
+        const keyParts = [];
+        q.rows.forEach((r, rIdx) => {
+          const uVal = ansObj[rIdx] || '-';
+          if (uVal !== r.answer) allMatch = false;
+          const short = v => v === '-' ? '-' : v.split(' ')[0];
+          userParts.push(`${String.fromCharCode(65 + rIdx)}: ${short(uVal)}`);
+          keyParts.push(`${String.fromCharCode(65 + rIdx)}: ${short(r.answer)}`);
+        });
+        return {
+          correct: allMatch,
+          userStr: userParts.join(' | '),
+          keyStr: keyParts.join(' | ')
+        };
+      }
+      return { correct: false, userStr: '-', keyStr: '-' };
+    }
+
+    function submitExam(reason) {
+      clearInterval(timerInterval);
+      closeFinishModal();
+      closeDaftarSoal();
+
+      let correctCount = 0;
+      const tbody = document.getElementById('reviewTableBody');
+      tbody.innerHTML = '';
+
+      const typeLabel = t => t === 'pg' ? 'Pilihan Ganda' : t === 'pgk' ? 'PG Kompleks' : 'Tabel Matriks';
+
+      questions.forEach((q, idx) => {
+        const res = evaluateQuestion(q, idx);
+        if (res.correct) correctCount++;
+        const tr = document.createElement('tr');
+        tr.className = res.correct ? 'bg-emerald-50/40' : 'bg-rose-50/30';
+        tr.innerHTML = `
+          <td class="px-4 py-3 text-center font-bold text-slate-800">${q.num}</td>
+          <td class="px-4 py-3 text-slate-600 text-xs font-medium">${typeLabel(q.type)}</td>
+          <td class="px-4 py-3 font-medium text-slate-800">${res.userStr}</td>
+          <td class="px-4 py-3 font-bold text-blue-700">${res.keyStr}</td>
+          <td class="px-4 py-3 text-center">
+            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold ${res.correct ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+              ${res.correct ? 'Benar' : 'Salah'}
+            </span>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const score = ((correctCount / questions.length) * 100).toFixed(1).replace(/\.0$/, '');
+      const used = Math.max(0, totalSeconds - remainingSeconds);
+
+      document.getElementById('resultNama').textContent = pesertaNama;
+      document.getElementById('scoreTotal').textContent = score;
+      document.getElementById('scoreCorrect').textContent = correctCount;
+      document.getElementById('scoreWrong').textContent = questions.length - correctCount;
+      document.getElementById('finishReason').textContent = reason;
+      document.getElementById('timeUsed').textContent = `Waktu terpakai: ${formatTime(used)}`;
+
+      document.getElementById('examScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function restartExam() {
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('setupScreen').classList.remove('hidden');
+    }
+  </script>
 </body>
 </html>
