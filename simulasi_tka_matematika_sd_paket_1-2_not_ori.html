@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi TKA Matematika SD - 30 Soal × 5 Variasi Angka</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f0f5fc; color: #1e293b; }
+    .font-display { font-family: 'Nunito', 'Inter', sans-serif; }
+    .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-weight: 700; line-height: 1.05; margin: 0 3px; font-size: 0.92em; }
+    .frac > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 3px 1px; }
+    .frac > span:last-child { padding: 1px 3px 0; }
+    .mixed-frac { display: inline-flex; align-items: center; vertical-align: middle; gap: 2px; font-weight: 700; }
+    @keyframes popIn { 0% { transform: scale(0.96); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .animate-pop { animation: popIn 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="bg-gradient-to-r from-[#0b4a8c] via-[#1363b8] to-[#1d78d6] text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-xl">🎓</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-extrabold text-sm sm:text-base uppercase tracking-wide">Simulasi TKA Matematika SD</h1>
+            <span class="hidden sm:inline-block text-[11px] font-bold bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full">30 SOAL × 5 VARIASI</span>
+          </div>
+          <p class="text-xs text-blue-100">Latihan Interaktif dengan Variasi Angka (150 Soal Total)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="bg-white/15 border border-white/20 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold flex items-center gap-2">
+          <span class="text-amber-300">★</span>
+          <span id="headerScore">Benar: 0</span>
+        </div>
+        <button onclick="toggleDrawer(true)" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow transition">
+          ☰ Daftar Soal
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- SUB-HEADER: VARIATION SWITCHER -->
+  <div class="bg-white border-b border-slate-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span id="qNumBadge" class="bg-blue-600 text-white font-display font-extrabold text-sm px-3 py-1 rounded-xl">Soal 1</span>
+        <span id="qTypeBadge" class="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">Pilihan Ganda</span>
+        <span id="qTopicBadge" class="hidden md:inline-block text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-100">Topik</span>
+      </div>
+
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <span class="text-xs font-bold text-slate-500 mr-1">Variasi Angka:</span>
+        <div id="varButtons" class="flex items-center gap-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-5">
+    <div class="bg-white rounded-3xl shadow-md border border-slate-200 p-5 sm:p-8 space-y-6">
+      <div class="space-y-3">
+        <div class="text-xs font-bold uppercase tracking-wider text-blue-600 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+          <span id="varLabel">Variasi 1 dari 5</span>
+        </div>
+        <div id="qStimulus" class="text-slate-800 text-base sm:text-lg leading-relaxed space-y-3"></div>
+      </div>
+
+      <div class="border-t border-dashed border-slate-200 pt-5 space-y-4">
+        <div id="qPrompt" class="font-bold text-slate-900 text-base sm:text-lg"></div>
+        <div id="qAnswerArea" class="space-y-3"></div>
+      </div>
+
+      <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center gap-3">
+        <button onclick="checkAnswer()" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold px-6 py-3 rounded-2xl shadow transition">
+          ✓ Cek Jawaban
+        </button>
+        <button onclick="nextVariation()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold px-4 py-3 rounded-2xl transition text-sm">
+          🔀 Ganti Variasi Berikutnya
+        </button>
+        <button onclick="resetCurrent()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-3 rounded-2xl transition text-sm">
+          ↺ Ulangi
+        </button>
+      </div>
+
+      <div id="feedbackBox" class="hidden rounded-2xl p-4 border-2 animate-pop"></div>
+    </div>
+
+    <!-- EXPLANATION CARD -->
+    <div id="explanationCard" class="hidden bg-amber-50/90 rounded-3xl border-2 border-amber-200 p-5 sm:p-6 animate-pop">
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+        <h3 class="font-display font-extrabold text-amber-950 text-base sm:text-lg">💡 Pembahasan & Kunci Jawaban</h3>
+        <span id="keyPill" class="text-xs font-bold bg-amber-200 text-amber-950 px-3 py-1 rounded-full"></span>
+      </div>
+      <div id="explanationBody" class="text-sm sm:text-base text-slate-800 leading-relaxed"></div>
+    </div>
+  </main>
+
+  <!-- FOOTER NAVIGATION -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 sticky bottom-0 z-30">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <button id="prevBtn" onclick="navigate(-1)" class="bg-rose-500 hover:bg-rose-600 disabled:opacity-40 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-full shadow transition">
+        ← Soal Sebelumnya
+      </button>
+      <div class="text-xs font-bold text-slate-500" id="footerCounter">1 / 30</div>
+      <button id="nextBtn" onclick="navigate(1)" class="bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-full shadow transition">
+        Soal Berikutnya →
+      </button>
+    </div>
+  </footer>
+
+  <!-- DRAWER MODAL -->
+  <div id="drawerOverlay" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) toggleDrawer(false)">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+        <div>
+          <h3 class="font-display font-extrabold text-lg text-slate-900">Daftar 30 Tipe Soal</h3>
+          <p class="text-xs text-slate-500">Klik nomor untuk berpindah. Setiap nomor memiliki 5 variasi angka.</p>
+        </div>
+        <button onclick="toggleDrawer(false)" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
+      </div>
+      <div id="drawerGrid" class="grid grid-cols-5 sm:grid-cols-6 gap-2 py-4 overflow-y-auto"></div>
+      <div class="pt-3 border-t border-slate-200 flex justify-between items-center text-xs font-bold text-slate-600">
+        <span id="drawerStats">Total skor benar: 0</span>
+        <button onclick="resetAll()" class="text-rose-600 hover:underline">Reset Semua Progres</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+function f(n, d) { return `<span class="frac"><span>${n}</span><span>${d}</span></span>`; }
+function mf(w, n, d) { return `<span class="mixed-frac"><span>${w}</span>${f(n, d)}</span>`; }
+
+/* Dataset: 30 questions, each with 5 variations (150 items total) */
+const DATA = [
+  {
+    id: 1, type: 'single', topic: 'Operasi Hitung Pecahan',
+    prompt: 'Hasil dari operasi hitung pecahan di atas adalah ....',
+    vars: [
+      { stim: `150% − 4 + 2 × 0,5 + ${f(1,3)} = ....`, opts: [{id:'A',html:f(5,6)},{id:'B',html:`−${f(7,6)}`},{id:'C',html:`−${f(1,6)}`},{id:'D',html:f(7,6)}], ans: 'B', exp: `1,5 − 4 + 1 + ${f(1,3)} = −1,5 + ${f(1,3)} = −${f(9,6)} + ${f(2,6)} = <strong>−${f(7,6)}</strong>.` },
+      { stim: `80% − 2 + 3 × 0,25 + ${f(1,2)} = ....`, opts: [{id:'A',html:f(1,20)},{id:'B',html:f(3,20)},{id:'C',html:f(9,20)},{id:'D',html:f(11,20)}], ans: 'A', exp: `0,8 − 2 + 0,75 + 0,5 = 0,05 = <strong>${f(1,20)}</strong>.` },
+      { stim: `140% − 3 + 2 × 1,25 + ${f(1,5)} = ....`, opts: [{id:'A',html:f(9,10)},{id:'B',html:f(11,10)},{id:'C',html:f(13,10)},{id:'D',html:f(7,5)}], ans: 'B', exp: `1,4 − 3 + 2,5 + 0,2 = 1,1 = <strong>${f(11,10)}</strong>.` },
+      { stim: `90% − 2 + 4 × 0,5 + ${f(1,4)} = ....`, opts: [{id:'A',html:f(21,20)},{id:'B',html:f(23,20)},{id:'C',html:f(11,4)},{id:'D',html:f(13,20)}], ans: 'B', exp: `0,9 − 2 + 2 + 0,25 = 1,15 = <strong>${f(23,20)}</strong>.` },
+      { stim: `160% − 5 + 2 × 0,75 + ${f(2,5)} = ....`, opts: [{id:'A',html:`−${f(3,2)}`},{id:'B',html:`−${f(1,2)}`},{id:'C',html:f(1,2)},{id:'D',html:f(3,2)}], ans: 'A', exp: `1,6 − 5 + 1,5 + 0,4 = −1,5 = <strong>−${f(3,2)}</strong>.` }
+    ]
+  },
+  {
+    id: 2, type: 'single', topic: 'Aritmetika Sosial & Diskon',
+    prompt: 'Harga buku gambar dan buku tulis setelah dikenakan diskon adalah ....',
+    vars: [
+      { stim: `Diskon toko <strong>20%</strong>. Harga buku gambar ${f(1,2)} harga komik, buku tulis <strong>0,8</strong> harga komik. Harga komik <strong>Rp30.000,00</strong>.`, opts: [{id:'A',html:'Rp28.800,00'},{id:'B',html:'Rp31.200,00'},{id:'C',html:'Rp34.000,00'},{id:'D',html:'Rp39.000,00'}], ans: 'B', exp: `Gambar = Rp15.000, Tulis = Rp24.000. Total = Rp39.000. Diskon 20% = Rp7.800. Bayar = <strong>Rp31.200,00</strong>.` },
+      { stim: `Diskon toko <strong>15%</strong>. Harga buku gambar ${f(3,4)} harga komik, buku tulis <strong>0,5</strong> harga komik. Harga komik <strong>Rp40.000,00</strong>.`, opts: [{id:'A',html:'Rp40.000,00'},{id:'B',html:'Rp42.500,00'},{id:'C',html:'Rp45.000,00'},{id:'D',html:'Rp50.000,00'}], ans: 'B', exp: `Gambar = Rp30.000, Tulis = Rp20.000. Total = Rp50.000. Diskon 15% = Rp7.500. Bayar = <strong>Rp42.500,00</strong>.` },
+      { stim: `Diskon toko <strong>25%</strong>. Harga buku gambar ${f(1,2)} harga komik, buku tulis <strong>0,75</strong> harga komik. Harga komik <strong>Rp20.000,00</strong>.`, opts: [{id:'A',html:'Rp16.500,00'},{id:'B',html:'Rp18.750,00'},{id:'C',html:'Rp20.000,00'},{id:'D',html:'Rp25.000,00'}], ans: 'B', exp: `Gambar = Rp10.000, Tulis = Rp15.000. Total = Rp25.000. Diskon 25% = Rp6.250. Bayar = <strong>Rp18.750,00</strong>.` },
+      { stim: `Diskon toko <strong>10%</strong>. Harga buku gambar ${f(2,5)} harga komik, buku tulis <strong>0,6</strong> harga komik. Harga komik <strong>Rp50.000,00</strong>.`, opts: [{id:'A',html:'Rp42.000,00'},{id:'B',html:'Rp45.000,00'},{id:'C',html:'Rp47.500,00'},{id:'D',html:'Rp50.000,00'}], ans: 'B', exp: `Gambar = Rp20.000, Tulis = Rp30.000. Total = Rp50.000. Diskon 10% = Rp5.000. Bayar = <strong>Rp45.000,00</strong>.` },
+      { stim: `Diskon toko <strong>20%</strong>. Harga buku gambar ${f(1,3)} harga komik, buku tulis <strong>0,75</strong> harga komik. Harga komik <strong>Rp36.000,00</strong>.`, opts: [{id:'A',html:'Rp29.200,00'},{id:'B',html:'Rp31.200,00'},{id:'C',html:'Rp33.000,00'},{id:'D',html:'Rp39.000,00'}], ans: 'B', exp: `Gambar = Rp12.000, Tulis = Rp27.000. Total = Rp39.000. Diskon 20% = Rp7.800. Bayar = <strong>Rp31.200,00</strong>.` }
+    ]
+  },
+  {
+    id: 3, type: 'tf', topic: 'Pecahan & Pembagian Proporsional',
+    prompt: 'Tentukan Benar atau Salah untuk setiap pernyataan berikut!',
+    vars: [
+      { stim: `Pak Bondan memproduksi <strong>6 wadah</strong> susu kedelai @ ${mf(5,1,2)} liter. Dituang ke <strong>40 botol besar</strong> dan <strong>20 botol kecil</strong> (setengah botol besar).`, rows: [{text:`Total produksi adalah 33 liter.`,ok:'Benar'},{text:`Isi setiap botol besar adalah 0,66 liter.`,ok:'Benar'},{text:`Total susu di 20 botol kecil adalah 6,6 liter.`,ok:'Benar'}], exp: `Total = 6 × 5,5 = 33 L. Setara = 40 + 10 = 50 botol besar. 1 botol besar = 33 ÷ 50 = 0,66 L. 20 botol kecil = 10 × 0,66 = 6,6 L.` },
+      { stim: `Pak Bondan memproduksi <strong>8 wadah</strong> susu kedelai @ ${mf(4,1,4)} liter. Dituang ke <strong>60 botol besar</strong> dan <strong>16 botol kecil</strong> (setengah botol besar).`, rows: [{text:`Total produksi adalah 34 liter.`,ok:'Benar'},{text:`Setara dengan 70 botol besar.`,ok:'Salah'},{text:`Isi 1 botol besar adalah 0,5 liter.`,ok:'Benar'}], exp: `Total = 8 × 4,25 = 34 L. Setara = 60 + 8 = 68 botol besar. 1 botol besar = 34 ÷ 68 = 0,5 L.` },
+      { stim: `Pak Bondan memproduksi <strong>5 wadah</strong> susu kedelai @ ${mf(7,1,5)} liter. Dituang ke <strong>30 botol besar</strong> dan <strong>20 botol kecil</strong> (setengah botol besar).`, rows: [{text:`Total produksi adalah 36 liter.`,ok:'Benar'},{text:`Isi 1 botol besar adalah 0,9 liter.`,ok:'Benar'},{text:`Isi 1 botol kecil adalah 0,5 liter.`,ok:'Salah'}], exp: `Total = 5 × 7,2 = 36 L. Setara = 30 + 10 = 40 botol besar. 1 botol besar = 0,9 L; 1 botol kecil = 0,45 L.` },
+      { stim: `Pak Bondan memproduksi <strong>4 wadah</strong> susu kedelai @ ${mf(8,3,4)} liter. Dituang ke <strong>40 botol besar</strong> dan <strong>10 botol kecil</strong> (setengah botol besar).`, rows: [{text:`Total produksi adalah 35 liter.`,ok:'Benar'},{text:`Setara dengan 50 botol besar.`,ok:'Salah'},{text:`Total susu di botol kecil lebih dari 5 liter.`,ok:'Salah'}], exp: `Total = 4 × 8,75 = 35 L. Setara = 45 botol besar. Total botol kecil = 5/45 × 35 ≈ 3,89 L.` },
+      { stim: `Pak Bondan memproduksi <strong>9 wadah</strong> susu kedelai @ ${mf(3,1,3)} liter. Dituang ke <strong>25 botol besar</strong> dan <strong>10 botol kecil</strong> (setengah botol besar).`, rows: [{text:`Total produksi adalah 30 liter.`,ok:'Benar'},{text:`Isi 1 botol besar adalah 1 liter.`,ok:'Benar'},{text:`Total susu di 10 botol kecil adalah 5 liter.`,ok:'Benar'}], exp: `Total = 9 × 10/3 = 30 L. Setara = 25 + 5 = 30 botol besar. Jadi 1 botol besar = 1 L, botol kecil = 0,5 L × 10 = 5 L.` }
+    ]
+  },
+  {
+    id: 4, type: 'single', topic: 'Geometri Ruang (Dadu)',
+    prompt: 'Banyak titik yang ada di sisi bawah dadu adalah ....',
+    vars: [
+      { stim: `Jumlah titik dua sisi berlawanan selalu <strong>7</strong>. Sisi atas = <strong>2</strong>, kiri = 5, kanan = 3.`, opts: [{id:'A',html:'2'},{id:'B',html:'3'},{id:'C',html:'4'},{id:'D',html:'5'}], ans: 'D', exp: `7 − 2 = <strong>5</strong>.` },
+      { stim: `Jumlah titik dua sisi berlawanan selalu <strong>7</strong>. Sisi atas = <strong>6</strong>, kiri = 1, kanan = 4.`, opts: [{id:'A',html:'1'},{id:'B',html:'2'},{id:'C',html:'3'},{id:'D',html:'5'}], ans: 'A', exp: `7 − 6 = <strong>1</strong>.` },
+      { stim: `Jumlah titik dua sisi berlawanan selalu <strong>7</strong>. Sisi atas = <strong>5</strong>, kiri = 2, kanan = 6.`, opts: [{id:'A',html:'1'},{id:'B',html:'2'},{id:'C',html:'3'},{id:'D',html:'4'}], ans: 'B', exp: `7 − 5 = <strong>2</strong>.` },
+      { stim: `Jumlah titik dua sisi berlawanan selalu <strong>7</strong>. Sisi atas = <strong>1</strong>, kiri = 3, kanan = 4.`, opts: [{id:'A',html:'3'},{id:'B',html:'4'},{id:'C',html:'5'},{id:'D',html:'6'}], ans: 'D', exp: `7 − 1 = <strong>6</strong>.` },
+      { stim: `Jumlah titik dua sisi berlawanan selalu <strong>7</strong>. Sisi atas = <strong>3</strong>, kiri = 4, kanan = 1.`, opts: [{id:'A',html:'2'},{id:'B',html:'3'},{id:'C',html:'4'},{id:'D',html:'5'}], ans: 'C', exp: `7 − 3 = <strong>4</strong>.` }
+    ]
+  },
+  {
+    id: 5, type: 'multi', topic: 'Satuan Berat (kg, hg, g)',
+    prompt: 'Pilihlah pernyataan yang benar! (Jawaban benar lebih dari satu)',
+    vars: [
+      { stim: `Paket berisi <strong>2 kg beras</strong>, <strong>3 gula @ 4 hg</strong>, dan <strong>4 mi instan @ 90 g</strong>.`, opts: [{id:'0',html:'Total berat semua isi paket 3.560 gram.'},{id:'1',html:'Berat mi instan lebih dari 0,5 kg.'},{id:'2',html:'Satu bungkus gula (400 g) lebih berat dari seluruh mi instan.'}], ans: ['0','2'], exp: `Beras 2.000 g + Gula 1.200 g + Mi 360 g = 3.560 g. 1 gula (400 g) > mi (360 g).` },
+      { stim: `Paket berisi <strong>4 kg beras</strong>, <strong>2 gula @ 5 hg</strong>, dan <strong>6 mi instan @ 100 g</strong>.`, opts: [{id:'0',html:'Total berat semua isi paket 5.600 gram.'},{id:'1',html:'Berat mi instan lebih dari 0,5 kg.'},{id:'2',html:'Satu bungkus gula lebih berat dari seluruh mi instan.'}], ans: ['0','1'], exp: `4.000 + 1.000 + 600 = 5.600 g. Mi 600 g (0,6 kg > 0,5 kg).` },
+      { stim: `Paket berisi <strong>2,5 kg beras</strong>, <strong>2 gula @ 6 hg</strong>, dan <strong>5 mi instan @ 80 g</strong>.`, opts: [{id:'0',html:'Total berat semua isi paket 4.100 gram.'},{id:'1',html:'Berat mi instan adalah 0,5 kg.'},{id:'2',html:'Satu bungkus gula (600 g) lebih berat dari seluruh mi instan.'}], ans: ['0','2'], exp: `2.500 + 1.200 + 400 = 4.100 g.` },
+      { stim: `Paket berisi <strong>5 kg beras</strong>, <strong>1 gula @ 5 hg</strong>, dan <strong>8 mi instan @ 75 g</strong>.`, opts: [{id:'0',html:'Total berat semua isi paket 6.100 gram.'},{id:'1',html:'Berat mi instan lebih dari 0,5 kg.'},{id:'2',html:'Gula lebih berat dari seluruh mi instan.'}], ans: ['0','1'], exp: `5.000 + 500 + 600 = 6.100 g.` },
+      { stim: `Paket berisi <strong>1,5 kg beras</strong>, <strong>3 gula @ 3 hg</strong>, dan <strong>4 mi instan @ 60 g</strong>.`, opts: [{id:'0',html:'Total berat semua isi paket 2.640 gram.'},{id:'1',html:'Berat mi instan lebih dari 0,5 kg.'},{id:'2',html:'Satu bungkus gula (300 g) lebih berat dari seluruh mi instan.'}], ans: ['0','2'], exp: `1.500 + 900 + 240 = 2.640 g.` }
+    ]
+  },
+  {
+    id: 6, type: 'tf', topic: 'Membaca Diagram Batang',
+    prompt: 'Tentukan Benar atau Salah untuk setiap pernyataan berikut!',
+    vars: [
+      { stim: `Pengunjung perpustakaan: Senin <strong>12</strong>, Selasa <strong>16</strong>, Rabu <strong>18</strong>, Kamis <strong>20</strong>, Jumat <strong>14</strong>.`, rows: [{text:`Pengunjung Senin = 2/3 pengunjung Rabu.`,ok:'Benar'},{text:`Total pengunjung Senin–Jumat adalah 80 siswa.`,ok:'Benar'},{text:`Selisih antarhari berurutan selalu ≤ 5 orang.`,ok:'Salah'}], exp: `12/18 = 2/3 (B), Total 80 (B), Kamis–Jumat selisih 6 (S).` },
+      { stim: `Pengunjung perpustakaan: Senin <strong>10</strong>, Selasa <strong>14</strong>, Rabu <strong>20</strong>, Kamis <strong>18</strong>, Jumat <strong>18</strong>.`, rows: [{text:`Pengunjung Senin = 1/2 pengunjung Rabu.`,ok:'Benar'},{text:`Total pengunjung Senin–Jumat adalah 80 siswa.`,ok:'Benar'},{text:`Selisih antarhari berurutan selalu ≤ 5 orang.`,ok:'Salah'}], exp: `10/20 = 1/2 (B), Total 80 (B), Selasa–Rabu selisih 6 (S).` },
+      { stim: `Pengunjung perpustakaan: Senin <strong>16</strong>, Selasa <strong>18</strong>, Rabu <strong>24</strong>, Kamis <strong>22</strong>, Jumat <strong>20</strong>.`, rows: [{text:`Pengunjung Senin = 2/3 pengunjung Rabu.`,ok:'Benar'},{text:`Total pengunjung Senin–Jumat adalah 100 siswa.`,ok:'Benar'},{text:`Selisih antarhari berurutan selalu ≤ 5 orang.`,ok:'Salah'}], exp: `16/24 = 2/3 (B), Total 100 (B), Selasa–Rabu selisih 6 (S).` },
+      { stim: `Pengunjung perpustakaan: Senin <strong>15</strong>, Selasa <strong>15</strong>, Rabu <strong>25</strong>, Kamis <strong>20</strong>, Jumat <strong>25</strong>.`, rows: [{text:`Pengunjung Senin = 3/5 pengunjung Rabu.`,ok:'Benar'},{text:`Total pengunjung Senin–Jumat adalah 100 siswa.`,ok:'Benar'},{text:`Selisih antarhari berurutan selalu ≤ 5 orang.`,ok:'Salah'}], exp: `15/25 = 3/5 (B), Total 100 (B), Selasa–Rabu selisih 10 (S).` },
+      { stim: `Pengunjung perpustakaan: Senin <strong>14</strong>, Selasa <strong>16</strong>, Rabu <strong>21</strong>, Kamis <strong>24</strong>, Jumat <strong>21</strong>.`, rows: [{text:`Pengunjung Senin = 2/3 pengunjung Rabu.`,ok:'Benar'},{text:`Total pengunjung Senin–Jumat adalah 96 siswa.`,ok:'Benar'},{text:`Selisih antarhari berurutan selalu ≤ 5 orang.`,ok:'Benar'}], exp: `14/21 = 2/3 (B), Total 96 (B), selisih maks 5 (B).` }
+    ]
+  },
+  {
+    id: 7, type: 'tf', topic: 'Membaca Piktogram',
+    prompt: 'Tentukan Benar atau Salah untuk setiap pernyataan berikut!',
+    vars: [
+      { stim: `1 ikon buku = <strong>3 buku</strong>. Rina: 4 ikon, Dika: 3 ikon, Siti: 2 ikon.`, rows: [{text:`Rina membaca 10 buku.`,ok:'Salah'},{text:`Dika membaca 12 buku.`,ok:'Salah'},{text:`Siti membaca 2 buku.`,ok:'Salah'}], exp: `Rina 4×3=12, Dika 3×3=9, Siti 2×3=6.` },
+      { stim: `1 ikon buku = <strong>5 buku</strong>. Rina: 3 ikon, Dika: 2 ikon, Siti: 4 ikon.`, rows: [{text:`Rina membaca 15 buku.`,ok:'Benar'},{text:`Dika membaca lebih sedikit dari Rina.`,ok:'Benar'},{text:`Siti membaca 10 buku.`,ok:'Salah'}], exp: `Rina 15, Dika 10, Siti 20.` },
+      { stim: `1 ikon buku = <strong>4 buku</strong>. Rina: 5 ikon, Dika: 3 ikon, Siti: 2 ikon.`, rows: [{text:`Rina membaca 20 buku.`,ok:'Benar'},{text:`Dika membaca lebih sedikit dari Rina.`,ok:'Benar'},{text:`Siti membaca 8 buku.`,ok:'Benar'}], exp: `Rina 20, Dika 12, Siti 8.` },
+      { stim: `1 ikon buku = <strong>2 buku</strong>. Rina: 6 ikon, Dika: 4 ikon, Siti: 3 ikon.`, rows: [{text:`Rina membaca 12 buku.`,ok:'Benar'},{text:`Dika membaca 8 buku.`,ok:'Benar'},{text:`Siti membaca 6 buku.`,ok:'Benar'}], exp: `Rina 12, Dika 8, Siti 6.` },
+      { stim: `1 ikon buku = <strong>6 buku</strong>. Rina: 3 ikon, Dika: 2 ikon, Siti: 1 ikon.`, rows: [{text:`Rina membaca 18 buku.`,ok:'Benar'},{text:`Dika membaca 12 buku.`,ok:'Benar'},{text:`Siti membaca 1 buku.`,ok:'Salah'}], exp: `Rina 18, Dika 12, Siti 6.` }
+    ]
+  },
+  {
+    id: 8, type: 'single', topic: 'Pecahan & Luas Lahan',
+    prompt: 'Berapakah luas lahan yang ditanami tomat dan daun bawang?',
+    vars: [
+      { stim: `Lahan seluas <strong>4,0 ha</strong>. Cabai merah ${f(1,4)} bagian, tomat ${f(1,3)} bagian, sisanya daun bawang.`, opts: [{id:'A',html:'2,00 ha'},{id:'B',html:'2,50 ha'},{id:'C',html:'3,00 ha'},{id:'D',html:'3,20 ha'}], ans: 'C', exp: `(1 − 1/4) × 4,0 = 3/4 × 4 = <strong>3,00 ha</strong>.` },
+      { stim: `Lahan seluas <strong>5,0 ha</strong>. Cabai merah ${f(1,5)} bagian, tomat ${f(1,4)} bagian, sisanya daun bawang.`, opts: [{id:'A',html:'3,00 ha'},{id:'B',html:'3,75 ha'},{id:'C',html:'4,00 ha'},{id:'D',html:'4,25 ha'}], ans: 'C', exp: `(1 − 1/5) × 5,0 = 4/5 × 5 = <strong>4,00 ha</strong>.` },
+      { stim: `Lahan seluas <strong>2,5 ha</strong>. Cabai merah ${f(1,5)} bagian, tomat ${f(1,2)} bagian, sisanya daun bawang.`, opts: [{id:'A',html:'1,50 ha'},{id:'B',html:'1,80 ha'},{id:'C',html:'2,00 ha'},{id:'D',html:'2,25 ha'}], ans: 'C', exp: `4/5 × 2,5 = <strong>2,00 ha</strong>.` },
+      { stim: `Lahan seluas <strong>6,0 ha</strong>. Cabai merah ${f(1,3)} bagian, tomat ${f(1,4)} bagian, sisanya daun bawang.`, opts: [{id:'A',html:'3,00 ha'},{id:'B',html:'3,50 ha'},{id:'C',html:'4,00 ha'},{id:'D',html:'4,50 ha'}], ans: 'C', exp: `2/3 × 6,0 = <strong>4,00 ha</strong>.` },
+      { stim: `Lahan seluas <strong>4,5 ha</strong>. Cabai merah ${f(1,3)} bagian, tomat ${f(1,5)} bagian, sisanya daun bawang.`, opts: [{id:'A',html:'2,50 ha'},{id:'B',html:'2,80 ha'},{id:'C',html:'3,00 ha'},{id:'D',html:'3,50 ha'}], ans: 'C', exp: `2/3 × 4,5 = <strong>3,00 ha</strong>.` }
+    ]
+  },
+  {
+    id: 9, type: 'single', topic: 'Volume Kubus & Balok',
+    prompt: 'Volume dari bak yang baru adalah ....',
+    vars: [
+      { stim: `Kubus bervolume <strong>12 m³</strong> diubah: panjang <strong>3×</strong>, lebar ${f(1,3)}×, tinggi tetap.`, opts: [{id:'A',html:'6 m³'},{id:'B',html:'12 m³'},{id:'C',html:'18 m³'},{id:'D',html:'24 m³'}], ans: 'B', exp: `(3 × 1/3 × 1) × 12 = <strong>12 m³</strong>.` },
+      { stim: `Kubus bervolume <strong>16 m³</strong> diubah: panjang <strong>2×</strong>, lebar ${f(1,2)}×, tinggi <strong>2×</strong>.`, opts: [{id:'A',html:'16 m³'},{id:'B',html:'24 m³'},{id:'C',html:'32 m³'},{id:'D',html:'48 m³'}], ans: 'C', exp: `(2 × 1/2 × 2) × 16 = <strong>32 m³</strong>.` },
+      { stim: `Kubus bervolume <strong>24 m³</strong> diubah: panjang ${f(1,2)}×, lebar ${f(1,2)}×, tinggi <strong>4×</strong>.`, opts: [{id:'A',html:'12 m³'},{id:'B',html:'18 m³'},{id:'C',html:'24 m³'},{id:'D',html:'36 m³'}], ans: 'C', exp: `(1/2 × 1/2 × 4) × 24 = <strong>24 m³</strong>.` },
+      { stim: `Kubus bervolume <strong>10 m³</strong> diubah: panjang <strong>3×</strong>, lebar ${f(1,5)}×, tinggi tetap.`, opts: [{id:'A',html:'4 m³'},{id:'B',html:'6 m³'},{id:'C',html:'8 m³'},{id:'D',html:'10 m³'}], ans: 'B', exp: `(3 × 1/5 × 1) × 10 = <strong>6 m³</strong>.` },
+      { stim: `Kubus bervolume <strong>18 m³</strong> diubah: panjang <strong>2×</strong>, lebar ${f(1,3)}×, tinggi <strong>3×</strong>.`, opts: [{id:'A',html:'18 m³'},{id:'B',html:'27 m³'},{id:'C',html:'36 m³'},{id:'D',html:'54 m³'}], ans: 'C', exp: `(2 × 1/3 × 3) × 18 = <strong>36 m³</strong>.` }
+    ]
+  },
+  {
+    id: 10, type: 'single', topic: 'Jarak, Kecepatan, & Waktu',
+    prompt: 'Pukul berapakah Pak Bayu dan keluarga tiba di tujuan?',
+    vars: [
+      { stim: `Jarak <strong>120 km</strong>, kecepatan <strong>60 km/jam</strong>, berangkat pukul <strong>07.00</strong>, istirahat <strong>30 menit</strong>.`, opts: [{id:'A',html:'09.00'},{id:'B',html:'09.15'},{id:'C',html:'09.30'},{id:'D',html:'10.00'}], ans: 'C', exp: `2 jam + 30 mnt = 2j 30m → 07.00 + 2j 30m = <strong>09.30</strong>.` },
+      { stim: `Jarak <strong>180 km</strong>, kecepatan <strong>90 km/jam</strong>, berangkat pukul <strong>06.30</strong>, istirahat <strong>15 menit</strong>.`, opts: [{id:'A',html:'08.30'},{id:'B',html:'08.45'},{id:'C',html:'09.00'},{id:'D',html:'09.15'}], ans: 'B', exp: `2 jam + 15 mnt → <strong>08.45</strong>.` },
+      { stim: `Jarak <strong>100 km</strong>, kecepatan <strong>80 km/jam</strong>, berangkat pukul <strong>05.45</strong>, istirahat <strong>15 menit</strong>.`, opts: [{id:'A',html:'07.00'},{id:'B',html:'07.15'},{id:'C',html:'07.30'},{id:'D',html:'07.45'}], ans: 'B', exp: `1j 15m + 15m = 1j 30m → 05.45 + 1j 30m = <strong>07.15</strong>.` },
+      { stim: `Jarak <strong>150 km</strong>, kecepatan <strong>60 km/jam</strong>, berangkat pukul <strong>08.00</strong>, istirahat <strong>30 menit</strong>.`, opts: [{id:'A',html:'10.30'},{id:'B',html:'10.45'},{id:'C',html:'11.00'},{id:'D',html:'11.15'}], ans: 'C', exp: `2j 30m + 30m = 3 jam → <strong>11.00</strong>.` },
+      { stim: `Jarak <strong>210 km</strong>, kecepatan <strong>70 km/jam</strong>, berangkat pukul <strong>06.00</strong>, istirahat <strong>20 menit</strong>.`, opts: [{id:'A',html:'09.00'},{id:'B',html:'09.15'},{id:'C',html:'09.20'},{id:'D',html:'09.40'}], ans: 'C', exp: `3 jam + 20 mnt → <strong>09.20</strong>.` }
+    ]
+  },
+  {
+    id: 11, type: 'tf', topic: 'Satuan Waktu & Kalender',
+    prompt: 'Tentukan Benar atau Salah untuk setiap pernyataan berikut!',
+    vars: [
+      { stim: `Lala berulang tahun <strong>10 Mei</strong>. Sekarang tanggal <strong>31 Maret</strong>.`, rows: [{text:`Menunggu 40 hari lagi.`,ok:'Benar'},{text:`Menunggu 5 minggu 5 hari lagi.`,ok:'Benar'},{text:`Menunggu 2 bulan lagi.`,ok:'Salah'}], exp: `April 30 + Mei 10 = 40 hari = 5 minggu 5 hari.` },
+      { stim: `Lala berulang tahun <strong>20 Agustus</strong>. Sekarang tanggal <strong>30 Juni</strong>.`, rows: [{text:`Menunggu 51 hari lagi.`,ok:'Benar'},{text:`Menunggu 7 minggu 2 hari lagi.`,ok:'Benar'},{text:`Menunggu 2 bulan penuh.`,ok:'Salah'}], exp: `Juli 31 + Agu 20 = 51 hari = 7 minggu 2 hari.` },
+      { stim: `Lala berulang tahun <strong>7 Oktober</strong>. Sekarang tanggal <strong>31 Agustus</strong>.`, rows: [{text:`Menunggu 37 hari lagi.`,ok:'Benar'},{text:`Menunggu 5 minggu 2 hari lagi.`,ok:'Benar'},{text:`Menunggu 2 bulan lagi.`,ok:'Salah'}], exp: `Sep 30 + Okt 7 = 37 hari = 5 minggu 2 hari.` },
+      { stim: `Lala berulang tahun <strong>21 Desember</strong>. Sekarang tanggal <strong>30 November</strong>.`, rows: [{text:`Menunggu 21 hari lagi.`,ok:'Benar'},{text:`Menunggu tepat 3 minggu lagi.`,ok:'Benar'},{text:`Menunggu 1 bulan penuh.`,ok:'Salah'}], exp: `Des 1–21 = 21 hari = 3 minggu.` },
+      { stim: `Lala berulang tahun <strong>15 Maret</strong>. Sekarang tanggal <strong>31 Januari</strong> (bukan kabisat).`, rows: [{text:`Menunggu 43 hari lagi.`,ok:'Benar'},{text:`Menunggu 6 minggu 1 hari lagi.`,ok:'Benar'},{text:`Menunggu 2 bulan lagi.`,ok:'Salah'}], exp: `Feb 28 + Mar 15 = 43 hari = 6 minggu 1 hari.` }
+    ]
+  },
+  {
+    id: 12, type: 'single', topic: 'Operasi Bilangan Desimal',
+    prompt: 'Berat satu buah mangga kweni adalah ....',
+    vars: [
+      { stim: `Total buah <strong>4 kg</strong>, terdiri dari alpukat <strong>1,6 kg</strong> dan <strong>6 buah mangga</strong> sama berat.`, opts: [{id:'A',html:'0,35 kg'},{id:'B',html:'0,4 kg'},{id:'C',html:'0,45 kg'},{id:'D',html:'0,5 kg'}], ans: 'B', exp: `(4 − 1,6) ÷ 6 = 2,4 ÷ 6 = <strong>0,4 kg</strong>.` },
+      { stim: `Total buah <strong>5 kg</strong>, terdiri dari alpukat <strong>2,0 kg</strong> dan <strong>5 buah mangga</strong> sama berat.`, opts: [{id:'A',html:'0,5 kg'},{id:'B',html:'0,55 kg'},{id:'C',html:'0,6 kg'},{id:'D',html:'0,65 kg'}], ans: 'C', exp: `(5 − 2) ÷ 5 = <strong>0,6 kg</strong>.` },
+      { stim: `Total buah <strong>3,5 kg</strong>, terdiri dari alpukat <strong>1,4 kg</strong> dan <strong>6 buah mangga</strong> sama berat.`, opts: [{id:'A',html:'0,3 kg'},{id:'B',html:'0,35 kg'},{id:'C',html:'0,4 kg'},{id:'D',html:'0,45 kg'}], ans: 'B', exp: `(3,5 − 1,4) ÷ 6 = 2,1 ÷ 6 = <strong>0,35 kg</strong>.` },
+      { stim: `Total buah <strong>6 kg</strong>, terdiri dari alpukat <strong>2,5 kg</strong> dan <strong>7 buah mangga</strong> sama berat.`, opts: [{id:'A',html:'0,4 kg'},{id:'B',html:'0,45 kg'},{id:'C',html:'0,5 kg'},{id:'D',html:'0,55 kg'}], ans: 'C', exp: `(6 − 2,5) ÷ 7 = 3,5 ÷ 7 = <strong>0,5 kg</strong>.` },
+      { stim: `Total buah <strong>4,5 kg</strong>, terdiri dari alpukat <strong>1,3 kg</strong> dan <strong>8 buah mangga</strong> sama berat.`, opts: [{id:'A',html:'0,3 kg'},{id:'B',html:'0,35 kg'},{id:'C',html:'0,4 kg'},{id:'D',html:'0,45 kg'}], ans: 'C', exp: `(4,5 − 1,3) ÷ 8 = 3,2 ÷ 8 = <strong>0,4 kg</strong>.` }
+    ]
+  },
+  {
+    id: 13, type: 'tf', topic: 'Satuan Volume (hl, L, dl)',
+    prompt: 'Tentukan Benar atau Salah untuk setiap pernyataan berikut!',
+    vars: [
+      { stim: `Tangki berisi <strong>1,2 hl</strong> air. Bak penampungan <strong>30 liter</strong>.`, rows: [{text:`Air di tangki = 120 liter.`,ok:'Benar'},{text:`Dapat mengisi bak 4 kali hingga habis.`,ok:'Benar'},{text:`Jika 1 baris butuh 60 dl, 10 baris memakai setengah tangki.`,ok:'Benar'}], exp: `1,2 hl = 120 L; 120/30 = 4×; 10×6 L = 60 L = setengah tangki.` },
+      { stim: `Tangki berisi <strong>0,6 hl</strong> air. Bak penampungan <strong>15 liter</strong>.`, rows: [{text:`Air di tangki = 60 liter.`,ok:'Benar'},{text:`Dapat mengisi bak 4 kali hingga habis.`,ok:'Benar'},{text:`Jika 1 baris butuh 30 dl, 10 baris memakai setengah tangki.`,ok:'Benar'}], exp: `0,6 hl = 60 L; 60/15 = 4×; 10×3 L = 30 L = setengah tangki.` },
+      { stim: `Tangki berisi <strong>1,0 hl</strong> air. Bak penampungan <strong>20 liter</strong>.`, rows: [{text:`Air di tangki = 100 liter.`,ok:'Benar'},{text:`Dapat mengisi bak 5 kali hingga habis.`,ok:'Benar'},{text:`Jika 1 baris butuh 50 dl, 10 baris memakai setengah tangki.`,ok:'Benar'}], exp: `1,0 hl = 100 L; 100/20 = 5×; 10×5 L = 50 L.` },
+      { stim: `Tangki berisi <strong>0,4 hl</strong> air. Bak penampungan <strong>10 liter</strong>.`, rows: [{text:`Air di tangki = 40 liter.`,ok:'Benar'},{text:`Dapat mengisi bak 4 kali hingga habis.`,ok:'Benar'},{text:`Jika 1 baris butuh 20 dl, 10 baris memakai setengah tangki.`,ok:'Benar'}], exp: `0,4 hl = 40 L; 40/10 = 4×; 10×2 L = 20 L.` },
+      { stim: `Tangki berisi <strong>1,6 hl</strong> air. Bak penampungan <strong>40 liter</strong>.`, rows: [{text:`Air di tangki = 160 liter.`,ok:'Benar'},{text:`Dapat mengisi bak 4 kali hingga habis.`,ok:'Benar'},{text:`Jika 1 baris butuh 80 dl, 10 baris memakai setengah tangki.`,ok:'Benar'}], exp: `1,6 hl = 160 L; 160/40 = 4×; 10×8 L = 80 L.` }
+    ]
+  },
+  {
+    id: 14, type: 'multi', topic: 'Volume Balok & Kubus Satuan',
+    prompt: 'Kotak mana saja yang memenuhi kapasitas tersebut? (Jawaban benar lebih dari satu)',
+    vars: [
+      { stim: `Target: menampung tepat <strong>125 kubus satuan</strong> (125 cm³).`, opts: [{id:'0',html:'5 cm × 5 cm × 5 cm'},{id:'1',html:'25 cm × 5 cm × 1 cm'},{id:'2',html:'6 cm × 4 cm × 5 cm'}], ans: ['0','1'], exp: `5×5×5=125, 25×5×1=125, 6×4×5=120.` },
+      { stim: `Target: menampung tepat <strong>100 kubus satuan</strong> (100 cm³).`, opts: [{id:'0',html:'10 cm × 5 cm × 2 cm'},{id:'1',html:'4 cm × 5 cm × 5 cm'},{id:'2',html:'8 cm × 4 cm × 3 cm'}], ans: ['0','1'], exp: `10×5×2=100, 4×5×5=100, 8×4×3=96.` },
+      { stim: `Target: menampung tepat <strong>72 kubus satuan</strong> (72 cm³).`, opts: [{id:'0',html:'6 cm × 4 cm × 3 cm'},{id:'1',html:'9 cm × 4 cm × 2 cm'},{id:'2',html:'8 cm × 3 cm × 4 cm'}], ans: ['0','1'], exp: `6×4×3=72, 9×4×2=72, 8×3×4=96.` },
+      { stim: `Target: menampung tepat <strong>48 kubus satuan</strong> (48 cm³).`, opts: [{id:'0',html:'6 cm × 4 cm × 2 cm'},{id:'1',html:'8 cm × 3 cm × 2 cm'},{id:'2',html:'5 cm × 5 cm × 2 cm'}], ans: ['0','1'], exp: `6×4×2=48, 8×3×2=48, 5×5×2=50.` },
+      { stim: `Target: menampung tepat <strong>96 kubus satuan</strong> (96 cm³).`, opts: [{id:'0',html:'8 cm × 6 cm × 2 cm'},{id:'1',html:'12 cm × 4 cm × 2 cm'},{id:'2',html:'7 cm × 5 cm × 3 cm'}], ans: ['0','1'], exp: `8×6×2=96, 12×4×2=96, 7×5×3=105.` }
+    ]
+  },
+  {
+    id: 15, type: 'tf', topic: 'Satuan Panjang & Arah Posisi',
+    prompt: 'Tentukan Benar atau Salah untuk setiap pernyataan berikut!',
+    vars: [
+      { stim: `Dari gerbang: Zebra <strong>40 m</strong> ke barat, Capybara <strong>60 m</strong> ke timur, Kanguru <strong>25 m</strong> ke timur.`, rows: [{text:`Jarak kandang Zebra adalah 4.000 mm.`,ok:'Salah'},{text:`Jarak Capybara dan Kanguru adalah 3.500 cm.`,ok:'Benar'},{text:`Total jarak timur + barat selalu sama dengan 0,05 km.`,ok:'Salah'}], exp: `40 m = 40.000 mm; 60−25 = 35 m = 3.500 cm.` },
+      { stim: `Dari gerbang: Zebra <strong>50 m</strong> ke barat, Capybara <strong>70 m</strong> ke timur, Kanguru <strong>40 m</strong> ke timur.`, rows: [{text:`Jarak kandang Zebra adalah 5.000 mm.`,ok:'Salah'},{text:`Jarak Capybara dan Kanguru adalah 3.000 cm.`,ok:'Benar'},{text:`Selisih Zebra dan Kanguru adalah 0,01 km.`,ok:'Salah'}], exp: `50 m = 50.000 mm; 70−40 = 30 m = 3.000 cm.` },
+      { stim: `Dari gerbang: Zebra <strong>30 m</strong> ke barat, Capybara <strong>55 m</strong> ke timur, Kanguru <strong>35 m</strong> ke timur.`, rows: [{text:`Jarak kandang Zebra adalah 3.000 mm.`,ok:'Salah'},{text:`Jarak Capybara dan Kanguru adalah 2.000 cm.`,ok:'Benar'},{text:`Jarak Capybara ke gerbang adalah 550 cm.`,ok:'Salah'}], exp: `30 m = 30.000 mm; 55−35 = 20 m = 2.000 cm.` },
+      { stim: `Dari gerbang: Zebra <strong>80 m</strong> ke barat, Capybara <strong>90 m</strong> ke timur, Kanguru <strong>50 m</strong> ke timur.`, rows: [{text:`Jarak kandang Zebra adalah 8.000 mm.`,ok:'Salah'},{text:`Jarak Capybara dan Kanguru adalah 4.000 cm.`,ok:'Benar'},{text:`Jarak Kanguru ke gerbang adalah 500 mm.`,ok:'Salah'}], exp: `80 m = 80.000 mm; 90−50 = 40 m = 4.000 cm.` },
+      { stim: `Dari gerbang: Zebra <strong>45 m</strong> ke barat, Capybara <strong>65 m</strong> ke timur, Kanguru <strong>45 m</strong> ke timur.`, rows: [{text:`Jarak kandang Zebra adalah 4.500 mm.`,ok:'Salah'},{text:`Jarak Capybara dan Kanguru adalah 2.000 cm.`,ok:'Benar'},{text:`Jarak Zebra ke gerbang adalah 0,45 km.`,ok:'Salah'}], exp: `45 m = 45.000 mm; 65−45 = 20 m = 2.000 cm.` }
+    ]
+  },
+  {
+    id: 16, type: 'single', topic: 'Pembagian Bersisa',
+    prompt: 'Sisa batang rotan yang tidak terpakai adalah sepanjang ....',
+    vars: [
+      { stim: `Panjang rotan <strong>400 cm</strong> dipotong menjadi stik masing-masing <strong>18 cm</strong>.`, opts: [{id:'A',html:'2 cm'},{id:'B',html:'4 cm'},{id:'C',html:'6 cm'},{id:'D',html:'8 cm'}], ans: 'B', exp: `22 × 18 = 396 cm → sisa 400 − 396 = <strong>4 cm</strong>.` },
+      { stim: `Panjang rotan <strong>275 cm</strong> dipotong menjadi stik masing-masing <strong>12 cm</strong>.`, opts: [{id:'A',html:'7 cm'},{id:'B',html:'9 cm'},{id:'C',html:'11 cm'},{id:'D',html:'10 cm'}], ans: 'C', exp: `22 × 12 = 264 cm → sisa <strong>11 cm</strong>.` },
+      { stim: `Panjang rotan <strong>500 cm</strong> dipotong menjadi stik masing-masing <strong>16 cm</strong>.`, opts: [{id:'A',html:'2 cm'},{id:'B',html:'4 cm'},{id:'C',html:'6 cm'},{id:'D',html:'8 cm'}], ans: 'B', exp: `31 × 16 = 496 cm → sisa <strong>4 cm</strong>.` },
+      { stim: `Panjang rotan <strong>350 cm</strong> dipotong menjadi stik masing-masing <strong>20 cm</strong>.`, opts: [{id:'A',html:'5 cm'},{id:'B',html:'8 cm'},{id:'C',html:'10 cm'},{id:'D',html:'12 cm'}], ans: 'C', exp: `17 × 20 = 340 cm → sisa <strong>10 cm</strong>.` },
+      { stim: `Panjang rotan <strong>610 cm</strong> dipotong menjadi stik masing-masing <strong>24 cm</strong>.`, opts: [{id:'A',html:'6 cm'},{id:'B',html:'8 cm'},{id:'C',html:'10 cm'},{id:'D',html:'12 cm'}], ans: 'C', exp: `25 × 24 = 600 cm → sisa <strong>10 cm</strong>.` }
+    ]
+  },
+  {
+    id: 17, type: 'single', topic: 'KPK',
+    prompt: 'Setiap periode waktu berapakah ketiga SD tersebut bertemu bersama?',
+    vars: [
+      { stim: `Jadwal olahraga: SD A setiap <strong>3 minggu</strong>, SD B setiap <strong>4 minggu</strong>, SD C setiap <strong>6 minggu</strong>.`, opts: [{id:'A',html:'6 minggu'},{id:'B',html:'12 minggu'},{id:'C',html:'18 minggu'},{id:'D',html:'24 minggu'}], ans: 'B', exp: `KPK(3, 4, 6) = <strong>12 minggu</strong>.` },
+      { stim: `Jadwal olahraga: SD A setiap <strong>2 minggu</strong>, SD B setiap <strong>5 minggu</strong>, SD C setiap <strong>4 minggu</strong>.`, opts: [{id:'A',html:'10 minggu'},{id:'B',html:'16 minggu'},{id:'C',html:'20 minggu'},{id:'D',html:'40 minggu'}], ans: 'C', exp: `KPK(2, 5, 4) = <strong>20 minggu</strong>.` },
+      { stim: `Jadwal olahraga: SD A setiap <strong>4 minggu</strong>, SD B setiap <strong>6 minggu</strong>, SD C setiap <strong>8 minggu</strong>.`, opts: [{id:'A',html:'12 minggu'},{id:'B',html:'16 minggu'},{id:'C',html:'24 minggu'},{id:'D',html:'48 minggu'}], ans: 'C', exp: `KPK(4, 6, 8) = <strong>24 minggu</strong>.` },
+      { stim: `Jadwal olahraga: SD A setiap <strong>3 minggu</strong>, SD B setiap <strong>5 minggu</strong>, SD C setiap <strong>6 minggu</strong>.`, opts: [{id:'A',html:'15 minggu'},{id:'B',html:'20 minggu'},{id:'C',html:'30 minggu'},{id:'D',html:'60 minggu'}], ans: 'C', exp: `KPK(3, 5, 6) = <strong>30 minggu</strong>.` },
+      { stim: `Jadwal olahraga: SD A setiap <strong>2 minggu</strong>, SD B setiap <strong>3 minggu</strong>, SD C setiap <strong>5 minggu</strong>.`, opts: [{id:'A',html:'15 minggu'},{id:'B',html:'20 minggu'},{id:'C',html:'30 minggu'},{id:'D',html:'45 minggu'}], ans: 'C', exp: `KPK(2, 3, 5) = <strong>30 minggu</strong>.` }
+    ]
+  },
+  {
+    id: 18, type: 'single', topic: 'Aljabar Sederhana & Pecahan',
+    prompt: 'Nilai dari a − 2b adalah ....',
+    vars: [
+      { stim: `a = 6 − ${f(9,2)} &nbsp; dan &nbsp; b = ${f(5,4)} − ${f(3,4)}`, opts: [{id:'A',html:f(1,2)},{id:'B',html:'1'},{id:'C',html:f(3,2)},{id:'D',html:'2'}], ans: 'A', exp: `a = 1,5; b = 0,5 → 2b = 1 → a − 2b = <strong>${f(1,2)}</strong>.` },
+      { stim: `a = 4 − ${f(5,2)} &nbsp; dan &nbsp; b = ${f(7,8)} − ${f(1,2)}`, opts: [{id:'A',html:f(1,4)},{id:'B',html:f(1,2)},{id:'C',html:f(3,4)},{id:'D',html:'1'}], ans: 'C', exp: `a = 1,5; b = 3/8 → 2b = 3/4 → a − 2b = <strong>${f(3,4)}</strong>.` },
+      { stim: `a = 7 − ${f(11,2)} &nbsp; dan &nbsp; b = ${f(5,6)} − ${f(1,3)}`, opts: [{id:'A',html:f(1,2)},{id:'B',html:f(3,4)},{id:'C',html:'1'},{id:'D',html:f(3,2)}], ans: 'A', exp: `a = 1,5; b = 0,5 → 2b = 1 → <strong>${f(1,2)}</strong>.` },
+      { stim: `a = 8 − ${f(13,2)} &nbsp; dan &nbsp; b = ${f(9,8)} − ${f(3,4)}`, opts: [{id:'A',html:f(1,2)},{id:'B',html:f(3,4)},{id:'C',html:'1'},{id:'D',html:f(5,4)}], ans: 'B', exp: `a = 1,5; b = 3/8 → 2b = 3/4 → <strong>${f(3,4)}</strong>.` },
+      { stim: `a = 3 − ${f(3,2)} &nbsp; dan &nbsp; b = ${f(5,4)} − ${f(1,2)}`, opts: [{id:'A',html:'0'},{id:'B',html:f(1,4)},{id:'C',html:f(1,2)},{id:'D',html:'1'}], ans: 'A', exp: `a = 1,5; b = 0,75 → 2b = 1,5 → <strong>0</strong>.` }
+    ]
+  },
+  {
+    id: 19, type: 'single', topic: 'Konsep Pecahan Bagian',
+    prompt: 'Berapa bagiankah kue berwarna cokelat dari keseluruhan kue?',
+    vars: [
+      { stim: `Satu loyang kue dipotong menjadi <strong>12 potong</strong> sama besar. Sebanyak <strong>3 potong</strong> berwarna cokelat.`, opts: [{id:'A',html:f(1,6)},{id:'B',html:f(1,4)},{id:'C',html:f(1,3)},{id:'D',html:f(1,2)}], ans: 'B', exp: `3/12 = <strong>${f(1,4)}</strong>.` },
+      { stim: `Satu loyang kue dipotong menjadi <strong>10 potong</strong> sama besar. Sebanyak <strong>4 potong</strong> berwarna cokelat.`, opts: [{id:'A',html:f(1,5)},{id:'B',html:f(2,5)},{id:'C',html:f(3,5)},{id:'D',html:f(1,2)}], ans: 'B', exp: `4/10 = <strong>${f(2,5)}</strong>.` },
+      { stim: `Satu loyang kue dipotong menjadi <strong>16 potong</strong> sama besar. Sebanyak <strong>6 potong</strong> berwarna cokelat.`, opts: [{id:'A',html:f(1,4)},{id:'B',html:f(3,8)},{id:'C',html:f(1,2)},{id:'D',html:f(5,8)}], ans: 'B', exp: `6/16 = <strong>${f(3,8)}</strong>.` },
+      { stim: `Satu loyang kue dipotong menjadi <strong>9 potong</strong> sama besar. Sebanyak <strong>6 potong</strong> berwarna cokelat.`, opts: [{id:'A',html:f(1,3)},{id:'B',html:f(1,2)},{id:'C',html:f(2,3)},{id:'D',html:f(3,4)}], ans: 'C', exp: `6/9 = <strong>${f(2,3)}</strong>.` },
+      { stim: `Satu loyang kue dipotong menjadi <strong>12 potong</strong> sama besar. Sebanyak <strong>8 potong</strong> berwarna cokelat.`, opts: [{id:'A',html:f(1,2)},{id:'B',html:f(2,3)},{id:'C',html:f(3,4)},{id:'D',html:f(5,6)}], ans: 'B', exp: `8/12 = <strong>${f(2,3)}</strong>.` }
+    ]
+  },
+  {
+    id: 20, type: 'single', topic: 'Keliling Bangun Datar Gabungan',
+    prompt: 'Berapakah keliling bidang tanah Pak Boni?',
+    vars: [
+      { stim: `Sisi-sisi luar berurutan: kiri <strong>6 m</strong>, datar tengah <strong>6 m</strong>, tegak naik <strong>3 m</strong>, atas <strong>3 m</strong>, miring <strong>5 m</strong>, kanan <strong>6 m</strong>, bawah <strong>10 m</strong>.`, opts: [{id:'A',html:'34 m'},{id:'B',html:'36 m'},{id:'C',html:'39 m'},{id:'D',html:'42 m'}], ans: 'C', exp: `6+6+3+3+5+6+10 = <strong>39 m</strong>.` },
+      { stim: `Sisi-sisi luar berurutan: kiri <strong>12 m</strong>, datar tengah <strong>12 m</strong>, tegak naik <strong>9 m</strong>, atas <strong>9 m</strong>, miring <strong>15 m</strong>, kanan <strong>12 m</strong>, bawah <strong>33 m</strong>.`, opts: [{id:'A',html:'96 m'},{id:'B',html:'100 m'},{id:'C',html:'102 m'},{id:'D',html:'108 m'}], ans: 'C', exp: `12+12+9+9+15+12+33 = <strong>102 m</strong>.` },
+      { stim: `Sisi-sisi luar berurutan: kiri <strong>4 m</strong>, datar tengah <strong>4 m</strong>, tegak naik <strong>3 m</strong>, atas <strong>3 m</strong>, miring <strong>5 m</strong>, kanan <strong>4 m</strong>, bawah <strong>11 m</strong>.`, opts: [{id:'A',html:'30 m'},{id:'B',html:'32 m'},{id:'C',html:'34 m'},{id:'D',html:'36 m'}], ans: 'C', exp: `4+4+3+3+5+4+11 = <strong>34 m</strong>.` },
+      { stim: `Sisi-sisi luar berurutan: kiri <strong>10 m</strong>, datar tengah <strong>10 m</strong>, tegak naik <strong>6 m</strong>, atas <strong>6 m</strong>, miring <strong>10 m</strong>, kanan <strong>10 m</strong>, bawah <strong>26 m</strong>.`, opts: [{id:'A',html:'72 m'},{id:'B',html:'76 m'},{id:'C',html:'78 m'},{id:'D',html:'80 m'}], ans: 'C', exp: `10+10+6+6+10+10+26 = <strong>78 m</strong>.` },
+      { stim: `Sisi-sisi luar berurutan: kiri <strong>16 m</strong>, datar tengah <strong>16 m</strong>, tegak naik <strong>12 m</strong>, atas <strong>12 m</strong>, miring <strong>20 m</strong>, kanan <strong>16 m</strong>, bawah <strong>44 m</strong>.`, opts: [{id:'A',html:'128 m'},{id:'B',html:'132 m'},{id:'C',html:'136 m'},{id:'D',html:'140 m'}], ans: 'C', exp: `16+16+12+12+20+16+44 = <strong>136 m</strong>.` }
+    ]
+  },
+  {
+    id: 21, type: 'single', topic: 'Operasi Hitung Campuran',
+    prompt: 'Berapa dus buku yang dibutuhkan untuk kegiatan tersebut?',
+    vars: [
+      { stim: `Kelas A: <strong>24</strong>, B: <strong>30</strong>, C: <strong>26</strong> siswa. Tiap siswa mendapat <strong>4 buku</strong>. 1 dus berisi <strong>20 buku</strong>.`, opts: [{id:'A',html:'12 dus'},{id:'B',html:'14 dus'},{id:'C',html:'16 dus'},{id:'D',html:'18 dus'}], ans: 'C', exp: `80 × 4 ÷ 20 = 320 ÷ 20 = <strong>16 dus</strong>.` },
+      { stim: `Kelas A: <strong>32</strong>, B: <strong>34</strong>, C: <strong>34</strong> siswa. Tiap siswa mendapat <strong>3 buku</strong>. 1 dus berisi <strong>25 buku</strong>.`, opts: [{id:'A',html:'10 dus'},{id:'B',html:'12 dus'},{id:'C',html:'14 dus'},{id:'D',html:'15 dus'}], ans: 'B', exp: `100 × 3 ÷ 25 = <strong>12 dus</strong>.` },
+      { stim: `Kelas A: <strong>20</strong>, B: <strong>22</strong>, C: <strong>18</strong> siswa. Tiap siswa mendapat <strong>5 buku</strong>. 1 dus berisi <strong>30 buku</strong>.`, opts: [{id:'A',html:'8 dus'},{id:'B',html:'10 dus'},{id:'C',html:'12 dus'},{id:'D',html:'15 dus'}], ans: 'B', exp: `60 × 5 ÷ 30 = <strong>10 dus</strong>.` },
+      { stim: `Kelas A: <strong>35</strong>, B: <strong>35</strong>, C: <strong>30</strong> siswa. Tiap siswa mendapat <strong>2 buku</strong>. 1 dus berisi <strong>20 buku</strong>.`, opts: [{id:'A',html:'8 dus'},{id:'B',html:'10 dus'},{id:'C',html:'12 dus'},{id:'D',html:'14 dus'}], ans: 'B', exp: `100 × 2 ÷ 20 = <strong>10 dus</strong>.` },
+      { stim: `Kelas A: <strong>26</strong>, B: <strong>28</strong>, C: <strong>26</strong> siswa. Tiap siswa mendapat <strong>6 buku</strong>. 1 dus berisi <strong>24 buku</strong>.`, opts: [{id:'A',html:'16 dus'},{id:'B',html:'18 dus'},{id:'C',html:'20 dus'},{id:'D',html:'24 dus'}], ans: 'C', exp: `80 × 6 ÷ 24 = <strong>20 dus</strong>.` }
+    ]
+  },
+  {
+    id: 22, type: 'single', topic: 'Perbandingan Pecahan, Desimal & Persen',
+    prompt: 'Siapakah yang telah menempuh jarak sesuai target yang ditanyakan?',
+    vars: [
+      { stim: `Target <strong>20 km</strong>: Andi 0,25 bagian, Beni 75%, Citra ${f(1,2)} bagian, Dika 12 km. Siapa yang menempuh <strong>${f(3,4)}</strong> bagian?`, opts: [{id:'A',html:'Andi'},{id:'B',html:'Beni'},{id:'C',html:'Citra'},{id:'D',html:'Dika'}], ans: 'B', exp: `3/4 = 75% → <strong>Beni</strong>.` },
+      { stim: `Target <strong>15 km</strong>: Andi 0,2 bagian, Beni 40%, Citra ${f(1,5)} bagian, Dika 9 km. Siapa yang menempuh <strong>${f(2,5)}</strong> bagian?`, opts: [{id:'A',html:'Andi'},{id:'B',html:'Beni'},{id:'C',html:'Citra'},{id:'D',html:'Dika'}], ans: 'B', exp: `2/5 = 40% → <strong>Beni</strong>.` },
+      { stim: `Target <strong>25 km</strong>: Andi 0,8 bagian, Beni 50%, Citra ${f(1,4)} bagian, Dika 10 km. Siapa yang menempuh <strong>${f(4,5)}</strong> bagian?`, opts: [{id:'A',html:'Andi'},{id:'B',html:'Beni'},{id:'C',html:'Citra'},{id:'D',html:'Dika'}], ans: 'A', exp: `4/5 = 0,8 → <strong>Andi</strong>.` },
+      { stim: `Target <strong>12 km</strong>: Andi 0,5 bagian, Beni 25%, Citra ${f(3,4)} bagian, Dika 6 km. Siapa yang menempuh <strong>${f(3,4)}</strong> bagian?`, opts: [{id:'A',html:'Andi'},{id:'B',html:'Beni'},{id:'C',html:'Citra'},{id:'D',html:'Dika'}], ans: 'C', exp: `<strong>Citra</strong> tepat ${f(3,4)} bagian.` },
+      { stim: `Target <strong>30 km</strong>: Andi 0,3 bagian, Beni 70%, Citra ${f(1,3)} bagian, Dika 15 km. Siapa yang menempuh <strong>${f(7,10)}</strong> bagian?`, opts: [{id:'A',html:'Andi'},{id:'B',html:'Beni'},{id:'C',html:'Citra'},{id:'D',html:'Dika'}], ans: 'B', exp: `7/10 = 70% → <strong>Beni</strong>.` }
+    ]
+  },
+  {
+    id: 23, type: 'single', topic: 'Sifat Bangun Datar',
+    prompt: 'Berdasarkan sifat-sifat di atas, nama bangun datar tersebut adalah ....',
+    vars: [
+      { stim: `1) Keempat sisi sama panjang. 2) Dua pasang sisi sejajar. 3) Diagonal berpotongan tegak lurus. 4) Sudut berhadapan sama besar.`, opts: [{id:'A',html:'Persegi'},{id:'B',html:'Persegi panjang'},{id:'C',html:'Belah ketupat'},{id:'D',html:'Layang-layang'}], ans: 'C', exp: `Tidak disebutkan keempat sudutnya 90°, maka bangun tersebut adalah <strong>belah ketupat</strong>.` },
+      { stim: `Bangun segi empat yang memiliki 4 sisi sama panjang, diagonal berpotongan tegak lurus, dan sepasang sudut lancip serta sepasang sudut tumpul yang berhadapan sama besar.`, opts: [{id:'A',html:'Persegi'},{id:'B',html:'Jajar genjang'},{id:'C',html:'Belah ketupat'},{id:'D',html:'Trapesium'}], ans: 'C', exp: `<strong>Belah ketupat</strong>.` },
+      { stim: `1) Sisi AB = BC = CD = DA. 2) AB // DC dan AD // BC. 3) AC ⊥ BD. 4) ∠A = ∠C dan ∠B = ∠D (bukan siku-siku).`, opts: [{id:'A',html:'Persegi'},{id:'B',html:'Persegi panjang'},{id:'C',html:'Belah ketupat'},{id:'D',html:'Layang-layang'}], ans: 'C', exp: `<strong>Belah ketupat</strong>.` },
+      { stim: `Bangun datar dengan 2 sumbu simetri, keempat sisi sama panjang, serta kedua diagonal saling membagi dua sama panjang dan tegak lurus.`, opts: [{id:'A',html:'Persegi'},{id:'B',html:'Belah ketupat'},{id:'C',html:'Persegi panjang'},{id:'D',html:'Layang-layang'}], ans: 'B', exp: `Persegi memiliki 4 sumbu simetri; yang hanya 2 adalah <strong>belah ketupat</strong>.` },
+      { stim: `1) Semua sisinya sama panjang. 2) Diagonal-diagonalnya tidak sama panjang tetapi saling tegak lurus. 3) Sudut berhadapan sama besar.`, opts: [{id:'A',html:'Persegi'},{id:'B',html:'Persegi panjang'},{id:'C',html:'Belah ketupat'},{id:'D',html:'Jajar genjang'}], ans: 'C', exp: `<strong>Belah ketupat</strong>.` }
+    ]
+  },
+  {
+    id: 24, type: 'single', topic: 'Operasi Satuan Waktu',
+    prompt: 'Pukul berapakah Rani meninggalkan sanggar untuk pulang?',
+    vars: [
+      { stim: `Berangkat <strong>08.00</strong>, perjalanan <strong>30 mnt</strong>, menari <strong>1 jam 15 mnt</strong>, istirahat <strong>15 mnt</strong>.`, opts: [{id:'A',html:'09.45'},{id:'B',html:'10.00'},{id:'C',html:'10.15'},{id:'D',html:'10.30'}], ans: 'B', exp: `08.00 + 2 jam total = <strong>10.00</strong>.` },
+      { stim: `Berangkat <strong>06.45</strong>, perjalanan <strong>40 mnt</strong>, menari <strong>1 jam 20 mnt</strong>, istirahat <strong>15 mnt</strong>.`, opts: [{id:'A',html:'08.45'},{id:'B',html:'09.00'},{id:'C',html:'09.15'},{id:'D',html:'09.30'}], ans: 'B', exp: `06.45 + 2j 15m = <strong>09.00</strong>.` },
+      { stim: `Berangkat <strong>09.15</strong>, perjalanan <strong>25 mnt</strong>, menari <strong>1 jam 50 mnt</strong>, istirahat <strong>30 mnt</strong>.`, opts: [{id:'A',html:'11.45'},{id:'B',html:'12.00'},{id:'C',html:'12.15'},{id:'D',html:'12.30'}], ans: 'B', exp: `09.15 + 2j 45m = <strong>12.00</strong>.` },
+      { stim: `Berangkat <strong>07.10</strong>, perjalanan <strong>35 mnt</strong>, menari <strong>2 jam</strong>, istirahat <strong>15 mnt</strong>.`, opts: [{id:'A',html:'09.45'},{id:'B',html:'10.00'},{id:'C',html:'10.10'},{id:'D',html:'10.20'}], ans: 'B', exp: `07.10 + 2j 50m = <strong>10.00</strong>.` },
+      { stim: `Berangkat <strong>08.30</strong>, perjalanan <strong>50 mnt</strong>, menari <strong>1 jam 10 mnt</strong>, istirahat <strong>30 mnt</strong>.`, opts: [{id:'A',html:'10.30'},{id:'B',html:'10.45'},{id:'C',html:'11.00'},{id:'D',html:'11.15'}], ans: 'C', exp: `08.30 + 2j 30m = <strong>11.00</strong>.` }
+    ]
+  },
+  {
+    id: 25, type: 'single', topic: 'Luas & Kapasitas Parkir Mobil',
+    prompt: 'Berapa mobil lagi yang dapat diparkir di area tersebut sekarang?',
+    vars: [
+      { stim: `Lebar <strong>6 m</strong>, panjang <strong>24 m lebih besar</strong> dari lebar (30 m). 1 mobil butuh <strong>3 m</strong>. Terparkir 4 mobil, lalu 1 keluar.`, opts: [{id:'A',html:'6'},{id:'B',html:'7'},{id:'C',html:'8'},{id:'D',html:'10'}], ans: 'B', exp: `Kapasitas = 30÷3 = 10. Sisa mobil = 3 → kosong = <strong>7</strong>.` },
+      { stim: `Lebar <strong>5 m</strong>, panjang <strong>25 m lebih besar</strong> dari lebar (30 m). 1 mobil butuh <strong>2 m</strong>. Terparkir 6 mobil, lalu 1 keluar.`, opts: [{id:'A',html:'8'},{id:'B',html:'9'},{id:'C',html:'10'},{id:'D',html:'11'}], ans: 'C', exp: `Kapasitas = 30÷2 = 15. Sisa mobil = 5 → kosong = <strong>10</strong>.` },
+      { stim: `Lebar <strong>4 m</strong>, panjang <strong>20 m lebih besar</strong> dari lebar (24 m). 1 mobil butuh <strong>2 m</strong>. Terparkir 5 mobil, lalu 1 keluar.`, opts: [{id:'A',html:'6'},{id:'B',html:'7'},{id:'C',html:'8'},{id:'D',html:'9'}], ans: 'C', exp: `Kapasitas = 24÷2 = 12. Sisa mobil = 4 → kosong = <strong>8</strong>.` },
+      { stim: `Lebar <strong>8 m</strong>, panjang <strong>24 m lebih besar</strong> dari lebar (32 m). 1 mobil butuh <strong>4 m</strong>. Terparkir 3 mobil, lalu 1 keluar.`, opts: [{id:'A',html:'4'},{id:'B',html:'5'},{id:'C',html:'6'},{id:'D',html:'7'}], ans: 'C', exp: `Kapasitas = 32÷4 = 8. Sisa mobil = 2 → kosong = <strong>6</strong>.` },
+      { stim: `Lebar <strong>6 m</strong>, panjang <strong>30 m lebih besar</strong> dari lebar (36 m). 1 mobil butuh <strong>3 m</strong>. Terparkir 4 mobil, lalu 1 keluar.`, opts: [{id:'A',html:'7'},{id:'B',html:'8'},{id:'C',html:'9'},{id:'D',html:'10'}], ans: 'C', exp: `Kapasitas = 36÷3 = 12. Sisa mobil = 3 → kosong = <strong>9</strong>.` }
+    ]
+  },
+  {
+    id: 26, type: 'tf', topic: 'Kapasitas Parkir Motor',
+    prompt: 'Tentukan Benar atau Salah pernyataan berikut!',
+    vars: [
+      { stim: `2 petak @ 12×2 m (<strong>48 m²</strong>), 1 motor = 2 m² (kapasitas <strong>24</strong>). Pukul 13.00 masuk <strong>9 motor</strong>, sisa <strong>1 slot</strong>.`, rows: [{text:`Pada pukul 13.00 terisi 23 motor.`,ok:'Benar'},{text:`Sebelum 13.00 sudah ada 14 motor.`,ok:'Benar'},{text:`Kapasitas penuh adalah 20 motor.`,ok:'Salah'}], exp: `Kapasitas 24; pukul 13.00 = 23 motor; sebelumnya = 23−9 = 14 motor.` },
+      { stim: `2 petak @ 10×2 m (<strong>40 m²</strong>), 1 motor = 2 m² (kapasitas <strong>20</strong>). Awal 12 motor. Pukul 13.00 masuk <strong>10 motor</strong>, sisa <strong>1 slot</strong>.`, rows: [{text:`Pada pukul 13.00 terisi 19 motor.`,ok:'Benar'},{text:`Ada 3 motor keluar sebelum 13.00.`,ok:'Benar'},{text:`Pada pukul 13.00 terisi penuh 20 motor.`,ok:'Salah'}], exp: `19−10 = 9 motor; keluar = 12−9 = 3 motor.` },
+      { stim: `2 petak @ 15×2 m (<strong>60 m²</strong>), 1 motor = 2 m² (kapasitas <strong>30</strong>). Pukul 13.00 masuk <strong>11 motor</strong>, sisa <strong>1 slot</strong>.`, rows: [{text:`Pada pukul 13.00 terisi 29 motor.`,ok:'Benar'},{text:`Sebelum 13.00 sudah ada 18 motor.`,ok:'Benar'},{text:`Kapasitas penuh adalah 25 motor.`,ok:'Salah'}], exp: `Kapasitas 30; pukul 13.00 = 29; sebelumnya = 18.` },
+      { stim: `2 petak @ 8×2 m (<strong>32 m²</strong>), 1 motor = 2 m² (kapasitas <strong>16</strong>). Pukul 13.00 masuk <strong>5 motor</strong>, sisa <strong>1 slot</strong>.`, rows: [{text:`Pada pukul 13.00 terisi 15 motor.`,ok:'Benar'},{text:`Sebelum 13.00 sudah ada 10 motor.`,ok:'Benar'},{text:`Kapasitas penuh adalah 16 motor.`,ok:'Benar'}], exp: `32÷2 = 16; 15−5 = 10 motor.` },
+      { stim: `2 petak @ 12×2 m (<strong>48 m²</strong>), 1 motor = 2 m² (kapasitas <strong>24</strong>). Pukul 13.00 masuk <strong>8 motor</strong>, sisa <strong>1 slot</strong>.`, rows: [{text:`Pada pukul 13.00 terisi 23 motor.`,ok:'Benar'},{text:`Sebelum 13.00 sudah ada 15 motor.`,ok:'Benar'},{text:`Pada pukul 13.00 terisi 24 motor.`,ok:'Salah'}], exp: `23−8 = 15 motor.` }
+    ]
+  },
+  {
+    id: 27, type: 'single', topic: 'Mengubah Pecahan ke Persen',
+    prompt: 'Berapa persen dari seluruh halaman buku yang sudah dibaca Caca?',
+    vars: [
+      { stim: `Caca sudah membaca <strong>${f(1,4)}</strong> bagian buku merah.`, opts: [{id:'A',html:'20%'},{id:'B',html:'25%'},{id:'C',html:'40%'},{id:'D',html:'50%'}], ans: 'B', exp: `1/4 × 100% = <strong>25%</strong>.` },
+      { stim: `Caca sudah membaca <strong>${f(3,5)}</strong> bagian buku merah.`, opts: [{id:'A',html:'30%'},{id:'B',html:'45%'},{id:'C',html:'60%'},{id:'D',html:'75%'}], ans: 'C', exp: `3/5 × 100% = <strong>60%</strong>.` },
+      { stim: `Caca sudah membaca <strong>${f(4,5)}</strong> bagian buku merah.`, opts: [{id:'A',html:'40%'},{id:'B',html:'60%'},{id:'C',html:'75%'},{id:'D',html:'80%'}], ans: 'D', exp: `4/5 × 100% = <strong>80%</strong>.` },
+      { stim: `Caca sudah membaca <strong>${f(1,2)}</strong> bagian buku merah.`, opts: [{id:'A',html:'25%'},{id:'B',html:'50%'},{id:'C',html:'60%'},{id:'D',html:'75%'}], ans: 'B', exp: `1/2 × 100% = <strong>50%</strong>.` },
+      { stim: `Caca sudah membaca <strong>${f(9,20)}</strong> bagian buku merah.`, opts: [{id:'A',html:'35%'},{id:'B',html:'40%'},{id:'C',html:'45%'},{id:'D',html:'55%'}], ans: 'C', exp: `9/20 × 100% = <strong>45%</strong>.` }
+    ]
+  },
+  {
+    id: 28, type: 'tf', topic: 'Halaman Buku dari Pecahan',
+    prompt: 'Tentukan Benar atau Salah untuk setiap pernyataan berikut!',
+    vars: [
+      { stim: `Danu (300 hal, ${f(2,3)}), Antok (250 hal, 50%), Caca (400 hal, ${f(3,4)}).`, rows: [{text:`Danu sudah membaca 200 halaman.`,ok:'Benar'},{text:`Antok sudah membaca 125 halaman.`,ok:'Benar'},{text:`Caca sudah membaca 300 halaman.`,ok:'Benar'}], exp: `2/3×300=200; 50%×250=125; 3/4×400=300.` },
+      { stim: `Danu (360 hal, ${f(1,3)}), Antok (280 hal, 50%), Caca (320 hal, ${f(3,4)}).`, rows: [{text:`Danu sudah membaca 120 halaman.`,ok:'Benar'},{text:`Antok sudah membaca 140 halaman.`,ok:'Benar'},{text:`Caca sudah membaca 240 halaman.`,ok:'Benar'}], exp: `120, 140, 240.` },
+      { stim: `Danu (240 hal, ${f(3,4)}), Antok (300 hal, 50%), Caca (270 hal, ${f(2,3)}).`, rows: [{text:`Danu sudah membaca 180 halaman.`,ok:'Benar'},{text:`Antok sudah membaca 150 halaman.`,ok:'Benar'},{text:`Caca sudah membaca 180 halaman.`,ok:'Benar'}], exp: `180, 150, 180.` },
+      { stim: `Danu (420 hal, ${f(2,3)}), Antok (220 hal, 50%), Caca (360 hal, ${f(3,4)}).`, rows: [{text:`Danu sudah membaca 280 halaman.`,ok:'Benar'},{text:`Antok sudah membaca 110 halaman.`,ok:'Benar'},{text:`Caca sudah membaca 270 halaman.`,ok:'Benar'}], exp: `280, 110, 270.` },
+      { stim: `Danu (180 hal, ${f(2,3)}), Antok (400 hal, 50%), Caca (200 hal, ${f(3,4)}).`, rows: [{text:`Danu sudah membaca 120 halaman.`,ok:'Benar'},{text:`Antok sudah membaca 200 halaman.`,ok:'Benar'},{text:`Caca sudah membaca 150 halaman.`,ok:'Benar'}], exp: `120, 200, 150.` }
+    ]
+  },
+  {
+    id: 29, type: 'multi', topic: 'Diagram Batang Ganda & Proporsi',
+    prompt: 'Makanan mana saja (porsi 250 g) yang memenuhi target protein? (Jawaban benar lebih dari satu)',
+    vars: [
+      { stim: `Protein per 100 g: Daging sapi <strong>26 g</strong>, Telur <strong>13 g</strong>, Ikan <strong>22 g</strong>. Target minimal <strong>60 g</strong>.`, opts: [{id:'0',html:'Daging sapi (65 g)'},{id:'1',html:'Telur ayam (32,5 g)'},{id:'2',html:'Ikan (55 g)'}], ans: ['0'], exp: `250 g = ×2,5 → hanya <strong>Daging sapi (65 g)</strong> ≥ 60 g.` },
+      { stim: `Protein per 100 g: Daging sapi <strong>26 g</strong>, Telur <strong>13 g</strong>, Ikan <strong>22 g</strong>. Target minimal <strong>50 g</strong>.`, opts: [{id:'0',html:'Daging sapi'},{id:'1',html:'Telur ayam'},{id:'2',html:'Ikan'}], ans: ['0','2'], exp: `Daging sapi (65 g) dan Ikan (55 g) ≥ 50 g.` },
+      { stim: `Protein per 100 g: Daging sapi <strong>26 g</strong>, Telur <strong>13 g</strong>, Ikan <strong>22 g</strong>. Target minimal <strong>30 g</strong>.`, opts: [{id:'0',html:'Daging sapi'},{id:'1',html:'Telur ayam'},{id:'2',html:'Ikan'}], ans: ['0','1','2'], exp: `Ketiganya ≥ 30 g (65 g, 32,5 g, 55 g).` },
+      { stim: `Protein per 100 g: Daging sapi <strong>26 g</strong>, Telur <strong>13 g</strong>, Ikan <strong>22 g</strong>. Target minimal <strong>65 g</strong>.`, opts: [{id:'0',html:'Daging sapi'},{id:'1',html:'Telur ayam'},{id:'2',html:'Ikan'}], ans: ['0'], exp: `Hanya Daging sapi (65 g).` },
+      { stim: `Protein per 100 g: Daging sapi <strong>26 g</strong>, Telur <strong>13 g</strong>, Ikan <strong>22 g</strong>. Target minimal <strong>55 g</strong>.`, opts: [{id:'0',html:'Daging sapi'},{id:'1',html:'Telur ayam'},{id:'2',html:'Ikan'}], ans: ['0','2'], exp: `Daging sapi (65 g) dan Ikan (55 g).` }
+    ]
+  },
+  {
+    id: 30, type: 'tf', topic: 'Analisis Rentang Kebutuhan Gizi',
+    prompt: 'Tentukan Benar atau Salah untuk tambahan 50 gram makanan berikut! (Target: Lemak 62–67 g, Protein 70–100 g)',
+    vars: [
+      { stim: `Sudah dikonsumsi: Lemak <strong>46 g</strong>, Protein <strong>58 g</strong>. (50 g: Ikan +11 P, Keju +16,5 L, Sapi +13 P)`, rows: [{text:`+50 g ikan memenuhi protein.`,ok:'Salah'},{text:`+50 g keju memenuhi lemak.`,ok:'Benar'},{text:`+50 g daging sapi memenuhi protein.`,ok:'Benar'}], exp: `Ikan: 69 g (S); Keju: 62,5 g (B); Sapi: 71 g (B).` },
+      { stim: `Sudah dikonsumsi: Lemak <strong>50 g</strong>, Protein <strong>60 g</strong>.`, rows: [{text:`+50 g ikan memenuhi protein.`,ok:'Benar'},{text:`+50 g keju memenuhi lemak.`,ok:'Benar'},{text:`+50 g daging sapi memenuhi protein.`,ok:'Benar'}], exp: `Ikan: 71 g (B); Keju: 66,5 g (B); Sapi: 73 g (B).` },
+      { stim: `Sudah dikonsumsi: Lemak <strong>40 g</strong>, Protein <strong>55 g</strong>.`, rows: [{text:`+50 g ikan memenuhi protein.`,ok:'Salah'},{text:`+50 g keju memenuhi lemak.`,ok:'Salah'},{text:`+50 g daging sapi memenuhi protein.`,ok:'Salah'}], exp: `Ikan: 66 g (S); Keju: 56,5 g (S); Sapi: 68 g (S).` },
+      { stim: `Sudah dikonsumsi: Lemak <strong>48 g</strong>, Protein <strong>62 g</strong>.`, rows: [{text:`+50 g ikan memenuhi protein.`,ok:'Benar'},{text:`+50 g keju memenuhi lemak.`,ok:'Benar'},{text:`+50 g daging sapi memenuhi protein.`,ok:'Benar'}], exp: `Ikan: 73 g (B); Keju: 64,5 g (B); Sapi: 75 g (B).` },
+      { stim: `Sudah dikonsumsi: Lemak <strong>45 g</strong>, Protein <strong>59 g</strong>.`, rows: [{text:`+50 g ikan memenuhi protein.`,ok:'Benar'},{text:`+50 g keju memenuhi lemak.`,ok:'Salah'},{text:`+50 g daging sapi memenuhi protein.`,ok:'Benar'}], exp: `Ikan: 70 g (B); Keju: 61,5 g (S); Sapi: 72 g (B).` }
+    ]
+  }
+];
+
+let qIdx = 0;
+let vIdx = 0;
+const progress = {}; // key `${qIdx}_${vIdx}` -> { ans, checked, ok }
+
+function getKey() { return `${qIdx}_${vIdx}`; }
+function getState() {
+  const k = getKey();
+  if (!progress[k]) progress[k] = { ans: null, checked: false, ok: false };
+  return progress[k];
+}
+
+function render() {
+  const q = DATA[qIdx];
+  const v = q.vars[vIdx];
+  const st = getState();
+
+  document.getElementById('qNumBadge').textContent = `Soal ${q.id}`;
+  document.getElementById('qTypeBadge').textContent = q.type === 'single' ? 'Pilihan Ganda' : (q.type === 'multi' ? 'Pilihan Ganda Kompleks' : 'Benar / Salah');
+  document.getElementById('qTopicBadge').textContent = q.topic;
+  document.getElementById('varLabel').textContent = `Variasi ${vIdx + 1} dari 5`;
+  document.getElementById('footerCounter').textContent = `Soal ${q.id} / 30 (V${vIdx + 1})`;
+
+  // Variation buttons
+  document.getElementById('varButtons').innerHTML = [0,1,2,3,4].map(i => {
+    const pk = progress[`${qIdx}_${i}`];
+    let cls = i === vIdx ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-blue-50';
+    if (pk && pk.checked && i !== vIdx) cls = pk.ok ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-rose-100 text-rose-800 border-rose-300';
+    return `<button onclick="switchVar(${i})" class="px-2.5 py-1 rounded-lg border text-xs font-extrabold transition ${cls}">V${i+1}</button>`;
+  }).join('');
+
+  document.getElementById('qStimulus').innerHTML = v.stim;
+  document.getElementById('qPrompt').innerHTML = q.prompt;
+
+  const area = document.getElementById('qAnswerArea');
+  if (q.type === 'single') {
+    area.innerHTML = v.opts.map(o => {
+      const sel = st.ans === o.id;
+      let cls = sel ? 'border-blue-600 bg-blue-50' : 'border-slate-200 hover:border-blue-300 bg-white';
+      if (st.checked) {
+        if (o.id === v.ans) cls = 'border-emerald-500 bg-emerald-50';
+        else if (sel) cls = 'border-rose-500 bg-rose-50';
+      }
+      return `<label class="flex items-center gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition ${cls}">
+        <input type="radio" name="opt" value="${o.id}" ${sel?'checked':''} onchange="setSingle('${o.id}')" class="w-5 h-5 accent-blue-600" />
+        <span class="font-bold text-slate-500 w-5">${o.id}.</span>
+        <span class="font-medium text-slate-900">${o.html}</span>
+      </label>`;
+    }).join('');
+  } else if (q.type === 'multi') {
+    const arr = Array.isArray(st.ans) ? st.ans : [];
+    area.innerHTML = v.opts.map(o => {
+      const chk = arr.includes(o.id);
+      let cls = chk ? 'border-blue-600 bg-blue-50' : 'border-slate-200 hover:border-blue-300 bg-white';
+      if (st.checked) {
+        if (v.ans.includes(o.id)) cls = 'border-emerald-500 bg-emerald-50';
+        else if (chk) cls = 'border-rose-500 bg-rose-50';
+      }
+      return `<label class="flex items-center gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition ${cls}">
+        <input type="checkbox" ${chk?'checked':''} onchange="setMulti('${o.id}', this.checked)" class="w-5 h-5 accent-blue-600 rounded" />
+        <span class="font-medium text-slate-900">${o.html}</span>
+      </label>`;
+    }).join('');
+  } else {
+    const obj = st.ans || {};
+    area.innerHTML = `<div class="overflow-x-auto rounded-2xl border border-slate-200">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead class="bg-slate-100 border-b border-slate-200">
+          <tr><th class="p-3">Pernyataan</th><th class="p-3 text-center w-20">Benar</th><th class="p-3 text-center w-20">Salah</th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          ${v.rows.map((r, ri) => {
+            const val = obj[ri] || '';
+            let bg = 'bg-white';
+            if (st.checked) bg = val === r.ok ? 'bg-emerald-50' : 'bg-rose-50';
+            return `<tr class="${bg}">
+              <td class="p-3">${r.text}</td>
+              <td class="p-3 text-center"><input type="radio" name="tf_${ri}" ${val==='Benar'?'checked':''} onchange="setTf(${ri},'Benar')" class="w-5 h-5 accent-blue-600"/></td>
+              <td class="p-3 text-center"><input type="radio" name="tf_${ri}" ${val==='Salah'?'checked':''} onchange="setTf(${ri},'Salah')" class="w-5 h-5 accent-blue-600"/></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  }
+
+  const fb = document.getElementById('feedbackBox');
+  const expCard = document.getElementById('explanationCard');
+  if (st.checked) {
+    fb.classList.remove('hidden');
+    if (st.ok) {
+      fb.className = 'rounded-2xl p-4 border-2 border-emerald-300 bg-emerald-50 text-emerald-900 font-bold animate-pop';
+      fb.innerHTML = '🎉 Hebat! Jawabanmu benar!';
+    } else {
+      fb.className = 'rounded-2xl p-4 border-2 border-rose-300 bg-rose-50 text-rose-900 font-bold animate-pop';
+      fb.innerHTML = '💪 Belum tepat, coba periksa pembahasannya di bawah ya.';
+    }
+    expCard.classList.remove('hidden');
+    document.getElementById('keyPill').innerHTML = q.type === 'single' ? `Kunci: ${v.ans}` : (q.type === 'multi' ? `Kunci: ${v.ans.map(x=>String.fromCharCode(65+parseInt(x))).join(', ')}` : `Kunci: ${v.rows.map(r=>r.ok).join(' – ')}`);
+    document.getElementById('explanationBody').innerHTML = v.exp;
+  } else {
+    fb.classList.add('hidden');
+    expCard.classList.add('hidden');
+  }
+
+  document.getElementById('prevBtn').disabled = qIdx === 0;
+  document.getElementById('nextBtn').disabled = qIdx === DATA.length - 1;
+  updateScore();
+}
+
+function setSingle(val) { const st = getState(); st.ans = val; st.checked = false; render(); }
+function setMulti(val, checked) {
+  const st = getState();
+  let arr = Array.isArray(st.ans) ? [...st.ans] : [];
+  if (checked && !arr.includes(val)) arr.push(val);
+  if (!checked) arr = arr.filter(x => x !== val);
+  st.ans = arr; st.checked = false; render();
+}
+function setTf(ri, val) {
+  const st = getState();
+  const obj = Object.assign({}, st.ans || {});
+  obj[ri] = val; st.ans = obj; st.checked = false; render();
+}
+
+function checkAnswer() {
+  const q = DATA[qIdx], v = q.vars[vIdx], st = getState();
+  const fb = document.getElementById('feedbackBox');
+  if (q.type === 'single' && !st.ans) {
+    fb.className = 'rounded-2xl p-3.5 border-2 border-amber-300 bg-amber-50 text-amber-900 font-bold text-sm';
+    fb.innerHTML = 'Pilih salah satu jawaban dulu ya!'; fb.classList.remove('hidden'); return;
+  }
+  if (q.type === 'multi' && (!Array.isArray(st.ans) || st.ans.length === 0)) {
+    fb.className = 'rounded-2xl p-3.5 border-2 border-amber-300 bg-amber-50 text-amber-900 font-bold text-sm';
+    fb.innerHTML = 'Centang minimal satu pilihan dulu ya!'; fb.classList.remove('hidden'); return;
+  }
+  if (q.type === 'tf' && Object.keys(st.ans || {}).length < v.rows.length) {
+    fb.className = 'rounded-2xl p-3.5 border-2 border-amber-300 bg-amber-50 text-amber-900 font-bold text-sm';
+    fb.innerHTML = 'Lengkapi semua baris Benar/Salah dulu ya!'; fb.classList.remove('hidden'); return;
+  }
+  if (q.type === 'single') st.ok = st.ans === v.ans;
+  else if (q.type === 'multi') {
+    const u = [...st.ans].sort(), c = [...v.ans].sort();
+    st.ok = u.length === c.length && u.every((x,i)=>x===c[i]);
+  } else st.ok = v.rows.every((r,i)=>st.ans[i]===r.ok);
+  st.checked = true;
+  render();
+}
+
+function switchVar(i) { vIdx = i; render(); }
+function nextVariation() { vIdx = (vIdx + 1) % 5; render(); }
+function resetCurrent() { delete progress[getKey()]; render(); }
+function navigate(delta) {
+  const n = qIdx + delta;
+  if (n >= 0 && n < DATA.length) { qIdx = n; vIdx = 0; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+}
+function updateScore() {
+  const correct = Object.values(progress).filter(p => p.checked && p.ok).length;
+  document.getElementById('headerScore').textContent = `Benar: ${correct}`;
+  document.getElementById('drawerStats').textContent = `Total variasi benar: ${correct} / 150`;
+}
+function toggleDrawer(open) {
+  const o = document.getElementById('drawerOverlay');
+  if (!open) { o.classList.add('hidden'); o.classList.remove('flex'); return; }
+  document.getElementById('drawerGrid').innerHTML = DATA.map((q, i) => {
+    const active = i === qIdx ? 'ring-4 ring-blue-300 border-blue-600 bg-blue-50 text-blue-800' : 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100';
+    return `<button onclick="qIdx=${i}; vIdx=0; render(); toggleDrawer(false); window.scrollTo({top:0,behavior:'smooth'});" class="h-12 rounded-xl border-2 font-extrabold text-sm ${active}">${q.id}</button>`;
+  }).join('');
+  updateScore();
+  o.classList.remove('hidden'); o.classList.add('flex');
+}
+function resetAll() {
+  for (const k of Object.keys(progress)) delete progress[k];
+  toggleDrawer(false); render();
+}
+
+render();
+</script>
+</body>
+</html>
